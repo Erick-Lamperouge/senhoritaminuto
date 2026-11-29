@@ -2,6 +2,11 @@ const STORAGE_KEY='senhorita-minuto-language-v1';
 
 const translations={
   pt:{
+    'common.skipContent':'Pular para o conteúdo',
+    'footer.navigation':'Navegação do rodapé',
+    'home.directoryKicker':'O ACERVO',
+    'home.directoryTitle':'Por onde vamos?',
+    'blogs.browse':'Explorar publicações',
     "blogs.mascot.read":"Textos longos? Só quando valem a pena.",
     "blogs.mascot.sort":"Ela patrulha portais. Eu patrulho fichas e estantes.",
     "blogs.mascot.shelfReply":"Desde que ela não abra um portal sozinha, estamos bem.",
@@ -81,8 +86,8 @@ const translations={
     'about.eyebrow':'SOBRE ESTE HUB','about.title':'Senhorita Minuto é a porta de entrada.',
     'about.p1':'Aqui, compartilho a minha jornada e os meus projetos. No entanto, o verdadeiro alicerce de tudo isso tem nome: Lycia. Dedico este site à minha esposa, a pessoa mais importante do meu mundo. A sua força me sustenta todos os dias e a minha admiração por ela é infinita. Sem o seu apoio, nada disso seria possível.',
     'about.p2':'Este espaço também funciona como um arquivo em constante expansão. Novos projetos, experiências e ideias vão sendo adicionados à medida que ganham forma.',
-    'about.github':'Ver meus projetos no GitHub ↗','footer.expanding':'● arquivo em expansão',
-    'common.playHereAria':'Dá para jogar diretamente nesta página','common.backTime':'← Voltar no Tempo (Início)','common.aboutProject':'Sobre o projeto','common.goGame':'Ir para o jogo','common.openSimulator':'Abrir simulador ↗','common.playHere':'Dá para jogar aqui','common.playHereSub':'Jogue sem sair do site','common.openOwn':'Abrir em tela própria ↗',
+    'about.github':'Ver meus projetos no GitHub','footer.expanding':'● arquivo em expansão',
+    'common.playHereAria':'Dá para jogar diretamente nesta página','common.backTime':'← Voltar no Tempo (Início)','common.aboutProject':'Sobre o projeto','common.goGame':'Ir para o jogo','common.openSimulator':'Abrir simulador','common.playHere':'Dá para jogar aqui','common.playHereSub':'Jogue sem sair do site','common.openOwn':'Abrir em tela própria',
     'scratch.lead':'Narrativa, interação e uma ameaça felina improvável — tudo reunido em uma experiência jogável criada no Scratch.',
     'scratch.about1':'Aqui você pode conhecer um projeto desenvolvido no Scratch e experimentar sua proposta de forma integrada ao portfólio. A ideia é apresentar não apenas o resultado, mas também a experiência interativa que faz parte dele.',
     'scratch.about2':'A história parte de uma premissa bem-humorada: gatos estão se preparando para dominar o mundo. Entre personagens, escolhas e acontecimentos inesperados, o jogador acompanha essa pequena conspiração felina enquanto avança pela experiência.',
@@ -107,6 +112,11 @@ const translations={
     'fernando.line1':'Arigó!','fernando.line2':'Minha família é do sertão. Povo arretado de bom!','fernando.line3':'Bora jogar dominó? Aí a conversa fica séria.','fernando.line4':'Sou muito bom na dama, viu?','fernando.line5':'A primeira fala de Valentina foi “Vovô”. Essa eu guardo comigo.','fernando.interact1':'Oxente, Senhorita Minuto, se eu perder na dama tu volta só um minutinho e deixa eu mexer de novo, visse?','fernando.interact1r':'Oxente nada. Isso é fraude temporal. Perdeu, perdeu.','fernando.interact2':'No sertão, o sol não espera ninguém. Ainda bem que tu toma conta dos minutos.','fernando.interact2r':'Dos minutos eu cuido. No dominó, meu amigo, cada um por si.'
   },
   en:{
+    'common.skipContent':'Skip to content',
+    'footer.navigation':'Footer navigation',
+    'home.directoryKicker':'THE COLLECTION',
+    'home.directoryTitle':'Where shall we go?',
+    'blogs.browse':'Explore publications',
     "blogs.mascot.read":"Long reads? Only when they're worth it.",
     "blogs.mascot.sort":"She patrols portals. I patrol shelves and index cards.",
     "blogs.mascot.shelfReply":"As long as it doesn't open a portal by itself, we're fine.",
@@ -186,8 +196,8 @@ const translations={
     'about.eyebrow':'ABOUT THIS HUB','about.title':'Senhorita Minuto is the gateway.',
     'about.p1':'Here I share my journey and my projects. But the true foundation behind all of this has a name: Lycia. I dedicate this site to my wife, the most important person in my world. Her strength supports me every day, and my admiration for her is endless. Without her support, none of this would be possible.',
     'about.p2':'This space also works as an ever-expanding archive. New projects, experiments and ideas are added as they take shape.',
-    'about.github':'View my projects on GitHub ↗','footer.expanding':'● expanding archive',
-    'common.playHereAria':'You can play directly on this page','common.backTime':'← Back in Time (Home)','common.aboutProject':'About the project','common.goGame':'Go to the game','common.openSimulator':'Open simulator ↗','common.playHere':'Play right here','common.playHereSub':'No need to leave the site','common.openOwn':'Open in its own tab ↗',
+    'about.github':'View my projects on GitHub','footer.expanding':'● expanding archive',
+    'common.playHereAria':'You can play directly on this page','common.backTime':'← Back in Time (Home)','common.aboutProject':'About the project','common.goGame':'Go to the game','common.openSimulator':'Open simulator','common.playHere':'Play right here','common.playHereSub':'No need to leave the site','common.openOwn':'Open in its own tab',
     'scratch.lead':'Narrative, interaction and an unlikely feline threat — all inside a playable Scratch experience.',
     'scratch.about1':'Here you can explore a project built in Scratch and experience it directly inside the portfolio. The goal is to present not only the result, but also the interactive experience itself.',
     'scratch.about2':'The story starts with a playful premise: cats are preparing to take over the world. Through characters, choices and unexpected events, the player follows this small feline conspiracy as the experience unfolds.',

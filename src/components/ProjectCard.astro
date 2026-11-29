@@ -11,12 +11,15 @@ interface Props {
   descriptionKey?: string;
   ctaKey?: string;
   statusKey?: string;
+  index?: number;
 }
 
-const { eyebrow, title, description, href, cta, status, eyebrowKey, titleKey, descriptionKey, ctaKey, statusKey } = Astro.props;
+const { eyebrow, title, description, href, cta, status, eyebrowKey, titleKey, descriptionKey, ctaKey, statusKey, index = 0 } = Astro.props;
 ---
 <a class="project-card-link" href={href} aria-label={`${title} — ${cta}`}>
   <article class="project-card">
+    <span class="project-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <div class="project-card-content">
     <div class="project-card-topline">
       <span class="eyebrow" data-i18n={eyebrowKey}>{eyebrow}</span>
       {status && <span class="status" data-i18n={statusKey}>{status}</span>}
@@ -24,5 +27,6 @@ const { eyebrow, title, description, href, cta, status, eyebrowKey, titleKey, de
     <h3 data-i18n={titleKey}>{title}</h3>
     <p data-i18n={descriptionKey}>{description}</p>
     <span class="text-link project-card-cta"><span data-i18n={ctaKey}>{cta}</span> <span aria-hidden="true">→</span></span>
+    </div>
   </article>
 </a>

@@ -9,12 +9,13 @@ import '../../styles/blog-catalog.css';
 ---
 <BaseLayout title="Rede de Blogs — Senhorita Minuto" description="Conheça as publicações independentes do portfólio Senhorita Minuto.">
   <Header/>
-  <main class="project-page blog-catalog" data-page-title-key="blogs.pageTitle">
+  <main id="content" class="project-page blog-catalog" data-page-title-key="blogs.pageTitle">
     <a class="back-link time-back-link" href="/#projetos" data-i18n="common.backTime">← Voltar no Tempo (Início)</a>
     <section class="catalog-hero">
       <div><span class="eyebrow" data-i18n="blogs.kicker">ARQUIVO / PUBLICAÇÕES</span>
         <h1 data-i18n="card.blogs.title">Rede de Blogs</h1>
         <p class="project-lead" data-i18n="blogs.lead">Uma coleção de revistas digitais independentes. Escolha um assunto e explore as histórias, análises e guias que fazem parte deste projeto.</p>
+        <div class="project-actions"><a class="button primary" href="#catalog" data-i18n="blogs.browse">Explorar publicações</a><a class="button secondary" href="#blog-selector" data-i18n="blogs.selector.title">Escolha um universo</a></div>
       </div>
       <ArchiveMascot/>
     </section>
@@ -41,7 +42,6 @@ import '../../styles/blog-catalog.css';
       <p class="catalog-note" data-i18n="blogs.note">Novos blogs serão acrescentados quando estiverem disponíveis. Cada publicação tem identidade e navegação próprias.</p>
     </section>
   </main>
-  <footer><span>© {new Date().getFullYear()} Senhorita Minuto</span><span class="footer-status" data-i18n="footer.expanding">● arquivo em expansão</span></footer>
   <Mascot/>
 </BaseLayout>
 <script>

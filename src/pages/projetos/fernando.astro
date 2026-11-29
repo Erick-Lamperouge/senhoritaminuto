@@ -4,18 +4,20 @@ import Header from '../../components/Header.astro';
 import Mascot from '../../components/Mascot.astro';
 import FernandoTribute from '../../components/FernandoTribute.astro';
 import FernandoInline from '../../components/FernandoInline.astro';
+import ExternalArrow from '../../components/ExternalArrow.astro';
 ---
 <BaseLayout title="FERNANDO — Senhorita Minuto" description="FERNANDO, simulador educacional de ACLS e PCR.">
   <Header />
-  <main class="project-page project-page-refined project-page-standardized" data-page-title-key="fernando.pageTitle">
+  <main id="content" class="project-page project-page-refined project-page-standardized" data-page-title-key="fernando.pageTitle">
     <a class="back-link time-back-link" href="/" data-i18n="common.backTime">← Voltar no Tempo (Início)</a>
 
     <section class="project-hero-grid">
       <div class="project-hero-main">
+        <span class="eyebrow" data-i18n="card.fernando.eyebrow">EDTECH / ACLS</span>
         <h1>FERNANDO</h1>
         <p class="project-lead" data-i18n="fernando.lead">Simulador educacional para treinamento de parada cardiorrespiratória e raciocínio em ACLS.</p>
         <div class="project-actions emphasis-actions">
-          <a class="button primary action-main" href="https://fernando-acls.vercel.app/" target="_blank" rel="noreferrer" data-i18n="common.openSimulator">Abrir simulador ↗</a>
+          <a class="button primary action-main" href="https://fernando-acls.vercel.app/" target="_blank" rel="noreferrer"><span data-i18n="common.openSimulator">Abrir simulador</span><ExternalArrow /></a>
           <a class="button secondary" href="#sobre-projeto" data-i18n="common.aboutProject">Sobre o projeto</a>
         </div>
       </div>

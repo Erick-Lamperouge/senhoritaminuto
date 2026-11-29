@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Erick-Lamperouge/estrutura-dos-blogs
-          ref: 1817423bbb4ac53c075711e095540f3765bcad0c
+          ref: bc98899000622dc7d01b9b0c651c42cb35faf815
           path: .blog-core-source
           sparse-checkout: v2
           persist-credentials: false
