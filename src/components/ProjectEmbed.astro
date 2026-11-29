@@ -1,4 +1,5 @@
 ---
+import ExternalArrow from './ExternalArrow.astro';
 interface Props { src:string;title:string;openUrl:string;jack?:boolean; }
 const {src,title,openUrl,jack=false}=Astro.props;
 ---
@@ -10,4 +11,4 @@ const {src,title,openUrl,jack=false}=Astro.props;
 <div class:list={['embed-shell','top-embed-shell',{'jackup-shell':jack}]} id="jogar">
   <iframe src={src} title={title} allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
-<div class="embedded-secondary-action"><a class="text-link" href={openUrl} target="_blank" rel="noreferrer" data-i18n="common.openOwn">Abrir em tela própria ↗</a></div>
+<div class="embedded-secondary-action"><a class="text-link" href={openUrl} target="_blank" rel="noreferrer"><span data-i18n="common.openOwn">Abrir em tela própria</span><ExternalArrow /></a></div>

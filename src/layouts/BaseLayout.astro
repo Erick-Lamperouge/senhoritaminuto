@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title?: string;
@@ -21,7 +22,9 @@ const {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
-  <body>
+  <body class="editorial-portal" data-design="editorial-proximity">
+    <a class="skip-link" href="#content" data-i18n="common.skipContent">Pular para o conteúdo</a>
     <slot />
+    <SiteFooter />
   </body>
 </html>
