@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { preview } from 'astro';
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const origin = process.env.MASCOT_ORIGIN || 'http://127.0.0.1:4322';
+const server = process.env.MASCOT_ORIGIN ? null : await preview({ server: { host: '127.0.0.1', port: 4322 }, logLevel: 'silent' });
+let browser;
+
+async function pageFor(viewport, roll) {
+  const page = await browser.newPage({ viewport, reducedMotion: 'no-preference' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+  await page.addInitScript(value => {
+    Math.random = () => value;
+    window.AudioContext = undefined;
+    window.webkitAudioContext = undefined;
+    localStorage.setItem('senhorita-minuto-welcome-v6', '1');
+  }, roll);
+  await page.clock.install({ time: new Date('2026-12-10T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-10T12:00:01Z'));
+  await page.goto(origin + '/', { waitUntil: 'networkidle' });
+  return { page, errors };
+}
+
+const layout = page => page.locator('#mascotTraveler').evaluate(element => {
+  const style = getComputedStyle(element);
+  return { left: parseFloat(style.left), top: parseFloat(style.top), mode: element.dataset.mode };
+});
+
+async function seekFlight(page, time) {
+  return page.locator('#mascotTraveler').evaluate((element, time) => {
+    const animation = element.getAnimations().find(candidate => candidate.effect?.target === element && candidate.effect.getTiming().duration === 5200);
+    if (!animation) throw new Error('The balloon flight is missing');
+    animation.pause(); animation.currentTime = time;
+    const style = getComputedStyle(element);
+    return { left: parseFloat(style.left), top: parseFloat(style.top) };
+  }, time);
+}
+
+async function addInteractionTarget(page) {
+  await page.evaluate(() => {
+    const target = document.createElement('div');
+    target.id = 'transition-test-target';
+    target.style.cssText = 'position:fixed;left:50%;top:120px;width:100px;height:100px';
+    document.querySelector('main').append(target);
+  });
+}
+
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try { if ((await fetch(origin + '/')).ok) { ready = true; break; } } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  assert.ok(ready, 'The portal preview did not start');
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  mkdirSync('review-shots', { recursive: true });
+
+  for (const [name, width, height, bottomGap] of [['desktop', 1440, 1000, 166], ['tablet', 820, 1000, 138], ['mobile', 390, 844, 116]]) {
+    const viewport = { width, height };
+    const { page, errors } = await pageFor(viewport, 0.25);
+    await page.clock.runFor(8000); // deterministic autonomous choice: bomb/balloon
+    assert.equal((await layout(page)).mode, 'mine-step');
+    await page.clock.runFor(650);
+    const launch = await page.locator('#mascotTraveler').evaluate(element => {
+      const transition = element.getAnimations().find(animation => animation.effect?.target === element && animation.transitionProperty === 'top');
+      if (transition) { transition.pause(); transition.currentTime = 850; }
+      return { top: parseFloat(getComputedStyle(element).top), mode: element.dataset.mode };
+    });
+    assert.equal(launch.mode, 'blast');
+    assert.ok(launch.top < 0, name + ': the explosion must reach the top of the screen');
+    await page.clock.runFor(950);
+    assert.equal((await layout(page)).mode, 'balloon-drop');
+    assert.equal(await page.locator('.mascot-balloon').evaluate(element => getComputedStyle(element).display), 'block');
+    const samples = [];
+    for (const time of [0, 650, 1300, 1950, 2600, 3250, 3900, 4550, 5200]) samples.push(await seekFlight(page, time));
+    for (let i = 1; i < samples.length; i++) assert.ok(samples[i].top > samples[i - 1].top + 1, name + ': descent must move vertically');
+    assert.ok(Math.max(...samples.map(sample => sample.left)) - Math.min(...samples.map(sample => sample.left)) > 40, name + ': descent must sway laterally');
+    assert.ok(samples.every(sample => sample.left >= 10 && sample.left + 104 <= width), name + ': flight must stay inside the viewport');
+    await seekFlight(page, 2600);
+    await page.locator('#leafShower').evaluate(element => { for (const animation of element.getAnimations()) if (animation.effect?.target === element) { animation.pause(); animation.currentTime = 2600; } });
+    await page.screenshot({ path: `review-shots/mascot-balloon-${name}.png`, animations: 'allow' });
+    await page.clock.runFor(5220);
+    const landed = await layout(page);
+    assert.equal(landed.mode, 'impact');
+    assert.ok(Math.abs(landed.top - (height - bottomGap)) < 1, name + ': landing must return to the original baseline');
+    assert.equal(await page.locator('#leafShower.active,#mineEvent.active,#mineBlast.active').count(), 0);
+    await page.clock.runFor(2100);
+    assert.equal((await layout(page)).mode, 'side-walk');
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log('PASS bomb, smooth balloon descent and landing: ' + name);
+
+    const interaction = await pageFor(viewport, 0.99);
+    await addInteractionTarget(interaction.page);
+    const source = await layout(interaction.page);
+    await interaction.page.evaluate(() => window.dispatchEvent(new CustomEvent('sm:interact', { detail: { target: '#transition-test-target', message: 'Teste de chegada', duration: 3000, hold: 4000 } })));
+    const beforeTeleport = await layout(interaction.page);
+    assert.ok(Math.abs(beforeTeleport.top - source.top) < 1, name + ': opening a portal must not jump to the destination early');
+    assert.equal(await interaction.page.locator('#interactionPortal.active').count(), 1);
+    assert.equal(await interaction.page.locator('#portalLeft.is-open,#portalRight.is-open').count(), 0);
+    await interaction.page.clock.runFor(560);
+    assert.ok(Math.abs((await layout(interaction.page)).top - 110) < 1, name + ': teleport must arrive at the target');
+    await interaction.page.clock.runFor(340);
+    assert.equal((await layout(interaction.page)).mode, 'interaction');
+    assert.equal(await interaction.page.locator('#interactionPortal.active').count(), 0);
+    await interaction.page.clock.runFor(4000);
+    assert.ok(Math.abs((await layout(interaction.page)).top - 110) < 1, name + ': return portal opens where the character is standing');
+    await interaction.page.clock.runFor(500);
+    assert.ok(Math.abs((await layout(interaction.page)).top - (height - bottomGap)) < 1, name + ': return teleport must reach the side baseline');
+    await interaction.page.clock.runFor(700);
+    assert.equal(await interaction.page.locator('#portalLeft.is-open,#portalRight.is-open,#interactionPortal.active').count(), 0);
+    assert.deepEqual(interaction.errors, []);
+    await interaction.page.close();
+    console.log('PASS portal departure, arrival and return positions: ' + name);
+  }
+
+  const crossing = await pageFor({ width: 1440, height: 1000 }, 0.60);
+  await crossing.page.evaluate(() => {
+    const blocker = document.createElement('p');
+    blocker.style.cssText = 'position:fixed;left:150px;right:150px;bottom:0;height:200px';
+    document.querySelector('main').append(blocker);
+  });
+  await crossing.page.clock.runFor(9120);
+  assert.equal((await layout(crossing.page)).mode, 'portal');
+  const endpoints = await crossing.page.locator('#portalLeft,#portalRight').evaluateAll(elements => elements.map(element => ({ id: element.id, top: element.style.top, left: element.style.left })));
+  const source = endpoints.find(endpoint => endpoint.top);
+  assert.ok(source, 'The departure portal must have an anchored endpoint');
+  await crossing.page.clock.runFor(650);
+  assert.equal(await crossing.page.locator('#portalLeft.is-open,#portalRight.is-open').count(), 2);
+  const anchors = await crossing.page.locator('#portalLeft,#portalRight').evaluateAll(elements => elements.map(element => ({ id: element.id, top: element.style.top, left: element.style.left })));
+  await crossing.page.clock.runFor(670);
+  for (const anchor of anchors) {
+    const fading = await crossing.page.locator('#' + anchor.id).evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { top: element.style.top, left: element.style.left, center: rect.top + rect.height / 2 };
+    });
+    assert.equal(fading.top, anchor.top, 'Closing must retain endpoint vertical coordinates through the fade');
+    assert.equal(fading.left, anchor.left, 'Closing must retain endpoint horizontal coordinates through the fade');
+    assert.ok(Math.abs(fading.center - parseFloat(anchor.top)) < 1, 'A closing portal must not move to the middle of the screen');
+  }
+  assert.equal(await crossing.page.locator('#portalLeft.is-open,#portalRight.is-open,#interactionPortal.active').count(), 0);
+  assert.deepEqual(crossing.errors, []);
+  await crossing.page.close();
+  console.log('PASS global portal closing keeps both real endpoints without a ghost');
+
+  const interrupted = await pageFor({ width: 390, height: 844 }, 0.25);
+  await interrupted.page.clock.runFor(9600);
+  const flying = await seekFlight(interrupted.page, 2200);
+  await interrupted.page.evaluate(() => window.dispatchEvent(new CustomEvent('sm:say', { detail: { message: 'Interrupção durante a queda' } })));
+  const resumed = await layout(interrupted.page);
+  assert.ok(Math.abs(resumed.top - flying.top) < 2, 'Interrupting a flight must preserve its rendered position');
+  assert.equal(await interrupted.page.locator('#leafShower.active').count(), 0);
+  assert.equal(await interrupted.page.locator('#mascotTraveler').evaluate(element => element.getAnimations().some(animation => animation.effect?.target === element && animation.effect.getTiming().duration === 5200)), false);
+  assert.deepEqual(interrupted.errors, []);
+  await interrupted.page.close();
+  console.log('PASS interruption cancels the flight without snapping to its old launch position');
+
+  const preference = await pageFor({ width: 390, height: 844 }, 0.25);
+  await preference.page.clock.runFor(9600);
+  await seekFlight(preference.page, 2200);
+  await preference.page.emulateMedia({ reducedMotion: 'reduce' });
+  // MediaQueryList listeners follow the browser rendering cycle, not the virtual clock.
+  await preference.page.waitForFunction(() => document.querySelector('#mascotTraveler').dataset.mode === 'walk', {}, { timeout: 5000, polling: 'raf' });
+  assert.ok(Math.abs((await layout(preference.page)).top - 728) < 1);
+  assert.equal(await preference.page.locator('#leafShower.active,#mineEvent.active,#mineBlast.active').count(), 0);
+  await preference.page.clock.runFor(20000);
+  assert.equal((await layout(preference.page)).mode, 'walk');
+  assert.deepEqual(preference.errors, []);
+  await preference.page.close();
+  console.log('PASS enabling reduced motion stops an in-flight animation and returns to rest');
+} finally {
+  await browser?.close();
+  await server?.stop();
+}

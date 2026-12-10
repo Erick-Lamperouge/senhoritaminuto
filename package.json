@@ -8,7 +8,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "build:integrated": "node scripts/build-blog-bundle.mjs",
-    "test:portal": "node --test test/*.test.mjs"
+    "test:portal": "node --test test/*.test.mjs",
+    "sources:prepare": "node scripts/prepare-blog-sources.mjs",
+    "health": "node scripts/site-health.mjs",
+    "editorial:watch": "node scripts/editorial-watch.mjs"
   },
   "dependencies": {
     "astro": "7.2.6"

@@ -21,19 +21,22 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Read immutable source pins
+        id: pins
+        run: node scripts/read-blog-pins.mjs >> "$GITHUB_OUTPUT"
       - name: Checkout pinned shared core
         uses: actions/checkout@v4
         with:
-          repository: Erick-Lamperouge/estrutura-dos-blogs
-          ref: bc98899000622dc7d01b9b0c651c42cb35faf815
+          repository: ${{ steps.pins.outputs.core_repository }}
+          ref: ${{ steps.pins.outputs.core_ref }}
           path: .blog-core-source
           sparse-checkout: v2
           persist-credentials: false
       - name: Checkout pinned editorial files only
         uses: actions/checkout@v4
         with:
-          repository: Erick-Lamperouge/futebolando
-          ref: 202addd2d8f1000da146ce4d37402300102a4d46
+          repository: ${{ steps.pins.outputs.editorial_repository }}
+          ref: ${{ steps.pins.outputs.editorial_ref }}
           path: .blog-editorial-source
           sparse-checkout: editorial
           persist-credentials: false
@@ -72,60 +75,30 @@ jobs:
   public-smoke:
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
-      - name: Verify custom domain and isolated preview
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the published version and public routes
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/ -o /tmp/portal.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/projetos/blogs/ -o /tmp/catalog.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/futebolando/ -o /tmp/football.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/futebolando/en/ -o /tmp/football-en.html
-          grep -q 'href="/projetos/blogs/"' /tmp/portal.html
-          grep -q 'id="archive-character"' /tmp/catalog.html
-          grep -q 'data-character-role="minute-brother"' /tmp/catalog.html
-          grep -q 'archive-files' /tmp/catalog.html
-          grep -q 'id="selector-stage"' /tmp/catalog.html
-          grep -q 'id="mascotButton"' /tmp/catalog.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/projetos/jack-up/ -o /tmp/jack.html
-          grep -q 'data-mascot-species="alligator"' /tmp/jack.html
-          grep -q 'jack-crutch' /tmp/jack.html
-          grep -q 'project-speech' /tmp/jack.html
-          ! grep -Eq 'data-mascot-motion|project-scene-controls' /tmp/jack.html /tmp/catalog.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/projetos/scratch/ -o /tmp/scratch.html
-          grep -q 'id="scratchCat"' /tmp/scratch.html
-          grep -q 'href="/futebolando/"' /tmp/catalog.html
-          grep -q 'data-article-id="expected-goals"' /tmp/football.html
-          grep -q 'lang="en"' /tmp/football-en.html
-          grep -q 'noindex,nofollow' /tmp/football.html
-          ! grep -Eq 'id="archive-character"|id="mascotButton"|adsbygoogle' /tmp/football.html
-          grep -q 'rel="canonical" href="https://senhoritaminuto.com.br/futebolando/"' /tmp/football.html
-          grep -q 'rel="canonical" href="https://senhoritaminuto.com.br/futebolando/en/"' /tmp/football-en.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/futebolando/artigos/impedimento/ -o /tmp/article-pt.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/futebolando/en/articles/offside/ -o /tmp/article-en.html
-          grep -q 'rel="canonical" href="https://senhoritaminuto.com.br/futebolando/artigos/impedimento/"' /tmp/article-pt.html
-          grep -q 'hreflang="en" href="https://senhoritaminuto.com.br/futebolando/en/articles/offside/"' /tmp/article-pt.html
-          grep -q 'hreflang="pt-BR" href="https://senhoritaminuto.com.br/futebolando/artigos/impedimento/"' /tmp/article-en.html
-          grep -q 'noindex,nofollow' /tmp/article-pt.html
-          grep -q 'noindex,nofollow' /tmp/article-en.html
-          ! grep -Eq 'application/ld\+json|article:published_time' /tmp/article-pt.html /tmp/article-en.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/futebolando/transparencia/ -o /tmp/trust-pt.html
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 20 https://senhoritaminuto.com.br/futebolando/en/transparency/ -o /tmp/trust-en.html
-          grep -q 'data-trust-page' /tmp/trust-pt.html
-          grep -q 'data-trust-page' /tmp/trust-en.html
-          grep -q 'data-contact-pending' /tmp/trust-pt.html
-          grep -q 'data-contact-pending' /tmp/trust-en.html
-          grep -q 'noindex,nofollow' /tmp/trust-pt.html
-          grep -q 'noindex,nofollow' /tmp/trust-en.html
-          grep -q 'data-highlight-mode="curated-preview"' /tmp/football.html
-          grep -q 'data-football-centre' /tmp/football.html
-          grep -q 'data-competition="brasileirao"' /tmp/football.html
-          grep -q 'data-competition="world-cup"' /tmp/football-en.html
-          grep -q 'Arquivo parcial' /tmp/football.html
-          ! grep -q 'data-fixture-date=' /tmp/football.html
-          grep -q 'data-color-system="editorial"' /tmp/football.html /tmp/football-en.html
-          grep -q -- '--blog-light-tone-bronze:#805522' /tmp/football.html
-          grep -q 'data-tone="steel"' /tmp/article-pt.html
-          grep -q 'data-tone="steel"' /tmp/article-en.html
-          echo "PASS custom domain portal, bilingual SEO, trust, sports archive and editorial palette"
+          for attempt in 1 2 3; do
+            if node scripts/site-health.mjs --expected-commit "$GITHUB_SHA"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+      - name: Keep public verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-health-${{ github.run_id }}
+          path: maintenance-reports/site-health.*
+          if-no-files-found: warn
+          retention-days: 14

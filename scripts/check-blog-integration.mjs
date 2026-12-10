@@ -2,26 +2,34 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {publicationPlan} from '../.blog-core-source/v2/src/lib/publication-plan.mjs';
+import {articleListing} from '../.blog-core-source/v2/src/lib/articles.mjs';
+import {rankHighlights} from '../.blog-core-source/v2/src/lib/highlights.mjs';
+import {sportsView} from '../.blog-core-source/v2/src/lib/sports-centre.mjs';
 const read=p=>readFileSync(p), text=p=>readFileSync(p,'utf8');
 const lock=JSON.parse(text('blog-engine.lock.json'));
 const inventory=JSON.parse(text('.blog-core-source/v2/review-shots/seo-inventory.json'));
+const live=lock.policy.editorialPublished;
+const catalog=JSON.parse(text('.blog-core-source/v2/content/articles.json'));
+const profile=JSON.parse(text('.blog-core-source/v2/config/futebolando-trust.json'));
+const support=JSON.parse(text('.blog-core-source/v2/config/futebolando-support.json'));
 const expectedPages=new Map(inventory.pages.map(p=>[path.join('dist',p.path,'index.html'),p]));
 const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 const check=(name,fn)=>{fn();console.log('PASS '+name)};
 check('portal source protection',()=>{
  const changes=execFileSync('git',['diff','--name-only',lock.portalBaseline,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
- const allow=new Set(['.gitignore','package.json','blog-engine.lock.json','scripts/check-blog-integration.mjs','scripts/build-blog-bundle.mjs','scripts/test-blog-portal-browser.mjs','.github/workflows/blog-integration-ci.yml','.github/workflows/deploy.yml','docs/BLOG-INTEGRATION.md','src/pages/index.astro','src/pages/projetos/blogs.astro','src/components/ArchiveMascot.astro','src/scripts/i18n.js','src/styles/blog-catalog.css','src/components/BlogSelector.astro','src/components/CatalogIcon.astro','src/config/blog-catalog.mjs','src/scripts/blog-selector.mjs','src/scripts/mascot.js','src/scripts/mascot/portals.js','test/portfolio.test.mjs','docs/PORTFOLIO-AUDIT.md','README.md','TESTE-REGRESSAO.md','src/components/JackMascot.astro','src/pages/projetos/jack-up.astro','src/styles/project-mascot.css','src/scripts/mascot/project-dialogue.js','src/scripts/mascot/timers.js','test/mascot.test.mjs','scripts/check-public-surface.mjs','docs/SECURITY.md','src/scripts/mascot/speech.js','src/components/ScratchCat.astro','src/components/FernandoInline.astro','src/components/FernandoTribute.astro','src/pages/projetos/scratch.astro','src/scripts/mascot/progress.js','src/scripts/mascot/audio.js','src/config/portfolio.mjs','src/scripts/portfolio-search.mjs','src/components/ProjectEmbed.astro','src/scripts/mascot/project-scenes.js','docs/MASCOT-SCENES.md','src/layouts/BaseLayout.astro','src/components/Header.astro','src/components/ProjectCard.astro','src/components/SiteFooter.astro','src/components/ExternalArrow.astro','src/styles/editorial-layout.css','src/pages/projetos/fernando.astro','docs/EDITORIAL-DESIGN.md']);
+ const allow=new Set(['.gitignore','package.json','blog-engine.lock.json','scripts/check-blog-integration.mjs','scripts/build-blog-bundle.mjs','scripts/test-blog-portal-browser.mjs','.github/workflows/blog-integration-ci.yml','.github/workflows/deploy.yml','docs/BLOG-INTEGRATION.md','src/pages/index.astro','src/pages/projetos/blogs.astro','src/components/ArchiveMascot.astro','src/scripts/i18n.js','src/styles/blog-catalog.css','src/components/BlogSelector.astro','src/components/CatalogIcon.astro','src/config/blog-catalog.mjs','src/scripts/blog-selector.mjs','src/scripts/mascot.js','src/scripts/mascot/portals.js','test/portfolio.test.mjs','docs/PORTFOLIO-AUDIT.md','README.md','TESTE-REGRESSAO.md','src/components/JackMascot.astro','src/pages/projetos/jack-up.astro','src/styles/project-mascot.css','src/scripts/mascot/project-dialogue.js','src/scripts/mascot/timers.js','test/mascot.test.mjs','scripts/check-public-surface.mjs','docs/SECURITY.md','src/scripts/mascot/speech.js','src/components/ScratchCat.astro','src/components/FernandoInline.astro','src/components/FernandoTribute.astro','src/pages/projetos/scratch.astro','src/scripts/mascot/progress.js','src/scripts/mascot/audio.js','src/config/portfolio.mjs','src/scripts/portfolio-search.mjs','src/components/ProjectEmbed.astro','src/scripts/mascot/project-scenes.js','docs/MASCOT-SCENES.md','src/layouts/BaseLayout.astro','src/components/Header.astro','src/components/ProjectCard.astro','src/components/SiteFooter.astro','src/components/ExternalArrow.astro','src/styles/editorial-layout.css','src/pages/projetos/fernando.astro','docs/EDITORIAL-DESIGN.md','src/styles/mascot.css','src/scripts/mascot/flight.js','test/mascot-motion.test.mjs','scripts/test-mascot-transitions.mjs','public/ads.txt','scripts/read-blog-pins.mjs','scripts/prepare-blog-sources.mjs','scripts/site-health.mjs','scripts/editorial-watch.mjs','config/editorial-sources.json','.github/workflows/site-maintenance.yml','docs/OPERACAO-FUTEBOLANDO.md','docs/FECHAMENTO-20261210.md','wrangler.jsonc','src/pages/404.astro','package-lock.json']);
  assert.ok(changes.every(p=>allow.has(p)),'Unexpected paths: '+changes.filter(p=>!allow.has(p)).join(', '));
 });
 check('original routes and mascot preserved',()=>{for(const p of ['dist/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html','dist/projetos/jack-up/index.html']){const s=text(p);assert.ok(s.includes('id="mascotButton"'),p);assert.ok(!s.includes('class="blog"'),p);}});
 check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html');assert.ok(h.includes('id="jack-character"')&&h.includes('id="mascotButton"')&&h.includes('data-mascot-species="alligator"'));assert.ok(!h.includes('id="archive-character"'));assert.ok(!h.includes('data-mascot-motion')&&!h.includes('project-scene-controls'));assert.ok(h.includes('jack-crutch')&&h.includes('jack-ball')&&h.includes('jack-cap')&&h.includes('project-speech'));});
 check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&!c.includes('href="/engenharia/"'));});
 check('domain and original public assets',()=>{for(const f of walk('public'))assert.deepEqual(read(f),read(path.join('dist',path.relative('public',f))));assert.equal(text('dist/CNAME').trim(),'senhoritaminuto.com.br');});
-check('football routes match inventory',()=>{const pages=walk('dist/futebolando').filter(f=>f.endsWith('.html'));assert.deepEqual([...pages].sort(),[...expectedPages.keys()].sort());for(const p of pages){const h=text(p);assert.ok(h.includes('noindex,nofollow')&&h.includes('class="blog"'),p);for(const token of ['id="mascotButton"','id="archive-character"','id="jack-character"','class="mascot-zone"','/assets/characters/','adsbygoogle','googletagmanager.com','pagead2.googlesyndication.com'])assert.ok(!h.includes(token),p+': '+token);}});
-check('both languages and all articles present',()=>{const a=JSON.parse(text('.blog-core-source/v2/content/articles.json'));assert.ok(a.length>0);for(const article of a)for(const [locale,ed] of Object.entries(article.editions)){const route=locale==='en'?'en/articles':'artigos';const h=text('dist/futebolando/'+route+'/'+ed.slug+'/index.html');assert.ok(h.includes('lang="'+locale+'"'));}assert.ok(text('dist/futebolando/index.html').includes('href="/futebolando/en/"'));assert.ok(text('dist/futebolando/en/index.html').includes('href="/futebolando/"'));});
-check('no unrelated blog or active monetization',()=>{assert.ok(!existsSync('dist/culinaria-demo'));assert.ok(!existsSync('dist/ads.txt'));for(const n of ['barlow-condensed','source-serif-4','inter'])assert.ok(read('dist/blog-font-licenses/'+n+'.txt').length>100);});
+check('football routes match inventory',()=>{const pages=walk('dist/futebolando').filter(f=>f.endsWith('.html'));assert.deepEqual([...pages].sort(),[...expectedPages.keys()].sort());for(const p of pages){const h=text(p);assert.ok(h.includes(expectedPages.get(p).robots)&&h.includes('class="blog"'),p);for(const token of ['id="mascotButton"','id="archive-character"','id="jack-character"','class="mascot-zone"','/assets/characters/','adsbygoogle','googletagmanager.com','pagead2.googlesyndication.com'])assert.ok(!h.includes(token),p+': '+token);}});
+check('both languages and all articles present',()=>{const visibleIds=new Set(inventory.pages.filter(p=>p.kind==='article').map(p=>p.id));const a=catalog.filter(a=>visibleIds.has(a.id));assert.ok(a.length>0);for(const article of a)for(const [locale,ed] of Object.entries(article.editions)){const route=locale==='en'?'en/articles':'artigos';const h=text('dist/futebolando/'+route+'/'+ed.slug+'/index.html');assert.ok(h.includes('lang="'+locale+'"'));}assert.ok(text('dist/futebolando/index.html').includes('href="/futebolando/en/"'));assert.ok(text('dist/futebolando/en/index.html').includes('href="/futebolando/"'));});
+check('no unrelated blog or active monetization',()=>{assert.ok(!existsSync('dist/culinaria-demo'));assert.equal(text('dist/ads.txt').trim(),'google.com, pub-8963434395358915, DIRECT, f08c47fec0942fa0');for(const n of ['barlow-condensed','source-serif-4','inter'])assert.ok(read('dist/blog-font-licenses/'+n+'.txt').length>100);});
 check('local Astro assets and football links resolve',()=>{for(const f of walk('dist').filter(f=>f.endsWith('.html'))){const h=text(f);for(const m of h.matchAll(/(?:src|href)="(\/(?:_astro|futebolando|projetos\/blogs)\/[^"?#]*)(?:[?#][^"]*)?"/g)){const p=path.join('dist',m[1].slice(1));assert.ok(existsSync(p)||existsSync(path.join(p,'index.html')),f+': '+m[1]);}}});
-check('SEO preserved and publication gate closed',()=>{
+check('SEO matches the authorized publication state',()=>{
  const pages=walk('dist/futebolando').filter(f=>f.endsWith('.html'));
  const byUrl=new Map();
  const tags=(h,t)=>[...h.matchAll(new RegExp('<'+t+'\\b[^>]*>','gi'))].map(m=>Object.fromEntries([...m[0].matchAll(/([\w:-]+)="([^"]*)"/g)].map(a=>[a[1],a[2]])));
@@ -31,31 +39,59 @@ check('SEO preserved and publication gate closed',()=>{
   const links=tags(head,'link'),meta=tags(head,'meta'),alternates=links.filter(x=>x.rel==='alternate'&&x.hreflang);
   assert.deepEqual(links.filter(x=>x.rel==='canonical').map(x=>x.href),[canonical],file);
   assert.deepEqual(alternates.map(a=>({locale:a.hreflang,href:a.href})),expectedPages.get(file).alternates);
-  assert.deepEqual(meta.filter(x=>x.name==='robots').map(x=>x.content),['noindex,nofollow']);
+  assert.deepEqual(meta.filter(x=>x.name==='robots').map(x=>x.content),[expectedPages.get(file).robots]);
   assert.equal(meta.find(x=>x.property==='og:url')?.content,canonical);
-  assert.ok(!head.includes('application/ld+json')&&!head.includes('article:published_time'));
+  const publishedArticle=live&&expectedPages.get(file).kind==='article';assert.equal(head.includes('application/ld+json'),publishedArticle);assert.equal(head.includes('article:published_time'),publishedArticle);
   assert.ok(!byUrl.has(canonical));byUrl.set(canonical,alternates);
  }
  for(const [url,links] of byUrl)for(const alt of links){assert.ok(byUrl.get(alt.href)?.some(a=>a.href===url),'Unreciprocal language alternate '+url);}
- assert.ok(!walk('dist/futebolando').some(p=>/sitemap[^/]*\.xml$/i.test(p)));
+ assert.equal(existsSync('dist/futebolando/sitemap.xml'),lock.policy.indexing);
 });
 check('trust and privacy notice in both languages',()=>{
  for(const [p,locale] of [['dist/futebolando/transparencia/index.html','pt-BR'],['dist/futebolando/en/transparency/index.html','en']]){
-  const h=text(p);assert.ok(h.includes('data-trust-page')&&h.includes('data-contact-pending')&&h.includes('lang="'+locale+'"'));assert.ok(!/<form\b|href="mailto:|<iframe\b|googletagmanager\.com|adsbygoogle/i.test(h));
+  const h=text(p);assert.ok(h.includes('data-trust-page')&&h.includes('lang="'+locale+'"'));assert.equal(h.includes('data-contact-pending'),profile.operator===null);assert.equal(h.includes('href="mailto:'),profile.operator!==null);assert.ok(!/<form\b|<iframe\b|googletagmanager\.com|adsbygoogle/i.test(h));
  }
  for(const p of expectedPages.keys())assert.ok(text(p).includes('data-trust-link'),p);
 });
 check('sports snapshots and highlights are clearly labelled and isolated',()=>{
- for(const p of ['dist/futebolando/index.html','dist/futebolando/en/index.html']){
-  const h=text(p);assert.ok(h.includes('data-highlight-mode="curated-preview"')&&h.includes('data-football-centre')&&h.includes('data-competition="brasileirao"')&&h.includes('data-competition="world-cup"'));
-  assert.ok(!h.includes('data-fixture-date=')&&!h.includes('googletagmanager.com'));
-  assert.ok(h.includes('2026-09-20')&&h.includes('CC0-1.0'));
+ const asOf=new Date().toISOString().slice(0,10);
+ const config=JSON.parse(text('.blog-core-source/v2/config/futebolando.json'));
+ const series=JSON.parse(text('.blog-core-source/v2/content/series.json'));
+ const ledger=JSON.parse(text('.blog-core-source/v2/content/publication.json'));
+ const audience=JSON.parse(text('.blog-core-source/v2/content/audience-views.json'));
+ const plan=publicationPlan(config,catalog,series,ledger,{asOf,readMedia:p=>read('.blog-core-source/v2/public'+p)});
+ const competitions=sportsView(JSON.parse(text('.blog-core-source/v2/content/football-centre.json')),asOf);
+ assert.equal(plan.live,live);
+ for(const [p,locale] of [['dist/futebolando/index.html','pt-BR'],['dist/futebolando/en/index.html','en']]){
+  const h=text(p),en=locale==='en';
+  const highlights=rankHighlights(articleListing(config,plan.articles,locale),{blog:config.slug,locale,records:plan.records,live:plan.live,audience,asOf});
+  assert.ok(h.includes('data-highlight-mode="'+highlights.mode+'"')&&h.includes('data-football-centre'),p);
+  assert.ok(!h.includes('googletagmanager.com'),p);
+  const panels=new Map([...h.matchAll(/<section\b[^>]*data-competition="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)].map(m=>[m[1],m[2]]));
+  assert.deepEqual([...panels.keys()],competitions.map(c=>c.id),p+' competitions');
+  for(const c of competitions){
+   const panel=panels.get(c.id);
+   const status=c.fresh?(en?'Calculated table':'Tabela calculada'):c.mode==='archive'?(c.complete?(c.kind==='national'?(en?'Complete group-stage archive':'Arquivo completo da fase de grupos'):(en?'Historical data':'Dados históricos')):(en?'Partial archive — not the current league table':'Arquivo parcial — não é a classificação atual')):(en?'The current snapshot has expired. Consult the official source.':'A atualização venceu. Consulte a fonte oficial.');
+   assert.equal(panel.match(/<p\b[^>]*\bdata-sports-status\b[^>]*>([\s\S]*?)<\/p>/)?.[1],status,p+': '+c.id+' status');
+   assert.ok(panel.includes('datetime="'+c.coverageThrough+'"')&&panel.includes(c.source.license),p+': '+c.id+' coverage/license');
+   const hrefs=new Set([...panel.matchAll(/href="([^"]*)"/g)].map(m=>m[1].replaceAll('&amp;','&').replaceAll('&quot;','"')));
+   for(const url of [c.officialUrl,c.agendaUrl,c.source.url,c.source.licenseUrl])assert.ok(hrefs.has(url),p+': '+c.id+' source link');
+   assert.deepEqual([...panel.matchAll(/data-fixture-date="([^"]+)"/g)].map(m=>m[1]),c.upcoming.map(m=>m.date),p+': '+c.id+' verified upcoming fixtures');
+   for(const expiry of [c.tableExpiresAt,c.upcoming.length?c.agendaExpiresAt:null].filter(Boolean))assert.ok(panel.includes('data-sports-expiry="'+expiry+'"'),p+': '+c.id+' expiry');
+  }
  }
  for(const p of ['dist/index.html','dist/projetos/blogs/index.html','dist/projetos/jack-up/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html'])assert.ok(!text(p).includes('data-football-centre'),p);
 });
 check('semantic palette scoped to Futebolando',()=>{
  for(const p of expectedPages.keys()){const h=text(p);assert.ok(h.includes('data-color-system="editorial"'),p);assert.ok(h.includes('--blog-light-tone-bronze:#805522')&&h.includes('--blog-dark-tone-plum:#C7B4DF'),p);}
  for(const p of ['dist/index.html','dist/projetos/blogs/index.html','dist/projetos/jack-up/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html'])assert.ok(!text(p).includes('data-color-system="editorial"'),p);
- for(const [p,tone] of [['artigos/impedimento','steel'],['artigos/real-madrid-historia','bronze'],['artigos/libertadores-formato','wine'],['artigos/xg-gols-esperados','plum']])assert.ok(text('dist/futebolando/'+p+'/index.html').includes('class="article-page" data-tone="'+tone+'"'),p);
+ for(const [p,tone] of [['artigos/impedimento','steel'],['artigos/real-madrid-historia','bronze'],['artigos/libertadores-formato','wine'],['artigos/xg-gols-esperados','plum']])if(existsSync('dist/futebolando/'+p+'/index.html'))assert.ok(text('dist/futebolando/'+p+'/index.html').includes('class="article-page" data-tone="'+tone+'"'),p);
 });
-console.log('13 integration groups passed');
+check('voluntary support and account verification are truthful',()=>{
+ for(const p of ['dist/futebolando/apoie/index.html','dist/futebolando/en/support/index.html']){
+  const h=text(p);assert.ok(h.includes('data-support-page')&&h.includes('support-share-url'));assert.equal(h.includes('data-financial-support'),support.methods.length>0);assert.ok(!h.includes('chave-pix-exemplo')&&!h.includes('bc1qEXEMPLO'));assert.ok(h.includes('name="google-adsense-account" content="ca-pub-8963434395358915"'));
+ }
+ for(const p of expectedPages.keys())assert.ok(text(p).includes('data-support-link'),p);
+ const build=JSON.parse(text('dist/site-build.json'));assert.equal(build.coreCommit,lock.core.commit);assert.equal(build.editorialCommit,lock.editorial.commit);assert.equal(build.mode,live?'publication':'preview');
+});
+console.log('14 integration groups passed');
