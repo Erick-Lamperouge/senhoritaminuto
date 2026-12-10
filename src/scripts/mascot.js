@@ -4,6 +4,7 @@ import { createPortalController } from './mascot/portals.js';
 import { createSpeechBubble } from './mascot/speech.js';
 import { MILESTONES, crackLevel, needsFuture, readProgress, writeProgress, futureTimeline, wasReload } from './mascot/progress.js';
 import { createRetroChime } from './mascot/audio.js';
+import { balloonTrajectory } from './mascot/flight.js';
 import { portfolioProjects } from '../config/portfolio.mjs';
 
 const traveler = document.querySelector('#mascotTraveler');
@@ -56,9 +57,12 @@ if (ready) {
   const DEBUG = new URLSearchParams(window.location.search).has('smdebug');
   const debug = (...args) => { if (DEBUG) console.debug('[Senhorita Minuto]', ...args); };
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = () => motionPreference.matches;
   const wideLayout = () => window.innerWidth >= 1180;
-  const baseY = () => Math.max(112, window.innerHeight - 148);
+  // One coordinate owner for every viewport. CSS supplies only the pre-JS
+  // fallback; an !important mobile top used to prevent the whole flight.
+  const baseY = () => Math.max(112, window.innerHeight - (window.innerWidth <= 720 ? 98 : wideLayout() ? 148 : 120));
   const rangeForSide = (which) =>
     which === 'left'
       ? [14, 86]
@@ -148,6 +152,16 @@ if (ready) {
     activeAnimations.clear();
   }
 
+  function freezeTravelerPosition() {
+    // Read the rendered position before canceling a WAAPI flight or a patrol
+    // transition; cancel() otherwise restores the old inline launch position.
+    const style = window.getComputedStyle(traveler);
+    const left = parseFloat(style.left);
+    const top = parseFloat(style.top);
+    cancelActiveAnimations();
+    if (Number.isFinite(left) && Number.isFinite(top)) setPosition(left, top, true);
+  }
+
   function trackAnimation(animation) {
     activeAnimations.add(animation);
     const done = () => activeAnimations.delete(animation);
@@ -225,7 +239,6 @@ if (ready) {
       'power-active',
       'balloon-falling',
     );
-    traveler.style.removeProperty('--sm-interaction-top');
   }
 
   function stopPatrol() {
@@ -255,7 +268,7 @@ if (ready) {
 
   function returnToPatrol({ instant = false } = {}) {
     timers.action.clearAll();
-    cancelActiveAnimations();
+    freezeTravelerPosition();
     clearVisualEphemera();
     normalizeTravelerClasses();
     setMood('neutral');
@@ -276,7 +289,7 @@ if (ready) {
   function cancelAutonomousAction({ keepPosition = true } = {}) {
     if (state.owner !== 'autonomous') return;
     timers.action.clearAll();
-    cancelActiveAnimations();
+    freezeTravelerPosition();
     clearVisualEphemera();
     normalizeTravelerClasses();
     setMood('neutral');
@@ -290,7 +303,7 @@ if (ready) {
     state.owner = 'autonomous';
     stopPatrol();
     timers.action.clearAll();
-    cancelActiveAnimations();
+    freezeTravelerPosition();
     clearVisualEphemera();
     normalizeTravelerClasses();
     traveler.dataset.mode = mode;
@@ -462,7 +475,7 @@ if (ready) {
     timers.scheduler.clearAll();
     timers.interaction.clearAll();
     stopPatrol();
-    cancelActiveAnimations();
+    freezeTravelerPosition();
     clearVisualEphemera();
     normalizeTravelerClasses();
     hideMinuteSpeech(true);
@@ -481,7 +494,6 @@ if (ready) {
 
     traveler.classList.add('interacting');
     if (power) traveler.classList.add('power-active', 'interaction-power');
-    traveler.style.setProperty('--sm-interaction-top', `${targetY}px`);
     traveler.dataset.mode = 'portal';
     setMood('neutral');
 
@@ -525,7 +537,6 @@ if (ready) {
       const targetY = baseY() - 18;
       setSide(homeSide);
       traveler.classList.remove('interacting');
-      traveler.style.removeProperty('--sm-interaction-top');
       setPosition(targetX, targetY, true);
       traveler.classList.remove('portal-enter');
       traveler.classList.add('blink-in');
@@ -688,17 +699,9 @@ if (ready) {
       placeLeaves();
       leafShower.classList.add('active');
 
-      const travelerFrames = [
-        { left: `${centerX}px`, top: `${launchTop}px` },
-        { left: `${centerX + 10}px`, top: `${launchTop + (landingTop - launchTop) * 0.1}px` },
-        { left: `${maxX - 4}px`, top: `${launchTop + (landingTop - launchTop) * 0.24}px` },
-        { left: `${centerX - 8}px`, top: `${launchTop + (landingTop - launchTop) * 0.38}px` },
-        { left: `${minX + 4}px`, top: `${launchTop + (landingTop - launchTop) * 0.52}px` },
-        { left: `${centerX + 12}px`, top: `${launchTop + (landingTop - launchTop) * 0.66}px` },
-        { left: `${maxX - 10}px`, top: `${launchTop + (landingTop - launchTop) * 0.8}px` },
-        { left: `${centerX}px`, top: `${landingTop}px` },
-      ];
+      const travelerFrames = balloonTrajectory({ minX, maxX, launchTop, landingTop });
       const leafFrames = travelerFrames.map((frame) => ({
+        offset: frame.offset,
         left: `${parseFloat(frame.left) - 6}px`,
         top: `${parseFloat(frame.top) - 8}px`,
       }));
@@ -1071,6 +1074,22 @@ if (ready) {
     if (state.owner !== 'patrol') return;
     alignToPatrolBase(true);
     startPatrol();
+  });
+
+  motionPreference.addEventListener('change', () => {
+    if (reducedMotion()) {
+      timers.scheduler.clearAll();
+      timers.idle.clearAll();
+      stopPatrol();
+      if (state.owner === 'autonomous') cancelAutonomousAction({ keepPosition: false });
+      if (state.owner === 'patrol') alignToPatrolBase(true);
+      return;
+    }
+    if (state.owner === 'patrol' && !document.hidden) {
+      startPatrol();
+      scheduleAutonomousAction();
+      scheduleIdleSleep();
+    }
   });
 
   window.addEventListener(

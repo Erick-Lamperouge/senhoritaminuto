@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-10",
+  "purpose": "Fontes primárias para pesquisa editorial; disponibilidade HTTP não comprova fatos nem autoriza reprodução.",
+  "feedPolicy": "Usar somente feed cadastrado após conferência ou anunciado por link rel=alternate na própria página oficial. Nenhum endpoint de feed é adivinhado.",
+  "sources": [
+    {
+      "id": "ifab",
+      "name": "IFAB — regras e comunicados",
+      "url": "https://www.theifab.com/news/",
+      "allowedHosts": ["www.theifab.com", "theifab.com"],
+      "articlePathPrefixes": ["/news/"],
+      "feedUrl": null,
+      "researchQuestions": [
+        "Há alteração de regra, protocolo ou interpretação que precise atualizar os guias existentes?",
+        "A mudança já está em vigor, é um teste ou depende do regulamento da competição?"
+      ]
+    },
+    {
+      "id": "fifa",
+      "name": "FIFA — comunicados e competições",
+      "url": "https://inside.fifa.com/",
+      "allowedHosts": ["inside.fifa.com", "www.fifa.com", "fifa.com"],
+      "articlePathPrefixes": ["/news/", "/tournaments/"],
+      "feedUrl": null,
+      "researchQuestions": [
+        "Que regulamento, calendário ou decisão oficial merece explicação para o torcedor?",
+        "Quais informações estão confirmadas e quais ainda são propostas?"
+      ]
+    },
+    {
+      "id": "uefa",
+      "name": "UEFA — competições europeias",
+      "url": "https://www.uefa.com/news-media/news/",
+      "allowedHosts": ["www.uefa.com", "uefa.com", "documents.uefa.com"],
+      "articlePathPrefixes": ["/news-media/news/"],
+      "feedUrl": null,
+      "researchQuestions": [
+        "Há comunicado ou regulamento novo que altere o formato de uma competição?",
+        "Que contexto histórico ou tático pode ser explicado com documentos oficiais?"
+      ]
+    },
+    {
+      "id": "conmebol",
+      "name": "CONMEBOL — futebol sul-americano",
+      "url": "https://www.conmebol.com/",
+      "allowedHosts": ["www.conmebol.com", "conmebol.com"],
+      "articlePathPrefixes": ["/noticias/", "/noticias-pt-br/"],
+      "feedUrl": null,
+      "researchQuestions": [
+        "Há mudança de regulamento, calendário ou critérios da Libertadores e da Sul-Americana?",
+        "O documento consultado corresponde exatamente à temporada da matéria?"
+      ]
+    },
+    {
+      "id": "cbf",
+      "name": "CBF — futebol brasileiro",
+      "url": "https://www.cbf.com.br/",
+      "allowedHosts": ["www.cbf.com.br", "cbf.com.br"],
+      "articlePathPrefixes": ["/a-cbf/noticias/", "/futebol-brasileiro/noticias/", "/selecao-brasileira/noticias/", "/noticias/"],
+      "feedUrl": null,
+      "researchQuestions": [
+        "Quais tabelas, regulamentos e comunicados oficiais precisam ser conferidos?",
+        "Há assunto de futebol feminino ou de base que mereça cobertura explicativa?"
+      ]
+    }
+  ]
+}

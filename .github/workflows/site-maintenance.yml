@@ -1,0 +1,48 @@
+name: Futebolando - maintenance and research leads
+
+on:
+  schedule:
+    # 08:17 America/Fortaleza. This cron uses UTC and may be delayed.
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: futebolando-maintenance
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify maintenance checks against local fixtures
+        run: |
+          node scripts/site-health.mjs --self-test
+          node scripts/editorial-watch.mjs --self-test
+      - name: Check the published site and confirmed ads.txt
+        run: node scripts/site-health.mjs
+      - name: Gather official sources and unreviewed research leads
+        if: always() && !cancelled()
+        run: node scripts/editorial-watch.mjs
+      - name: Keep dated reports for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: futebolando-maintenance-${{ github.run_id }}
+          path: maintenance-reports/
+          if-no-files-found: warn
+          retention-days: 14

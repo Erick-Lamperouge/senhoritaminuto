@@ -9,7 +9,7 @@ export function createPortalController({ left, right, interaction, clamp }) {
   }
 
   function closeGlobals() {
-    globals.forEach(resetGlobal);
+    globals.forEach(closeGlobal);
   }
 
   function closeInteraction() {
@@ -29,14 +29,21 @@ export function createPortalController({ left, right, interaction, clamp }) {
   }
 
   function openGlobal(portal, { x, y, future = false } = {}) {
+    // Place a closed portal before starting its opening transition. Reusing an
+    // endpoint must never animate it through the default middle of the screen.
+    portal.classList.add('portal-reset');
     resetGlobal(portal);
     if (Number.isFinite(x) && Number.isFinite(y)) positionGlobal(portal, x, y);
     portal.classList.toggle('future-color', future);
+    portal.getBoundingClientRect?.();
+    portal.classList.remove('portal-reset');
     portal.classList.add('is-open');
   }
 
   function closeGlobal(portal) {
-    resetGlobal(portal);
+    // Keep the coordinates and anchor while the portal fades out. Clearing
+    // them here used to move the still-visible portal to its CSS fallback.
+    portal.classList.remove('is-open', 'future-color');
   }
 
   function openInteraction({ power = false } = {}) {

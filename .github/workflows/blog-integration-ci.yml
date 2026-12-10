@@ -2,6 +2,7 @@ name: Blog integration V2 - validation only
 on:
   push:
     branches: ['dev/blog-integration-v2','dev/portfolio-audit-carousel','dev/mascot-scenes-v3','dev/blog-release-flow','dev/blog-trust-intake','dev/blog-sports-centre']
+  workflow_dispatch:
   pull_request:
     branches: [main]
 permissions:
@@ -18,19 +19,22 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Read immutable source pins
+        id: pins
+        run: node scripts/read-blog-pins.mjs >> "$GITHUB_OUTPUT"
       - name: Checkout pinned shared core
         uses: actions/checkout@v4
         with:
-          repository: Erick-Lamperouge/estrutura-dos-blogs
-          ref: bc98899000622dc7d01b9b0c651c42cb35faf815
+          repository: ${{ steps.pins.outputs.core_repository }}
+          ref: ${{ steps.pins.outputs.core_ref }}
           path: .blog-core-source
           sparse-checkout: v2
           persist-credentials: false
       - name: Checkout pinned editorial files only
         uses: actions/checkout@v4
         with:
-          repository: Erick-Lamperouge/futebolando
-          ref: 202addd2d8f1000da146ce4d37402300102a4d46
+          repository: ${{ steps.pins.outputs.editorial_repository }}
+          ref: ${{ steps.pins.outputs.editorial_ref }}
           path: .blog-editorial-source
           sparse-checkout: editorial
           persist-credentials: false
@@ -50,7 +54,9 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.58.2 --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Test portfolio, mascot, catalog and blog
-        run: node scripts/test-blog-portal-browser.mjs
+        run: |
+          node scripts/test-blog-portal-browser.mjs
+          node scripts/test-mascot-transitions.mjs
       - name: Upload review screenshots
         if: always()
         uses: actions/upload-artifact@v4

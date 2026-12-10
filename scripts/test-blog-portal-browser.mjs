@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {preview} from 'astro';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 const origin='http://127.0.0.1:4321';
-const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4321'],{stdio:'inherit'});
+const profile=JSON.parse(readFileSync('.blog-core-source/v2/config/futebolando-trust.json','utf8'));
+const support=JSON.parse(readFileSync('.blog-core-source/v2/config/futebolando-support.json','utf8'));
+const inventory=JSON.parse(readFileSync('.blog-core-source/v2/review-shots/seo-inventory.json','utf8'));
+const server=await preview({server:{host:'127.0.0.1',port:4321},logLevel:'silent'});
 let browser;
 try{
  for(let i=0;i<60;i++){try{if((await fetch(origin+'/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
- browser=await chromium.launch({headless:true});mkdirSync('review-shots',{recursive:true});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:process.env.CHROMIUM_PATH?['--no-sandbox']:[]});mkdirSync('review-shots',{recursive:true});
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
@@ -51,15 +54,22 @@ try{
   await p.locator('#languageTrigger').click();await p.locator('[data-language="pt"]').click();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catalog overflow');
   await p.screenshot({path:'review-shots/catalog-'+name+'.png',fullPage:true,animations:'disabled'});
-  await p.locator('.catalog-card a[href="/futebolando/"]').click();await p.waitForURL('**/futebolando/');assert.equal(await p.locator('[data-article-id]:visible').count(),JSON.parse(readFileSync('.blog-core-source/v2/content/articles.json','utf8')).filter(a=>a.editions['pt-BR']).length);
+  await p.locator('.catalog-card a[href="/futebolando/"]').click();await p.waitForURL('**/futebolando/');assert.equal(await p.locator('[data-article-id]:visible').count(),inventory.pages.filter(p=>p.kind==='article'&&p.locale==='pt-BR').length);
   assert.equal(await p.locator('#archive-character,#mascotButton').count(),0);
   await p.locator('#blog-theme').selectOption('dark');assert.equal(await p.locator('html').getAttribute('data-blog-theme'),'dark');
-  await p.locator('[data-article-id="expected-goals"] a').click();assert.equal(await p.locator('[data-stat-example]').count(),1);
+  const sample=inventory.pages.find(page=>page.kind==='article'&&page.locale==='pt-BR'&&page.id==='expected-goals')??inventory.pages.find(page=>page.kind==='article'&&page.locale==='pt-BR');
+  assert.ok(sample,'At least one Portuguese article is required');
+  await p.locator('[data-article-id="'+sample.id+'"] a').click();if(sample.id==='expected-goals')assert.equal(await p.locator('[data-stat-example]').count(),1);
   await p.locator('.blog-languages a[hreflang="en"]').click();assert.equal(await p.locator('html').getAttribute('lang'),'en');
   assert.equal(await p.locator('#archive-character,#mascotButton').count(),0);
   await p.screenshot({path:'review-shots/blog-'+name+'.png',fullPage:true,animations:'disabled'});
-  await p.locator('[data-trust-link]').click();assert.equal(await p.locator('[data-trust-page]').count(),1);assert.equal(await p.locator('[data-contact-pending]').count(),1);assert.equal(await p.locator('form, a[href^="mailto:"]').count(),0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await p.locator('[data-trust-link]').click();assert.equal(await p.locator('[data-trust-page]').count(),1);assert.equal(await p.locator('[data-contact-pending]').count(),profile.operator?0:1);assert.equal(await p.locator('form').count(),0);assert.equal(await p.locator('a[href^="mailto:"]').count(),profile.operator?1:0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.screenshot({path:'review-shots/trust-'+name+'.png',fullPage:true,animations:'disabled'});
+  await p.locator('[data-support-link]').click();assert.equal(await p.locator('[data-support-page]').count(),1);assert.equal(await p.locator('[data-financial-support]').count(),support.methods.length?1:0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copied=value;}}}));
+  await p.locator('[data-copy-target="support-share-url"]').click();assert.equal(await p.evaluate(()=>window.__copied),'https://senhoritaminuto.com.br/futebolando/en/');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'review-shots/support-'+name+'.png',fullPage:true,animations:'disabled'});
+
   await p.goto(origin+'/projetos/jack-up/',{waitUntil:'networkidle'});
   assert.equal(await p.locator('#jack-character').count(),1);assert.equal(await p.locator('#mascotButton').count(),1);assert.equal(await p.locator('#jack-mascot').getAttribute('data-mascot-species'),'alligator');assert.equal(await p.locator('#jogar iframe').getAttribute('src'),'https://jack-up-ten.vercel.app/');
   await p.locator('#jack-character').scrollIntoViewIfNeeded();await p.locator('#jack-character').click();
@@ -233,4 +243,4 @@ for(const [pagePath,id,firstPose,secondPose,thirdPose,ambientPose,animationPart]
  assert.equal(await root.getAttribute('data-pose'),'idle');
  assert.deepEqual(errors,[]);await p.close();console.log('PASS '+id+' articulated poses, speech, autonomous scene and reduced motion');
 }
-}finally{await browser?.close();server.kill();}
+}finally{await browser?.close();await server.stop();}

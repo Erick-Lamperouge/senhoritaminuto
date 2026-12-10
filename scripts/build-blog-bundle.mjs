@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync,existsSync,mkdirSync,copyFileSync,lstatSync} from 'node:fs';
+import {readFileSync,readdirSync,existsSync,mkdirSync,copyFileSync,lstatSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -8,10 +8,12 @@ const lock=JSON.parse(readFileSync('blog-engine.lock.json','utf8'));
 const git=(cwd,args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
 const npm=(cwd,args)=>execFileSync(process.platform==='win32'?'npm.cmd':'npm',args,{cwd,stdio:'inherit'});
 const blob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
-assert.equal(lock.stage,'public-technical-preview');
-assert.deepEqual(lock.policy,{editorialPublished:false,indexing:false,monetization:false});
+assert.ok(['public-technical-preview','publication'].includes(lock.stage));
+assert.equal(lock.policy.monetization,false,'Advertising and sales are outside the voluntary-support release');
+assert.equal(lock.stage==='publication',lock.policy.editorialPublished);
 assert.equal(git(core,['rev-parse','HEAD']),lock.core.commit);
 assert.equal(git(editorial,['rev-parse','HEAD']),lock.editorial.commit);
+for(const [dir,scope] of [[core,'v2'],[editorial,'editorial']])assert.equal(git(dir,['status','--porcelain','--untracked-files=all','--',scope]),'','Pinned source has local changes in '+scope+'; commit them and update the lock before building');
 const sourceLock=JSON.parse(readFileSync(path.join(core,'v2/content/futebolando.lock.json'),'utf8'));
 assert.equal(sourceLock.repository,lock.editorial.repository);assert.equal(sourceLock.commit,lock.editorial.commit);
 assert.ok(Array.isArray(sourceLock.files)&&sourceLock.files.length>=4);
@@ -19,9 +21,9 @@ for(const f of ['v2/config/futebolando.json','v2/content/articles.json','v2/cont
 const pinnedCatalog=JSON.parse(readFileSync(path.join(core,'v2/content/articles.json'),'utf8'));
 for(const a of pinnedCatalog)if(a.media)assert.ok(sourceLock.files.some(f=>f.target==='v2/public'+a.media.path),'Missing media pin: '+a.id);
 const publication=JSON.parse(readFileSync(path.join(core,'v2/content/publication.json'),'utf8'));
-assert.equal(publication.mode,'preview');
-assert.equal(publication.launchAuthorization,null);assert.equal(publication.indexingAuthorization,null);
-assert.ok(publication.records.every(r=>r.state==='approved'),'No publication records in this preview integration');
+assert.equal(publication.mode,lock.policy.editorialPublished?'publication':'preview');
+assert.equal(publication.indexingAuthorization!==null,lock.policy.indexing);
+if(!lock.policy.editorialPublished){assert.equal(publication.launchAuthorization,null);assert.ok(publication.records.every(r=>r.state==='approved'),'Published articles require the publication integration');}
 const seen=new Set();
 for(const f of sourceLock.files){
   assert.ok(f.source.startsWith('editorial/')&&f.target.startsWith('v2/')&&!f.source.includes('..')&&!f.target.includes('..')&&!seen.has(f.target));seen.add(f.target);
@@ -30,7 +32,7 @@ for(const f of sourceLock.files){
 }
 npm(root,['run','build']);
 const v2=path.join(core,'v2');
-npm(v2,['install','--no-audit','--no-fund']);
+npm(v2,['ci','--no-audit','--no-fund']);
 npm(v2,['test']);
 npm(v2,['run','build']);
 execFileSync(process.execPath,['scripts/verify-seo-preview.mjs'],{cwd:v2,stdio:'inherit'});
@@ -45,4 +47,5 @@ function copyTree(from,to){
 }
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));
 assert.ok(!existsSync(path.join(target,'culinaria-demo')));
+writeFileSync(path.join(target,'site-build.json'),JSON.stringify({portalCommit:git(root,['rev-parse','HEAD']),coreCommit:lock.core.commit,editorialCommit:lock.editorial.commit,mode:publication.mode,indexing:lock.policy.indexing},null,2)+'\n');
 console.log('PASS pinned core, editorial files and collision-safe static assembly');

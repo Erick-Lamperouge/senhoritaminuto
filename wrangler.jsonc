@@ -1,0 +1,11 @@
+{
+  // Optional migration target. This file alone creates no account and deploys nothing.
+  "name": "senhoritaminuto",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    // Use the complete integrated portal + blog build, never the portal-only build.
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
