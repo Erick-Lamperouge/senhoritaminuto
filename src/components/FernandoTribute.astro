@@ -11,7 +11,7 @@
 
   <div class="tribute-character-wrap">
     <div class="tribute-bubble" id="fernandoBubble" role="status" aria-live="polite" hidden></div>
-    <button class="fernando-character" id="fernandoCharacter" type="button" aria-label="Conversar com Fernando" data-pose="base">
+    <button class="fernando-character" id="fernandoCharacter" data-sm-project-mascot="fernando-tribute" type="button" aria-label="Conversar com Fernando" data-pose="base">
       <img id="fernandoCharacterImg" src="/assets/characters/fernando-pixel.png" alt="Fernando em caricatura pixelada" draggable="false" />
     </button>
     <div class="tribute-prop" id="fernandoProp" aria-hidden="true"></div>
@@ -75,6 +75,7 @@
   import { readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
+  import { isVisibleInViewport } from '../scripts/mascot/interaction.js';
   const fernando = document.querySelector('#fernandoCharacter');
   const bubble = document.querySelector('#fernandoBubble');
   const prop = document.querySelector('#fernandoProp');
@@ -109,7 +110,7 @@
     };
     const bubbleView=createSpeechBubble(bubble,{onHide:()=>{fernando.classList.remove('pose-pop');clearProp();resetPose();}});
     const hideBubble=(immediate=false)=>bubbleView.hide(immediate);
-    const inView=()=>{const r=fernando.getBoundingClientRect();return !document.hidden&&r.bottom>0&&r.top<innerHeight;};
+    const inView=()=>isVisibleInViewport(fernando,window);
     const showLine=entry=>{
       if(minuteBusy||!inView())return;
       const duration=readingDuration(entry.text,{min:3000,max:10000});

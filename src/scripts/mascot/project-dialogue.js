@@ -2,6 +2,7 @@ import { MASCOT_TIMING, readingDuration } from './timing.js';
 import { TimerGroup } from './timers.js';
 import { createSpeechBubble } from './speech.js';
 import { createScenePlayer, SCENE_TIMING } from './project-scenes.js';
+import { isVisibleInViewport, requestMinuteInteraction } from './interaction.js';
 
 /** Project mascots share one dialogue lifecycle and separate finite pose timers. */
 export function createProjectDialogue({root,character,speech,source,entries,poses={idle:0},ambient=[],initialDelay=650}) {
@@ -14,7 +15,7 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
   const player=createScenePlayer(root,{poses});
   const bubble=createSpeechBubble(speech,{highlight:'Senhorita Minuto'});
   let next=1,greeted=false,busy=false,speaking=false,ambientIndex=0;
-  const visible=()=>{const r=character.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&document.visibilityState==='visible';};
+  const visible=()=>isVisibleInViewport(character,window);
   const minuteAvailable=()=>!['sleep','broken','portal','interaction'].includes(document.querySelector('#mascotTraveler')?.dataset.mode);
   function hide(){timers.clearAll();speaking=false;bubble.hide(true);player.reset();}
   function scheduleAmbient(delay=SCENE_TIMING.ambientMs){
@@ -39,7 +40,7 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
         timers.set(()=>{
           if(!visible()||busy)return;
           const reply=tx(entry.replyKey,entry.reply),replyDuration=readingDuration(reply);
-          window.dispatchEvent(new CustomEvent('sm:interact',{detail:{target:'#'+root.id,message:reply,duration:replyDuration,hold:replyDuration+900,mood:entry.mood??'happy'}}));
+          requestMinuteInteraction({target:'#'+root.id,message:reply,duration:replyDuration,hold:replyDuration+900,mood:entry.mood??'happy'});
         },MASCOT_TIMING.speakerGapMs);
       }
       scheduleAmbient();

@@ -1,4 +1,4 @@
-<div class="scratch-cat-scene" id="scratchCatScene" aria-label="Interação entre um gato pixelado e a Senhorita Minuto">
+<div class="scratch-cat-scene" id="scratchCatScene" data-sm-project-mascot="scratch" aria-label="Interação entre um gato pixelado e a Senhorita Minuto">
   <button class="scratch-cat" id="scratchCat" type="button" aria-label="Interagir com o gato do Projeto Scratch">
     <img class="cat-base" id="scratchCatImg" src="/assets/characters/scratch-cat-pixel.png" alt="Gato laranja em pixel art" draggable="false" />
   </button>
@@ -74,6 +74,7 @@
   import { MASCOT_TIMING, readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
+  import { isVisibleInViewport, requestMinuteInteraction } from '../scripts/mascot/interaction.js';
   const scene=document.querySelector('#scratchCatScene');
   const cat=document.querySelector('#scratchCat');
   const catImg=document.querySelector('#scratchCatImg');
@@ -96,10 +97,10 @@
       window.dispatchEvent(new CustomEvent('sm:project-bubble-open',{detail:{source:'scratch'}}));
       bubbleView.show(message,duration);
     };
-    const inView=()=>{const r=scene.getBoundingClientRect();return !document.hidden&&r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth;};
+    const inView=()=>isVisibleInViewport(scene,window);
     const setPose=(pose='base')=>{catImg.src=POSES[pose]||POSES.base;};
     const interactMinute=(message,{mood='happy',power=false,hold=7600,duration=3800}={})=>{
-      window.dispatchEvent(new CustomEvent('sm:interact',{detail:{target:'#scratchCatScene',message,duration,mood,power,hold}}));
+      return requestMinuteInteraction({target:'#scratchCatScene',message,duration,mood,power,hold});
     };
     const scheduleNext=(delay=17500+Math.random()*12000)=>{nextTimers.clearAll();if(!document.hidden)nextTimers.set(runScene,delay);};
     const getDialogues=()=>[
@@ -128,7 +129,7 @@
       pose:'seated'
     });
 
-    let catClicks=0,busy=false,greeted=false,introDone=false,introPending=false,minuteBusy=false;
+    let catClicks=0,busy=false,greeted=false,introDone=false,introPending=false,minuteBusy=false,ownInteraction=false;
     cat.classList.add('idle');
 
     const portalReset=()=>{portal.classList.remove('active');wand.classList.remove('active');rewind.classList.remove('active');cat.classList.remove('portal-travel','reappear','alert');cat.style.opacity='1';};
@@ -176,8 +177,13 @@
       sceneTimers.set(()=>cat.classList.remove('alert'),1100);
       const speakerGap=320;
       const minuteHold=Math.max(4200,minuteDuration+1050);
-      sceneTimers.set(()=>{hideCat(true);interactMinute(d.minute,{mood:d.mood,power:d.power,hold:minuteHold,duration:minuteDuration});},catDuration+speakerGap);
-      sceneTimers.set(magicReset,catDuration+speakerGap+860+minuteDuration+420);
+      sceneTimers.set(()=>{
+        hideCat(true);
+        if(!inView()||minuteBusy||!interactMinute(d.minute,{mood:d.mood,power:d.power,hold:minuteHold,duration:minuteDuration})){
+          stopScene();scheduleNext();return;
+        }
+        sceneTimers.set(magicReset,860+minuteDuration+420);
+      },catDuration+speakerGap);
       scheduleNext();
     }
 
@@ -228,12 +234,22 @@
     });
 
     const stopScene=()=>{sceneTimers.clearAll();nextTimers.clearAll();hideCat(true);portalReset();setPose('base');cat.classList.add('idle');busy=false;introPending=false;};
-    window.addEventListener('sm:minute-bubble-open',()=>hideCat(true));
+    window.addEventListener('sm:minute-bubble-open',()=>{
+      if(ownInteraction){hideCat(true);return;}
+      stopScene();scheduleNext();
+    });
     window.addEventListener('sm:project-bubble-open',(event)=>{if(event.detail?.source!=='scratch'){stopScene();scheduleNext();}});
-    window.addEventListener('sm:interaction-state',event=>{minuteBusy=event.detail?.active===true;});
+    window.addEventListener('sm:interaction-state',event=>{
+      const wasOwn=ownInteraction;
+      minuteBusy=event.detail?.active===true;
+      ownInteraction=minuteBusy&&event.detail?.target==='#scratchCatScene';
+      if((minuteBusy&&!ownInteraction)||(wasOwn&&!minuteBusy&&event.detail?.reason!=='completed')){
+        stopScene();scheduleNext();
+      }
+    });
     window.addEventListener('sm:language-changed',()=>{stopScene();greeted=false;introDone=false;sceneTimers.set(initialGreeting,300);scheduleNext(12600);});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScene();else{if(!greeted)sceneTimers.set(initialGreeting,300);scheduleNext(12600);}});
     window.addEventListener('pagehide',stopScene);
-    window.addEventListener('pageshow',event=>{if(event.persisted){minuteBusy=false;stopScene();scheduleNext(12600);}});
+    window.addEventListener('pageshow',event=>{if(event.persisted){minuteBusy=false;ownInteraction=false;stopScene();scheduleNext(12600);}});
   }
 </script>

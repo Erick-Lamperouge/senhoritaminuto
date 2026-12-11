@@ -1,4 +1,4 @@
-<div class="fernando-inline" id="fernandoInline">
+<div class="fernando-inline" id="fernandoInline" data-sm-project-mascot="fernando-inline">
   <button class="fernando-inline-button" id="fernandoInlineButton" type="button" aria-label="Fernando, homenagem do projeto">
     <img id="fernandoInlineImg" src="/assets/characters/fernando-pixel.png" alt="Fernando em pixel art" draggable="false" />
   </button>
@@ -27,6 +27,7 @@
   import { MASCOT_TIMING, readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
+  import { isVisibleInViewport, requestMinuteInteraction } from '../scripts/mascot/interaction.js';
   const inlineRoot=document.querySelector('#fernandoInline');
   const inlineButton=document.querySelector('#fernandoInlineButton');
   const inlineImg=document.querySelector('#fernandoInlineImg');
@@ -66,7 +67,7 @@
     const replyTimers=new TimerGroup(),greetingTimers=new TimerGroup();
     const bubbleView=createSpeechBubble(inlineBubble,{onHide:()=>{inlineImg.src=POSES.base;}});
     let idx=0,greeted=false,minuteBusy=false;
-    const inView=()=>{const r=inlineRoot.getBoundingClientRect();return !document.hidden&&r.bottom>0&&r.top<window.innerHeight;};
+    const inView=()=>isVisibleInViewport(inlineRoot,window);
     const hide=(immediate=false)=>{replyTimers.clearAll();bubbleView.hide(immediate);};
     const speak=(entry,{initial=false}={})=>{
       if(minuteBusy||!inView())return false;
@@ -80,7 +81,7 @@
         replyTimers.set(()=>{
           if(!inView()||minuteBusy)return;
           hide(true);
-          window.dispatchEvent(new CustomEvent('sm:interact',{detail:{target:'#fernandoInline',message:entry.reply,duration:replyDuration,mood:entry.mood||'happy',power:false,hold:Math.max(3200,replyDuration+900)}}));
+          requestMinuteInteraction({target:'#fernandoInline',message:entry.reply,duration:replyDuration,mood:entry.mood||'happy',power:false,hold:Math.max(3200,replyDuration+900)});
         },duration+MASCOT_TIMING.speakerGapMs);
       }
       return true;
