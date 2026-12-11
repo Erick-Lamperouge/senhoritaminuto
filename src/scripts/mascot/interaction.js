@@ -58,7 +58,7 @@ export function normalizeInteractionTiming(detail) {
 export function bindProjectLifecycle({
   source, element, onMinuteSpeech, onOtherSpeech = onMinuteSpeech,
   onInteraction, onLanguage, onHidden, onVisible,
-  onPageHide = onHidden, onRestore = onVisible, onViewportExit,
+  onPageHide = onHidden, onRestore = onVisible, onViewportExit, onViewportEnter,
   host = globalThis.window, doc = globalThis.document,
 }) {
   const abort = new AbortController();
@@ -69,12 +69,14 @@ export function bindProjectLifecycle({
   const stopObserver = () => { observer?.disconnect(); observer = null; };
   const startObserver = () => {
     stopObserver();
-    if (!element || !onViewportExit || typeof host.IntersectionObserver !== 'function') return;
+    if (!element || (!onViewportExit && !onViewportEnter) || typeof host.IntersectionObserver !== 'function') return;
     wasVisible = isVisibleInViewport(element, host);
     observer = new host.IntersectionObserver(() => {
       const visible = isVisibleInViewport(element, host);
-      if (wasVisible && !visible) onViewportExit();
+      const previous = wasVisible;
       wasVisible = visible;
+      if (previous && !visible) onViewportExit?.();
+      if (!previous && visible) onViewportEnter?.();
     }, { threshold: 0 });
     observer.observe(element);
   };
@@ -103,4 +105,22 @@ export function bindProjectLifecycle({
   const activeTarget = doc.querySelector?.('#mascotTraveler')?.dataset.interactionTarget;
   if (activeTarget) onInteraction?.({ active: true, target: activeTarget });
   return { listen, dispose };
+}
+
+// Visibility alone must not starve the traveler's adventures. A project
+// reserves the stage only for its actual speech or unfinished choreography.
+export const ACTIVE_PROJECT_SCENE_SELECTOR = PROJECT_MASCOT_SELECTOR + '[data-sm-scene-active="true"]';
+export function setProjectSceneActive(element, active) {
+  if (active) element.dataset.smSceneActive = 'true';
+  else delete element.dataset.smSceneActive;
+}
+export function hasActiveProjectScene(doc = globalThis.document, viewport = globalThis) {
+  return Array.from(doc.querySelectorAll(ACTIVE_PROJECT_SCENE_SELECTOR))
+    .some(element => isVisibleInViewport(element, viewport));
+}
+export const CLICK_SPEECH_POLICY = Object.freeze({ chance: 0.20, cooldownMs: 15000 });
+export function canOfferClickSpeech({ owner, hidden, activeScene, bubbleVisible, pendingReward,
+  now, lastAt, random = Math.random }) {
+  return owner === 'patrol' && !hidden && !activeScene && !bubbleVisible && !pendingReward &&
+    now - lastAt >= CLICK_SPEECH_POLICY.cooldownMs && random() < CLICK_SPEECH_POLICY.chance;
 }

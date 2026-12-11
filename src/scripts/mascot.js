@@ -5,7 +5,7 @@ import { createSpeechBubble } from './mascot/speech.js';
 import { MILESTONES, crackLevel, needsFuture, readProgress, writeProgress, futureTimeline, wasReload } from './mascot/progress.js';
 import { createRetroChime } from './mascot/audio.js';
 import { balloonTrajectory } from './mascot/flight.js';
-import { hasVisibleProjectMascot, isVisibleInViewport, receiveInteractionRequest, normalizeInteractionTiming } from './mascot/interaction.js';
+import { hasVisibleProjectMascot, hasActiveProjectScene, isVisibleInViewport, receiveInteractionRequest, normalizeInteractionTiming, canOfferClickSpeech } from './mascot/interaction.js';
 import { portfolioProjects } from '../config/portfolio.mjs';
 
 const traveler = document.querySelector('#mascotTraveler');
@@ -81,6 +81,7 @@ if (ready) {
     wake: new TimerGroup(),
     ui: new TimerGroup(),
     counter: new TimerGroup(),
+    reward: new TimerGroup(),
     rewind: new TimerGroup(),
   };
 
@@ -104,6 +105,8 @@ if (ready) {
     pendingInteraction: null,
     activeInteractionTarget: null,
     pendingEgg: null,
+    lastClickSpeechAt: -Infinity,
+    lastClickPhrase: -1,
   };
 
   const eggs = new Map(MILESTONES.map(count=>[count,'mascot.egg.'+count]));
@@ -224,11 +227,36 @@ if (ready) {
 
   function updateCracks(){traveler.dataset.crack=crackLevel(state.clickCount,state.repaired);}
   function persistProgress(){try{writeProgress(window.sessionStorage,{count:state.clickCount,repaired:state.repaired});}catch{}}
+  function hasPendingReward() {
+    return state.pendingEgg !== null || needsFuture(state.clickCount, state.repaired);
+  }
   function flushReward(){
-    if(state.owner!=='patrol'||document.hidden)return false;
+    timers.reward.clearAll();
+    if(!hasPendingReward()||state.owner!=='patrol'||document.hidden)return false;
+    if(hasActiveProjectScene(document,window)||!speech.hidden){
+      // Wait for the complete scene, including the gap before a reply.
+      timers.reward.set(flushReward,500);
+      return false;
+    }
     if(needsFuture(state.clickCount,state.repaired)){state.pendingEgg=null;runFutureRepair();return true;}
     if(state.pendingEgg!==null){const key=eggs.get(state.pendingEgg);state.pendingEgg=null;if(key){const message=tx(key,key);showClickCounter();say(message,readingDuration(message,{min:MASCOT_TIMING.clickMinMs,max:9800}));}}
     return false;
+  }
+  function maybeClickSpeech() {
+    if (!canOfferClickSpeech({
+      owner:state.owner, hidden:document.hidden,
+      activeScene:hasActiveProjectScene(document,window), bubbleVisible:!speech.hidden,
+      pendingReward:hasPendingReward()||timers.ui.size>0,
+      now:Date.now(), lastAt:state.lastClickSpeechAt,
+    })) return;
+    // Reuse the existing bilingual phrases, without repeating the last one.
+    const choices=[0,1,2,3,4].filter(index=>index!==state.lastClickPhrase);
+    const index=choices[Math.floor(Math.random()*choices.length)];
+    state.lastClickPhrase=index;
+    state.lastClickSpeechAt=Date.now();
+    const key='mascot.phrase.'+(index+1);
+    const message=tx(key,key);
+    say(message,readingDuration(message,{min:MASCOT_TIMING.clickMinMs}));
   }
 
   function clearVisualEphemera({ closePortals = true } = {}) {
@@ -335,7 +363,8 @@ if (ready) {
     if (reducedMotion() || state.owner === 'sleep' || state.owner === 'future') return;
 
     timers.scheduler.set(() => {
-      if (state.owner !== 'patrol' || projectMascotVisible()) {
+      if (state.owner !== 'patrol' || document.hidden || hasActiveProjectScene(document,window) || !speech.hidden || hasPendingReward()) {
+        if(state.owner==='patrol')flushReward();
         scheduleAutonomousAction();
         return;
       }
@@ -986,8 +1015,10 @@ if (ready) {
     updateCounter();persistProgress();updateCracks();chime.play();
     if(needsFuture(state.clickCount,state.repaired)||eggs.has(state.clickCount)){
       state.pendingEgg=state.clickCount;showClickCounter();
-      if(state.owner==='autonomous'){cancelAutonomousAction({keepPosition:true});startPatrol();scheduleAutonomousAction();}
+      // Clicks count but never cancel an autonomous adventure or a conversation.
       flushReward();
+    } else {
+      maybeClickSpeech();
     }
   });
 
@@ -1095,6 +1126,7 @@ if (ready) {
     if (state.owner !== 'sleep') {
       state.lastUserActivity = Date.now();
       scheduleIdleSleep();
+      flushReward();
     }
   });
 

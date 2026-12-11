@@ -2,7 +2,7 @@ import { MASCOT_TIMING, readingDuration } from './timing.js';
 import { TimerGroup } from './timers.js';
 import { createSpeechBubble } from './speech.js';
 import { createScenePlayer, SCENE_TIMING } from './project-scenes.js';
-import { bindProjectLifecycle, isVisibleInViewport, requestMinuteInteraction } from './interaction.js';
+import { bindProjectLifecycle, isVisibleInViewport, requestMinuteInteraction, setProjectSceneActive } from './interaction.js';
 
 /** Project mascots share one dialogue lifecycle and separate finite pose timers. */
 export function createProjectDialogue({root,character,speech,source,entries,poses={idle:0},ambient=[],initialDelay=650}) {
@@ -16,7 +16,7 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
   let next=1,greeted=false,busy=false,speaking=false,ambientIndex=0;
   const visible=()=>isVisibleInViewport(character,window);
   const minuteAvailable=()=>!['sleep','broken','portal','interaction'].includes(document.querySelector('#mascotTraveler')?.dataset.mode);
-  function hide(){timers.clearAll();speaking=false;bubble.hide(true);player.reset();}
+  function hide(){timers.clearAll();speaking=false;bubble.hide(true);player.reset();setProjectSceneActive(root,false);}
   function scheduleAmbient(delay=SCENE_TIMING.ambientMs){
     ambientTimers.clearAll();
     if(!ambient.length||document.hidden||motion.matches)return;
@@ -28,6 +28,7 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
   function speak(entry,initial=false){
     if(busy||!visible())return false;
     hide();ambientTimers.clearAll();
+    setProjectSceneActive(root,true);
     window.dispatchEvent(new CustomEvent('sm:project-bubble-open',{detail:{source}}));
     const message=tx(entry.key,entry.text);
     const duration=readingDuration(message,{min:initial?MASCOT_TIMING.initialMinMs:MASCOT_TIMING.clickMinMs});
@@ -37,10 +38,13 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
       speaking=false;
       if(entry.replyKey&&entry.reply&&visible()){
         timers.set(()=>{
-          if(!visible()||busy)return;
+          if(!visible()||busy){hide();return;}
           const reply=tx(entry.replyKey,entry.reply),replyDuration=readingDuration(reply);
+          hide();
           requestMinuteInteraction({target:'#'+root.id,message:reply,duration:replyDuration,hold:replyDuration+900,mood:entry.mood??'happy'});
         },MASCOT_TIMING.speakerGapMs);
+      }else{
+        timers.set(()=>setProjectSceneActive(root,false),160);
       }
       scheduleAmbient();
     },duration);
