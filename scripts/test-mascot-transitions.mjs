@@ -13,10 +13,12 @@ async function pageFor(viewport, roll) {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
   await page.addInitScript(value => {
+    // addInitScript also runs in cross-origin/blocked game iframes.
+    if (window.top !== window) return;
     Math.random = () => value;
     window.AudioContext = undefined;
     window.webkitAudioContext = undefined;
-    localStorage.setItem('senhorita-minuto-welcome-v6', '1');
+    try { localStorage.setItem('senhorita-minuto-welcome-v6', '1'); } catch {}
   }, roll);
   await page.clock.install({ time: new Date('2026-12-10T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-12-10T12:00:01Z'));
@@ -171,6 +173,81 @@ try {
   assert.deepEqual(preference.errors, []);
   await preference.page.close();
   console.log('PASS enabling reduced motion stops an in-flight animation and returns to rest');
+  const registered = await pageFor({ width: 1440, height: 1000 }, 0.25);
+  await addInteractionTarget(registered.page);
+  await registered.page.evaluate(() => {
+    const target = document.getElementById('transition-test-target');
+    target.dataset.smProjectMascot = 'future-character';
+    window.__interactionEnds = [];
+    window.addEventListener('sm:interaction-state', e => {
+      if (!e.detail.active) window.__interactionEnds.push(e.detail);
+    });
+  });
+  await registered.page.clock.runFor(8000);
+  assert.equal((await layout(registered.page)).mode, 'side-walk', 'An unknown registered mascot must suppress autonomous actions');
+  const ask = target => registered.page.evaluate(target => {
+    let accepted = false;
+    window.dispatchEvent(new CustomEvent('sm:interact', { detail: {
+      target, message: 'Test', duration: 3000, hold: 4000, acknowledge(value) { accepted = value; },
+    } }));
+    return accepted;
+  }, target);
+  assert.equal(await ask('#nonexistent'), false);
+  assert.equal(await ask('#transition-test-target'), true);
+  assert.equal(await ask('#transition-test-target'), false, 'An acknowledged request must not be queued');
+  await registered.page.evaluate(() => document.getElementById('transition-test-target').remove());
+  await registered.page.clock.runFor(600);
+  assert.equal(await registered.page.locator('#interactionPortal.active,#portalLeft.is-open,#portalRight.is-open').count(), 0);
+  assert.equal(await registered.page.evaluate(() => window.__interactionEnds.at(-1)?.reason), 'target-hidden');
+  assert.deepEqual(registered.errors, []);
+  await registered.page.close();
+  console.log('PASS declarative registration, acknowledged request, busy rejection and removed-target cleanup');
+
+  const rejected = await pageFor({ width: 1440, height: 1000 }, 0.99);
+  await rejected.page.addInitScript(() => {
+    if (window.top !== window) return;
+    window.__blockedRequests = 0;
+    window.__rewinds = 0;
+    window.addEventListener('sm:interact', e => {
+      window.__blockedRequests++;
+      e.stopImmediatePropagation();
+    }, { capture: true });
+    window.addEventListener('sm:rewind', () => window.__rewinds++);
+  });
+  await rejected.page.goto(origin + '/projetos/scratch/', { waitUntil: 'networkidle' });
+  await rejected.page.locator('#scratchCat').evaluate(el => {
+    el.scrollIntoView({ block: 'center' });
+    el.click();
+  });
+  await rejected.page.clock.runFor(30000);
+  assert.ok(await rejected.page.evaluate(() => window.__blockedRequests > 0), 'The Scratch scene must attempt a reply');
+  assert.equal(await rejected.page.evaluate(() => window.__rewinds), 0);
+  assert.equal(await rejected.page.locator('#catPortal.active,#catRewind.active,#timeWand.active').count(), 0);
+  assert.deepEqual(rejected.errors, []);
+  await rejected.page.close();
+  console.log('PASS Scratch refuses to run a magic scene after an unaccepted request');
+
+  const accepted = await pageFor({ width: 1440, height: 1000 }, 0.99);
+  await accepted.page.addInitScript(() => {
+    if (window.top !== window) return;
+    window.__sequence = [];
+    window.addEventListener('sm:interaction-phase', e => {
+      if (e.detail?.target === '#scratchCatScene') window.__sequence.push(e.detail.phase);
+    });
+    window.addEventListener('sm:rewind', () => window.__sequence.push('rewind'));
+  });
+  await accepted.page.goto(origin + '/projetos/scratch/', { waitUntil: 'networkidle' });
+  await accepted.page.locator('#scratchCat').evaluate(el => {
+    el.scrollIntoView({ block: 'center' });
+    el.click();
+  });
+  await accepted.page.clock.runFor(30000);
+  assert.deepEqual(await accepted.page.evaluate(() => window.__sequence), ['speech-ended','rewind']);
+  assert.equal(await accepted.page.locator('#catPortal.active,#catRewind.active,#timeWand.active').count(), 0);
+  assert.equal(await accepted.page.locator('#mascotTraveler').getAttribute('data-interaction-target'), null);
+  assert.deepEqual(accepted.errors, []);
+  await accepted.page.close();
+  console.log('PASS Scratch accepted scene follows actual speech completion and cleans all magic effects');
 } finally {
   await browser?.close();
   await server?.stop();

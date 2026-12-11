@@ -5,6 +5,7 @@ import { createSpeechBubble } from './mascot/speech.js';
 import { MILESTONES, crackLevel, needsFuture, readProgress, writeProgress, futureTimeline, wasReload } from './mascot/progress.js';
 import { createRetroChime } from './mascot/audio.js';
 import { balloonTrajectory } from './mascot/flight.js';
+import { hasVisibleProjectMascot, isVisibleInViewport, receiveInteractionRequest, normalizeInteractionTiming } from './mascot/interaction.js';
 import { portfolioProjects } from '../config/portfolio.mjs';
 
 const traveler = document.querySelector('#mascotTraveler');
@@ -101,6 +102,7 @@ if (ready) {
     lastUserActivity: Date.now(),
     wakeScheduled: false,
     pendingInteraction: null,
+    activeInteractionTarget: null,
     pendingEgg: null,
   };
 
@@ -109,11 +111,25 @@ if (ready) {
   const chime = createRetroChime({host:window});
 
   function projectMascotVisible() {
-    return Array.from(document.querySelectorAll('#scratchCatScene,#fernandoInline,#fernandoCharacter,#archive-mascot,#jack-mascot')).some((node) => {
-      if (!(node instanceof HTMLElement)) return false;
-      const rect = node.getBoundingClientRect();
-      return rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
-    });
+    return hasVisibleProjectMascot(document, window);
+  }
+
+  let interactionObserver = null;
+  function stopInteractionObserver() {
+    interactionObserver?.disconnect();
+    interactionObserver = null;
+  }
+  function notifyInteractionStart(target) {
+    state.activeInteractionTarget = target;
+    traveler.dataset.interactionTarget = target;
+    window.dispatchEvent(new CustomEvent('sm:interaction-state', { detail: { active: true, target } }));
+  }
+  function notifyInteractionEnd(reason) {
+    stopInteractionObserver();
+    const target = state.activeInteractionTarget;
+    state.activeInteractionTarget = null;
+    delete traveler.dataset.interactionTarget;
+    window.dispatchEvent(new CustomEvent('sm:interaction-state', { detail: { active: false, target, reason } }));
   }
 
   function setMood(mood = 'neutral') {
@@ -464,13 +480,11 @@ if (ready) {
     const selector = typeof detail?.target === 'string' ? detail.target : '';
     if (!/^#[A-Za-z][A-Za-z0-9_-]*$/.test(selector) || document.hidden) return false;
     const target = document.getElementById(selector.slice(1));
-    if (!(target instanceof HTMLElement)) return false;
-    const rect = target.getBoundingClientRect();
-    if (rect.bottom<=0 || rect.top>=window.innerHeight || rect.right<=0 || rect.left>=window.innerWidth) return false;
+    if (!(target instanceof HTMLElement) || !isVisibleInViewport(target, window)) return false;
     if (state.owner === 'autonomous') cancelAutonomousAction({ keepPosition: true });
 
     state.owner = 'interaction';
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:true,target:selector}}));
+    notifyInteractionStart(selector);
     debug('interaction:start', { target: selector });
     timers.scheduler.clearAll();
     timers.interaction.clearAll();
@@ -481,16 +495,25 @@ if (ready) {
     hideMinuteSpeech(true);
 
     const homeSide = state.side;
-    const targetRect = target.getBoundingClientRect();
-    const targetX = clamp(targetRect.left - 92, 10, Math.max(10, window.innerWidth - 112));
-    const targetY = clamp(targetRect.bottom - 110, 12, Math.max(12, window.innerHeight - 124));
     const power = Boolean(detail?.power);
     const mood = typeof detail?.mood === 'string' ? detail.mood : 'happy';
-    const duration = Math.max(
-      MASCOT_TIMING.normalMinMs,
-      Number(detail?.duration) || readingDuration(detail?.message || '', { min: 3000, max: 10_000 }),
-    );
-    const hold = Math.max(duration + 900, Number(detail?.hold) || duration + 1500);
+    const { duration, hold } = normalizeInteractionTiming(detail);
+    function ensureVisible() {
+      if (isVisibleInViewport(target, window)) return true;
+      abortInteraction('target-hidden');
+      returnToPatrol({ instant: true });
+      scheduleIdleSleep();
+      return false;
+    }
+
+    // Watch a live destination even after the reply has started.
+    stopInteractionObserver();
+    if (typeof IntersectionObserver === 'function') {
+      interactionObserver = new IntersectionObserver(() => {
+        if (state.owner === 'interaction' && state.activeInteractionTarget === selector) ensureVisible();
+      }, { threshold: 0 });
+      interactionObserver.observe(target);
+    }
 
     traveler.classList.add('interacting');
     if (power) traveler.classList.add('power-active', 'interaction-power');
@@ -504,6 +527,10 @@ if (ready) {
     timers.interaction.set(() => {
       // O portal de interação mora dentro do traveler. Ele viaja junto com ela,
       // então nunca existe um segundo portal órfão na lateral da tela.
+      if (!ensureVisible()) return;
+      const targetRect = target.getBoundingClientRect();
+      const targetX = clamp(targetRect.left - 92, 10, Math.max(10, window.innerWidth - 112));
+      const targetY = clamp(targetRect.bottom - 110, 12, Math.max(12, window.innerHeight - 124));
       setPosition(targetX, targetY, true);
       setSide(targetX > window.innerWidth / 2 ? 'right' : 'left');
       setFacing(1);
@@ -512,11 +539,18 @@ if (ready) {
     }, 560);
     timers.interaction.set(() => portals.closeInteraction(), 820);
     timers.interaction.set(() => {
+      if (!ensureVisible()) return;
       traveler.dataset.mode = 'interaction';
       setMood(mood);
       if (typeof detail?.message === 'string') say(detail.message, duration);
     }, 900);
     timers.interaction.set(() => traveler.classList.remove('blink-in'), 1180);
+    timers.interaction.set(() => {
+      if (!ensureVisible()) return;
+      window.dispatchEvent(new CustomEvent('sm:interaction-phase', {
+        detail: { target: selector, phase: 'speech-ended' },
+      }));
+    }, 900 + duration);
     timers.interaction.set(() => returnFromInteraction(homeSide), 900 + hold);
     return true;
   }
@@ -548,7 +582,7 @@ if (ready) {
       traveler.dataset.mode = 'walk';
       setMood('neutral');
       state.owner = 'patrol';
-      window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));
+      notifyInteractionEnd('completed');
       startPatrol();
       scheduleAutonomousAction();
       scheduleIdleSleep();
@@ -859,7 +893,7 @@ if (ready) {
   function abortFuture(){
     if(state.owner!=='future')return false;
     clearFutureVisuals();state.owner='patrol';setMood('neutral');traveler.dataset.mode='walk';
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));return true;
+    notifyInteractionEnd('future-cancelled');return true;
   }
 
   function runFutureRepair() {
@@ -868,7 +902,7 @@ if (ready) {
 
     state.owner = 'future';
     state.pendingInteraction=null;
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:true,target:'future'}}));
+    notifyInteractionStart('future');
     timers.idle.clearAll();
     timers.scheduler.clearAll();
     timers.action.clearAll();
@@ -930,7 +964,7 @@ if (ready) {
     timers.special.set(() => {
       clearFutureVisuals();
       state.owner = 'patrol';
-      window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));
+      notifyInteractionEnd('future-completed');
       setMood('neutral');
       returnToPatrol({ instant: true });
       scheduleIdleSleep();
@@ -979,13 +1013,11 @@ if (ready) {
 
   window.addEventListener('sm:interact', (event) => {
     const detail = event instanceof CustomEvent ? event.detail : null;
-    if (!detail || typeof detail.message !== 'string' || document.hidden || state.owner === 'sleep' || state.owner === 'future') return;
-    if (state.owner === 'interaction') {
-      // One bounded pending request, never a forest of 350 ms polling timers.
-      state.pendingInteraction={detail,queuedAt:Date.now()};
-      return;
-    }
-    beginInteraction(detail);
+    receiveInteractionRequest(detail, {
+      owner: state.owner, hidden: document.hidden, begin: beginInteraction,
+      // One bounded pending legacy request; timed scenes require an immediate acknowledgement.
+      queue: pending => { state.pendingInteraction = { detail: pending, queuedAt: Date.now() }; },
+    });
   });
 
   window.addEventListener('sm:rewind', (event) => {
@@ -1038,14 +1070,14 @@ if (ready) {
     window.addEventListener(eventName, registerUserActivity, { passive: true });
   });
 
-  function abortInteraction(){
+  function abortInteraction(reason = 'cancelled'){
     if(state.owner!=='interaction')return false;
     timers.interaction.clearAll();state.pendingInteraction=null;portals.closeAll();normalizeTravelerClasses();hideMinuteSpeech(true);state.owner='patrol';
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));return true;
+    notifyInteractionEnd(reason);return true;
   }
   window.addEventListener('sm:language-changed',()=>{
     state.pendingInteraction=null;
-    if(abortInteraction()){returnToPatrol({instant:true});scheduleIdleSleep();}
+    if(abortInteraction('language-changed')){returnToPatrol({instant:true});scheduleIdleSleep();}
     else if(state.owner!=='future')hideMinuteSpeech(true);
   });
 
@@ -1053,7 +1085,7 @@ if (ready) {
     if (document.visibilityState === 'hidden') {
       chime.close();
       if (state.owner === 'autonomous') cancelAutonomousAction({ keepPosition: true });
-      abortInteraction();abortFuture();
+      abortInteraction('page-hidden');abortFuture();
       if(state.owner==='sleep'){timers.wake.clearAll();state.wakeScheduled=false;}
       else enterSleep('hidden');
       return;
@@ -1066,9 +1098,18 @@ if (ready) {
     }
   });
 
+  window.addEventListener('scroll', () => {
+    if (state.owner !== 'interaction' || !state.activeInteractionTarget) return;
+    const target = document.getElementById(state.activeInteractionTarget.slice(1));
+    if (!isVisibleInViewport(target, window) && abortInteraction('target-hidden')) {
+      returnToPatrol({ instant: true });
+      scheduleIdleSleep();
+    }
+  }, { passive: true });
+
   window.addEventListener('resize', () => {
     if(state.owner==='future')return; // Keep the visitor's arrival/departure sequence intact.
-    if(abortInteraction()){returnToPatrol({instant:true});scheduleIdleSleep();return;}
+    if(abortInteraction('resize')){returnToPatrol({instant:true});scheduleIdleSleep();return;}
     if(state.owner==='autonomous'){cancelAutonomousAction({keepPosition:false});returnToPatrol({instant:true});return;}
     portals.closeGlobals();
     if (state.owner !== 'patrol') return;
@@ -1098,6 +1139,7 @@ if (ready) {
       Object.values(timers).forEach((group) => group.clearAll());
       cancelActiveAnimations();
       portals.closeAll();chime.close();
+      stopInteractionObserver();
       state.pendingInteraction=null;
     },
   );
@@ -1107,7 +1149,7 @@ if (ready) {
     clearVisualEphemera();normalizeTravelerClasses();hideMinuteSpeech(true);
     clearFutureVisuals();loadPersistentState(false);
     state.owner='patrol';state.wakeScheduled=false;state.lastUserActivity=Date.now();state.pendingInteraction=null;
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));
+    notifyInteractionEnd('page-restored');
     setMood('neutral');alignToPatrolBase(true);startPatrol();scheduleAutonomousAction();scheduleIdleSleep();flushReward();
   });
 

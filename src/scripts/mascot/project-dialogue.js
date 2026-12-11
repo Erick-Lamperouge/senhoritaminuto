@@ -2,19 +2,19 @@ import { MASCOT_TIMING, readingDuration } from './timing.js';
 import { TimerGroup } from './timers.js';
 import { createSpeechBubble } from './speech.js';
 import { createScenePlayer, SCENE_TIMING } from './project-scenes.js';
+import { bindProjectLifecycle, isVisibleInViewport, requestMinuteInteraction } from './interaction.js';
 
 /** Project mascots share one dialogue lifecycle and separate finite pose timers. */
 export function createProjectDialogue({root,character,speech,source,entries,poses={idle:0},ambient=[],initialDelay=650}) {
   if(!root||!character||!speech||!Array.isArray(entries)||entries.length<2)return null;
-  const timers=new TimerGroup(),ambientTimers=new TimerGroup(),abort=new AbortController();
-  const listen=(target,name,fn)=>target.addEventListener(name,fn,{signal:abort.signal});
+  const timers=new TimerGroup(),ambientTimers=new TimerGroup();
   const tx=(key,fallback)=>window.SM_I18N?.t?.(key,fallback)??fallback;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   root.dataset.motionPreference=motion.matches?'reduce':'full';
   const player=createScenePlayer(root,{poses});
   const bubble=createSpeechBubble(speech,{highlight:'Senhorita Minuto'});
   let next=1,greeted=false,busy=false,speaking=false,ambientIndex=0;
-  const visible=()=>{const r=character.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&document.visibilityState==='visible';};
+  const visible=()=>isVisibleInViewport(character,window);
   const minuteAvailable=()=>!['sleep','broken','portal','interaction'].includes(document.querySelector('#mascotTraveler')?.dataset.mode);
   function hide(){timers.clearAll();speaking=false;bubble.hide(true);player.reset();}
   function scheduleAmbient(delay=SCENE_TIMING.ambientMs){
@@ -39,7 +39,7 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
         timers.set(()=>{
           if(!visible()||busy)return;
           const reply=tx(entry.replyKey,entry.reply),replyDuration=readingDuration(reply);
-          window.dispatchEvent(new CustomEvent('sm:interact',{detail:{target:'#'+root.id,message:reply,duration:replyDuration,hold:replyDuration+900,mood:entry.mood??'happy'}}));
+          requestMinuteInteraction({target:'#'+root.id,message:reply,duration:replyDuration,hold:replyDuration+900,mood:entry.mood??'happy'});
         },MASCOT_TIMING.speakerGapMs);
       }
       scheduleAmbient();
@@ -52,24 +52,27 @@ export function createProjectDialogue({root,character,speech,source,entries,pose
     else if(!visible()){hide();ambientTimers.clearAll();}
   },{threshold:0.1}):null;
   observer?.observe(character);
-  listen(character,'click',()=>{if(busy)return;if(speak(entries[next])){greeted=true;next=next===entries.length-1?1:next+1;}});
-  listen(window,'sm:minute-bubble-open',()=>{hide();scheduleAmbient();});
-  listen(window,'sm:project-bubble-open',event=>{if(event.detail?.source!==source){hide();scheduleAmbient();}});
-  listen(window,'sm:interaction-state',event=>{
-    busy=event.detail?.active===true;character.setAttribute('aria-disabled',String(busy));
-    if(busy){hide();ambientTimers.clearAll();}
-    else scheduleAmbient();
+  const lifecycle=bindProjectLifecycle({
+    source,
+    onMinuteSpeech:()=>{hide();scheduleAmbient();},
+    onInteraction:detail=>{
+      busy=detail.active===true;character.setAttribute('aria-disabled',String(busy));
+      if(busy){hide();ambientTimers.clearAll();}
+      else scheduleAmbient();
+    },
+    onLanguage:()=>{hide();ambientTimers.clearAll();greeted=false;timers.set(greet,350);scheduleAmbient();},
+    onHidden:()=>{hide();ambientTimers.clearAll();},
+    onVisible:()=>{greet();scheduleAmbient(SCENE_TIMING.firstAmbientMs);},
+    onPageHide:()=>{hide();ambientTimers.clearAll();observer?.disconnect();},
+    onRestore:()=>{busy=false;character.setAttribute('aria-disabled','false');observer?.observe(character);scheduleAmbient(SCENE_TIMING.firstAmbientMs);},
   });
-  listen(window,'sm:language-changed',()=>{hide();ambientTimers.clearAll();greeted=false;timers.set(greet,350);scheduleAmbient();});
-  listen(document,'visibilitychange',()=>{if(document.hidden){hide();ambientTimers.clearAll();}else{greet();scheduleAmbient(SCENE_TIMING.firstAmbientMs);}});
-  listen(motion,'change',()=>{
+  lifecycle.listen(character,'click',()=>{if(busy)return;if(speak(entries[next])){greeted=true;next=next===entries.length-1?1:next+1;}});
+  lifecycle.listen(motion,'change',()=>{
     player.reset();ambientTimers.clearAll();
     if(!motion.matches)scheduleAmbient(SCENE_TIMING.firstAmbientMs);
     // Acknowledge the actual media-query change after timers are updated.
     root.dataset.motionPreference=motion.matches?'reduce':'full';
   });
-  listen(window,'pagehide',event=>{hide();ambientTimers.clearAll();observer?.disconnect();if(!event.persisted)abort.abort();});
-  listen(window,'pageshow',event=>{if(event.persisted){busy=false;character.setAttribute('aria-disabled','false');observer?.observe(character);scheduleAmbient(SCENE_TIMING.firstAmbientMs);}});
   timers.set(greet,initialDelay);scheduleAmbient(SCENE_TIMING.firstAmbientMs);
-  return {hide,dispose(){hide();ambientTimers.clearAll();observer?.disconnect();abort.abort();}};
+  return {hide,dispose(){hide();ambientTimers.clearAll();observer?.disconnect();lifecycle.dispose();}};
 }
