@@ -6,6 +6,8 @@ export const PROJECT_MASCOT_SELECTOR = '[data-sm-project-mascot]';
 export function isVisibleInViewport(element, viewport = globalThis) {
   if (!element || element.isConnected === false || viewport.document?.hidden ||
       typeof element.getBoundingClientRect !== 'function') return false;
+  const style = viewport.getComputedStyle?.(element);
+  if (style && (style.visibility === 'hidden' || style.visibility === 'collapse')) return false;
   const r = element.getBoundingClientRect();
   return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < viewport.innerHeight &&
     r.right > 0 && r.left < viewport.innerWidth;
@@ -49,4 +51,56 @@ export function normalizeInteractionTiming(detail) {
   const hold = Math.max(duration + 900,
     Number.isFinite(requestedHold) && requestedHold > 0 ? Math.min(15_000, requestedHold) : duration + 1500);
   return { duration, hold };
+}
+
+// Every project mascot shares the same cancellation and page lifecycle.
+// Scene-specific actions remain in their own controllers.
+export function bindProjectLifecycle({
+  source, element, onMinuteSpeech, onOtherSpeech = onMinuteSpeech,
+  onInteraction, onLanguage, onHidden, onVisible,
+  onPageHide = onHidden, onRestore = onVisible, onViewportExit,
+  host = globalThis.window, doc = globalThis.document,
+}) {
+  const abort = new AbortController();
+  let observer = null, wasVisible = false;
+  const listen = (target, event, handler) => {
+    target.addEventListener(event, handler, { signal: abort.signal });
+  };
+  const stopObserver = () => { observer?.disconnect(); observer = null; };
+  const startObserver = () => {
+    stopObserver();
+    if (!element || !onViewportExit || typeof host.IntersectionObserver !== 'function') return;
+    wasVisible = isVisibleInViewport(element, host);
+    observer = new host.IntersectionObserver(() => {
+      const visible = isVisibleInViewport(element, host);
+      if (wasVisible && !visible) onViewportExit();
+      wasVisible = visible;
+    }, { threshold: 0 });
+    observer.observe(element);
+  };
+  const dispose = () => { stopObserver(); abort.abort(); };
+
+  listen(host, 'sm:minute-bubble-open', event => onMinuteSpeech?.(event.detail));
+  listen(host, 'sm:project-bubble-open', event => {
+    if (event.detail?.source !== source) onOtherSpeech?.(event.detail);
+  });
+  listen(host, 'sm:interaction-state', event => onInteraction?.(event.detail ?? {}));
+  listen(host, 'sm:language-changed', event => onLanguage?.(event.detail));
+  listen(doc, 'visibilitychange', () => {
+    if (doc.hidden) { stopObserver(); onHidden?.(); }
+    else { startObserver(); onVisible?.(); }
+  });
+  listen(host, 'pagehide', event => {
+    stopObserver();
+    onPageHide?.(event);
+    if (!event.persisted) dispose();
+  });
+  listen(host, 'pageshow', event => {
+    if (event.persisted) { startObserver(); onRestore?.(event); }
+  });
+  startObserver();
+  // A mascot mounted during an existing interaction must start busy.
+  const activeTarget = doc.querySelector?.('#mascotTraveler')?.dataset.interactionTarget;
+  if (activeTarget) onInteraction?.({ active: true, target: activeTarget });
+  return { listen, dispose };
 }

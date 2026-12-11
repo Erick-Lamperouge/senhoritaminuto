@@ -75,7 +75,7 @@
   import { readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
-  import { isVisibleInViewport } from '../scripts/mascot/interaction.js';
+  import { bindProjectLifecycle, isVisibleInViewport } from '../scripts/mascot/interaction.js';
   const fernando = document.querySelector('#fernandoCharacter');
   const bubble = document.querySelector('#fernandoBubble');
   const prop = document.querySelector('#fernandoProp');
@@ -129,14 +129,17 @@
     };
 
     const scheduleAuto=()=>{autoTimers.clearAll();if(document.hidden)return;autoTimers.set(()=>{if(inView()&&!minuteBusy)randomLine();scheduleAuto();},24000+Math.random()*18000);};
-    fernando.addEventListener('click',randomLine);
-    window.addEventListener('sm:minute-bubble-open',()=>hideBubble(true));
-    window.addEventListener('sm:project-bubble-open',event=>{if(event.detail?.source!=='fernando-tribute')hideBubble(true);});
-    window.addEventListener('sm:interaction-state',event=>{minuteBusy=event.detail?.active===true;if(minuteBusy)hideBubble(true);});
-    window.addEventListener('sm:language-changed',()=>hideBubble(true));
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){hideBubble(true);autoTimers.clearAll();}else scheduleAuto();});
-    window.addEventListener('pagehide',()=>{hideBubble(true);autoTimers.clearAll();});
-    window.addEventListener('pageshow',event=>{if(event.persisted){minuteBusy=false;scheduleAuto();}});
+    const lifecycle=bindProjectLifecycle({
+      source:'fernando-tribute',element:fernando,
+      onMinuteSpeech:()=>hideBubble(true),
+      onInteraction:detail=>{minuteBusy=detail.active===true;if(minuteBusy)hideBubble(true);},
+      onLanguage:()=>hideBubble(true),
+      onHidden:()=>{hideBubble(true);autoTimers.clearAll();},
+      onVisible:scheduleAuto,
+      onRestore:()=>{minuteBusy=false;scheduleAuto();},
+      onViewportExit:()=>hideBubble(true),
+    });
+    lifecycle.listen(fernando,'click',randomLine);
     scheduleAuto();
   }
 </script>

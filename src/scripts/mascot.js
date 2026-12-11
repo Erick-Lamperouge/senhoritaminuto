@@ -114,9 +114,21 @@ if (ready) {
     return hasVisibleProjectMascot(document, window);
   }
 
+  let interactionObserver = null;
+  function stopInteractionObserver() {
+    interactionObserver?.disconnect();
+    interactionObserver = null;
+  }
+  function notifyInteractionStart(target) {
+    state.activeInteractionTarget = target;
+    traveler.dataset.interactionTarget = target;
+    window.dispatchEvent(new CustomEvent('sm:interaction-state', { detail: { active: true, target } }));
+  }
   function notifyInteractionEnd(reason) {
+    stopInteractionObserver();
     const target = state.activeInteractionTarget;
     state.activeInteractionTarget = null;
+    delete traveler.dataset.interactionTarget;
     window.dispatchEvent(new CustomEvent('sm:interaction-state', { detail: { active: false, target, reason } }));
   }
 
@@ -472,8 +484,7 @@ if (ready) {
     if (state.owner === 'autonomous') cancelAutonomousAction({ keepPosition: true });
 
     state.owner = 'interaction';
-    state.activeInteractionTarget = selector;
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:true,target:selector}}));
+    notifyInteractionStart(selector);
     debug('interaction:start', { target: selector });
     timers.scheduler.clearAll();
     timers.interaction.clearAll();
@@ -493,6 +504,15 @@ if (ready) {
       returnToPatrol({ instant: true });
       scheduleIdleSleep();
       return false;
+    }
+
+    // Watch a live destination even after the reply has started.
+    stopInteractionObserver();
+    if (typeof IntersectionObserver === 'function') {
+      interactionObserver = new IntersectionObserver(() => {
+        if (state.owner === 'interaction' && state.activeInteractionTarget === selector) ensureVisible();
+      }, { threshold: 0 });
+      interactionObserver.observe(target);
     }
 
     traveler.classList.add('interacting');
@@ -525,6 +545,12 @@ if (ready) {
       if (typeof detail?.message === 'string') say(detail.message, duration);
     }, 900);
     timers.interaction.set(() => traveler.classList.remove('blink-in'), 1180);
+    timers.interaction.set(() => {
+      if (!ensureVisible()) return;
+      window.dispatchEvent(new CustomEvent('sm:interaction-phase', {
+        detail: { target: selector, phase: 'speech-ended' },
+      }));
+    }, 900 + duration);
     timers.interaction.set(() => returnFromInteraction(homeSide), 900 + hold);
     return true;
   }
@@ -867,7 +893,7 @@ if (ready) {
   function abortFuture(){
     if(state.owner!=='future')return false;
     clearFutureVisuals();state.owner='patrol';setMood('neutral');traveler.dataset.mode='walk';
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));return true;
+    notifyInteractionEnd('future-cancelled');return true;
   }
 
   function runFutureRepair() {
@@ -876,7 +902,7 @@ if (ready) {
 
     state.owner = 'future';
     state.pendingInteraction=null;
-    window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:true,target:'future'}}));
+    notifyInteractionStart('future');
     timers.idle.clearAll();
     timers.scheduler.clearAll();
     timers.action.clearAll();
@@ -938,7 +964,7 @@ if (ready) {
     timers.special.set(() => {
       clearFutureVisuals();
       state.owner = 'patrol';
-      window.dispatchEvent(new CustomEvent('sm:interaction-state',{detail:{active:false}}));
+      notifyInteractionEnd('future-completed');
       setMood('neutral');
       returnToPatrol({ instant: true });
       scheduleIdleSleep();
@@ -1113,6 +1139,7 @@ if (ready) {
       Object.values(timers).forEach((group) => group.clearAll());
       cancelActiveAnimations();
       portals.closeAll();chime.close();
+      stopInteractionObserver();
       state.pendingInteraction=null;
     },
   );

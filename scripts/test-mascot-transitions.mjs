@@ -13,10 +13,12 @@ async function pageFor(viewport, roll) {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
   await page.addInitScript(value => {
+    // addInitScript also runs in cross-origin/blocked game iframes.
+    if (window.top !== window) return;
     Math.random = () => value;
     window.AudioContext = undefined;
     window.webkitAudioContext = undefined;
-    localStorage.setItem('senhorita-minuto-welcome-v6', '1');
+    try { localStorage.setItem('senhorita-minuto-welcome-v6', '1'); } catch {}
   }, roll);
   await page.clock.install({ time: new Date('2026-12-10T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-12-10T12:00:01Z'));
@@ -203,6 +205,7 @@ try {
 
   const rejected = await pageFor({ width: 1440, height: 1000 }, 0.99);
   await rejected.page.addInitScript(() => {
+    if (window.top !== window) return;
     window.__blockedRequests = 0;
     window.__rewinds = 0;
     window.addEventListener('sm:interact', e => {
@@ -223,6 +226,28 @@ try {
   assert.deepEqual(rejected.errors, []);
   await rejected.page.close();
   console.log('PASS Scratch refuses to run a magic scene after an unaccepted request');
+
+  const accepted = await pageFor({ width: 1440, height: 1000 }, 0.99);
+  await accepted.page.addInitScript(() => {
+    if (window.top !== window) return;
+    window.__sequence = [];
+    window.addEventListener('sm:interaction-phase', e => {
+      if (e.detail?.target === '#scratchCatScene') window.__sequence.push(e.detail.phase);
+    });
+    window.addEventListener('sm:rewind', () => window.__sequence.push('rewind'));
+  });
+  await accepted.page.goto(origin + '/projetos/scratch/', { waitUntil: 'networkidle' });
+  await accepted.page.locator('#scratchCat').evaluate(el => {
+    el.scrollIntoView({ block: 'center' });
+    el.click();
+  });
+  await accepted.page.clock.runFor(30000);
+  assert.deepEqual(await accepted.page.evaluate(() => window.__sequence), ['speech-ended','rewind']);
+  assert.equal(await accepted.page.locator('#catPortal.active,#catRewind.active,#timeWand.active').count(), 0);
+  assert.equal(await accepted.page.locator('#mascotTraveler').getAttribute('data-interaction-target'), null);
+  assert.deepEqual(accepted.errors, []);
+  await accepted.page.close();
+  console.log('PASS Scratch accepted scene follows actual speech completion and cleans all magic effects');
 } finally {
   await browser?.close();
   await server?.stop();

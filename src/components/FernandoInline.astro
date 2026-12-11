@@ -27,7 +27,7 @@
   import { MASCOT_TIMING, readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
-  import { isVisibleInViewport, requestMinuteInteraction } from '../scripts/mascot/interaction.js';
+  import { bindProjectLifecycle, isVisibleInViewport, requestMinuteInteraction } from '../scripts/mascot/interaction.js';
   const inlineRoot=document.querySelector('#fernandoInline');
   const inlineButton=document.querySelector('#fernandoInlineButton');
   const inlineImg=document.querySelector('#fernandoInlineImg');
@@ -93,14 +93,16 @@
       if(speak(list[Math.floor(Math.random()*list.length)],{initial:true}))greeted=true;
     };
 
-    inlineButton.addEventListener('click',()=>{const lines=LINES();if(speak(lines[idx%lines.length])){idx++;greeted=true;}});
+    const lifecycle=bindProjectLifecycle({
+      source:'fernando-inline',element:inlineRoot,
+      onMinuteSpeech:()=>hide(true),
+      onInteraction:detail=>{minuteBusy=detail.active===true;if(minuteBusy)hide(true);},
+      onLanguage:()=>{hide(true);greetingTimers.clearAll();greeted=false;greetingTimers.set(initialGreeting,350);},
+      onHidden:()=>{hide(true);greetingTimers.clearAll();},
+      onRestore:()=>{minuteBusy=false;hide(true);},
+      onViewportExit:()=>hide(true),
+    });
+    lifecycle.listen(inlineButton,'click',()=>{const lines=LINES();if(speak(lines[idx%lines.length])){idx++;greeted=true;}});
     greetingTimers.set(initialGreeting,920);
-    window.addEventListener('sm:minute-bubble-open',()=>hide(true));
-    window.addEventListener('sm:project-bubble-open',event=>{if(event.detail?.source!=='fernando-inline')hide(true);});
-    window.addEventListener('sm:interaction-state',event=>{minuteBusy=event.detail?.active===true;if(minuteBusy)hide(true);});
-    window.addEventListener('sm:language-changed',()=>{hide(true);greetingTimers.clearAll();greeted=false;greetingTimers.set(initialGreeting,350);});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){hide(true);greetingTimers.clearAll();}});
-    window.addEventListener('pagehide',()=>{hide(true);greetingTimers.clearAll();});
-    window.addEventListener('pageshow',event=>{if(event.persisted){minuteBusy=false;hide(true);}});
   }
 </script>
