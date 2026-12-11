@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {advertisingSurface,planSideRails,readiness,validateAdvertising,hasUnapprovedAdCode,RAIL_LAYOUT} from '../scripts/advertising-readiness.mjs';
+const config=()=>JSON.parse(readFileSync(new URL('../config/advertising-readiness.json',import.meta.url),'utf8'));
+const context={policy:{editorialPublished:false,indexing:false,monetization:false},operator:null,publication:{mode:'preview',launchAuthorization:null,indexingAuthorization:null}};
+test('real readiness record is locked off and all missing evidence is explicit',()=>{
+  const result=readiness(config(),context);
+  assert.equal(result.enabled,false);
+  assert.equal(result.blockers.length,12);
+  assert.ok(result.blockers.includes('accountReady')&&result.blockers.includes('privacyReviewed')&&result.blockers.includes('editorialReleased'));
+});
+test('cannot activate by editing the layout-only configuration or policy flag',()=>{
+  assert.throws(()=>validateAdvertising({...config(),mode:'live'}),/cannot serve live/);
+  assert.throws(()=>readiness(config(),{...context,policy:{...context.policy,monetization:true}}),/not implemented/);
+});
+test('account observations require dates; reject bogus publisher and unit values',()=>{
+  const c=config();c.account.siteStatus='ready';assert.throws(()=>validateAdvertising(c),/date/);
+  c.account.checkedAt='2026-12-11';assert.doesNotThrow(()=>validateAdvertising(c));
+  c.units['football-left']='fake';assert.throws(()=>validateAdvertising(c),/unit IDs/);
+  assert.throws(()=>validateAdvertising({...config(),publisher:'pub-0000000000000000'}));
+});
+test('publication and approved dashboard do not imply privacy, hosting or consent approval',()=>{
+  const c=config();c.account={siteStatus:'ready',adsTxtStatus:'authorized',autoAdsDisabled:true,checkedAt:'2026-12-11'};
+  const result=readiness(c,{...context,policy:{editorialPublished:true,indexing:true,monetization:false},publication:{mode:'publication',launchAuthorization:{},indexingAuthorization:{}}});
+  assert.equal(result.enabled,false);assert.equal(result.checks.accountReady,true);assert.ok(result.blockers.includes('hostingReviewed')&&result.blockers.includes('consentReviewed')&&result.blockers.includes('portalMotionReviewed'));
+});
+test('only portal home and football editorial home/articles are candidates',()=>{
+  for(const route of ['/futebolando/','/futebolando/en/','/futebolando/artigos/impedimento/','/futebolando/en/articles/offside/'])assert.equal(advertisingSurface(route),'football');
+  assert.equal(advertisingSurface('/'),'portal');
+  for(const route of ['/projetos/jack-up/','/projetos/scratch/','/projetos/fernando/','/projetos/blogs/','/privacidade/','/futebolando/apoie/','/futebolando/en/transparency/','/futebolando/series/regras/','/404/','/unknown/'])assert.equal(advertisingSurface(route),null);
+});
+test('football rails fit only with adequate side clearance and keep content geometry',()=>{
+  const p={surface:'football',viewportWidth:1920,viewportHeight:1000,contentLeft:340,contentRight:1580,contentTop:180};
+  const slots=planSideRails(p);assert.equal(slots.length,2);
+  assert.equal(p.contentLeft-(slots[0].x+slots[0].width),RAIL_LAYOUT.contentGap);
+  assert.equal(slots[1].x-p.contentRight,RAIL_LAYOUT.contentGap);
+  assert.deepEqual(planSideRails({...p,contentLeft:100,contentRight:1820}),[]);
+  assert.deepEqual(planSideRails({...p,viewportWidth:390,contentLeft:20,contentRight:370}),[]);
+});
+test('portal geometry reserves the mascot envelope and bottom skate corridor',()=>{
+  const p={surface:'portal',viewportWidth:2560,viewportHeight:1080,contentLeft:720,contentRight:1840,contentTop:100};
+  const slots=planSideRails(p);assert.equal(slots.length,2);
+  assert.ok(slots[0].x>=RAIL_LAYOUT.portalEdgeReserve);
+  assert.ok(slots[1].x+slots[1].width<=p.viewportWidth-RAIL_LAYOUT.portalEdgeReserve);
+  assert.ok(slots[0].y+slots[0].height<=p.viewportHeight-RAIL_LAYOUT.portalBottomReserve);
+  assert.deepEqual(planSideRails({...p,viewportHeight:540}),[]);
+  assert.deepEqual(planSideRails({...p,viewportWidth:1920,contentLeft:400,contentRight:1520}),[]);
+  assert.deepEqual(planSideRails({...p,contentLeft:NaN}),[]);
+});
+test('production guard catches active scripts and mock slot leakage, but allows publisher metadata',()=>{
+  for(const text of ['<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js">','<ins class="adsbygoogle">','<iframe src="https://doubleclick.net">','<div data-ad-preview>','<ins data-ad-slot="1234567890">','gtag("config")'])assert.equal(hasUnapprovedAdCode(text),true);
+  assert.equal(hasUnapprovedAdCode('<meta name="google-adsense-account" content="ca-pub-8963434395358915">'),false);
+});

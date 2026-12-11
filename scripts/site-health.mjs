@@ -41,6 +41,7 @@ export function defaultChecks(policy) {
   const checks = [
     { path: '/', kind: 'html', markers: ['Senhorita Minuto'] },
     { path: '/projetos/blogs/', kind: 'html', markers: ['/futebolando/'] },
+    { path: '/privacidade/', kind: 'html', markers: ['data-portal-privacy','name="google-adsense-account"'] },
     { path: '/futebolando/', kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/', kind: 'html', blog: true, language: 'en' },
     { path: '/futebolando/transparencia/', kind: 'html', blog: true, language: 'pt-BR' },

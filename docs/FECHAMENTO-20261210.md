@@ -55,3 +55,7 @@ O status do AdSense precisa ser conferido em uma sessão autenticada da conta. P
 5. Conferir `/site-build.json` e o relatório HTTP do domínio. Uma falha de compilação preserva a versão pública anterior.
 
 Testes de publicação usam dados sintéticos apenas em diretórios temporários; não atribuem autoria fictícia ao conteúdo real. Os relatórios de CI da versão correspondente e o monitor público são a evidência de cada implantação.
+
+## Continuidade de 11/12/2026 — publicidade
+
+O aviso de privacidade do portal, o contrato de prontidão e o estudo local de posições laterais ficam em [ADSENSE-READINESS.md](ADSENSE-READINESS.md). Não há ativação de anúncios nem mudança de autorização editorial nesta etapa.
