@@ -179,7 +179,11 @@ try{
  await reload.close();console.log('PASS real browser navigation reload clears progress');
  const crossing=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'no-preference'});
  await crossing.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await crossing.addInitScript(()=>{Math.random=()=>0.60;window.AudioContext=undefined;});
+ await crossing.addInitScript(()=>{
+   Math.random=()=>0.60;window.AudioContext=undefined;
+   // This scenario isolates the traversal, not the first-visit greeting.
+   try{localStorage.setItem('senhorita-minuto-welcome-v6','1');}catch{}
+ });
  await crossing.clock.install();await crossing.goto(origin+'/',{waitUntil:'networkidle'});
  await crossing.evaluate(()=>{const el=document.createElement('p');el.textContent='fixture';el.style.cssText='position:fixed;left:150px;right:150px;bottom:0;height:200px;z-index:1';document.querySelector('main').append(el);});
  await crossing.clock.runFor(9200);
