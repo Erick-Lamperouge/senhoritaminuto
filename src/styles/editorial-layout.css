@@ -178,7 +178,7 @@
 .editorial-portal .footer-signature { display: grid; gap: 5px; }
 .editorial-portal .footer-wordmark { font: 400 1.35rem/1.2 Georgia, serif; letter-spacing: -.025em; color: var(--text); text-decoration: none; }
 .editorial-portal .footer-wordmark span { color: var(--amber); }
-.editorial-portal .portal-footer nav { display: flex; gap: 24px; }
+.editorial-portal .portal-footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .editorial-portal .portal-footer nav a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
 .editorial-portal .portal-footer nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .editorial-portal .footer-status { font-size: .65rem; }
