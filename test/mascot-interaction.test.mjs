@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROJECT_MASCOT_SELECTOR, isVisibleInViewport, hasVisibleProjectMascot,
-  requestMinuteInteraction, receiveInteractionRequest, normalizeInteractionTiming, bindProjectLifecycle } from '../src/scripts/mascot/interaction.js';
+  requestMinuteInteraction, receiveInteractionRequest, normalizeInteractionTiming, bindProjectLifecycle, setProjectSceneActive, hasActiveProjectScene, ACTIVE_PROJECT_SCENE_SELECTOR, canOfferClickSpeech } from '../src/scripts/mascot/interaction.js';
 
 const view = { innerWidth: 390, innerHeight: 844, document: { hidden: false } };
 const element = (overrides = {}) => ({ isConnected: true, getBoundingClientRect: () =>
@@ -110,4 +110,27 @@ test('common lifecycle filters speech and disposes listeners only on final navig
 
 test('shared visibility rejects visibility:hidden even when layout has area', () => {
   assert.equal(isVisibleInViewport(element(), {...view, getComputedStyle: () => ({visibility:'hidden'})}), false);
+});
+
+test('registered but idle mascots do not reserve the stage', () => {
+  const mascot={...element(),dataset:{}};
+  const doc={querySelectorAll(selector){
+    assert.equal(selector,ACTIVE_PROJECT_SCENE_SELECTOR);
+    return mascot.dataset.smSceneActive==='true'?[mascot]:[];
+  }};
+  assert.equal(hasActiveProjectScene(doc,view),false);
+  setProjectSceneActive(mascot,true);
+  assert.equal(hasActiveProjectScene(doc,view),true);
+  setProjectSceneActive(mascot,false);
+  assert.equal(hasActiveProjectScene(doc,view),false);
+});
+test('casual click speech is 20 percent only when idle, with 15 second cooldown', () => {
+  const options={owner:'patrol',hidden:false,activeScene:false,bubbleVisible:false,pendingReward:false,now:15000,lastAt:0,random:()=>0.19};
+  assert.equal(canOfferClickSpeech(options),true);
+  assert.equal(canOfferClickSpeech({...options,random:()=>0.20}),false);
+  assert.equal(canOfferClickSpeech({...options,now:14999}),false);
+  for(const state of ['autonomous','interaction','sleep','future'])
+    assert.equal(canOfferClickSpeech({...options,owner:state}),false);
+  for(const field of ['hidden','activeScene','bubbleVisible','pendingReward'])
+    assert.equal(canOfferClickSpeech({...options,[field]:true}),false);
 });

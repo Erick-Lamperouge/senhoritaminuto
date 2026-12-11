@@ -178,13 +178,14 @@ try {
   await registered.page.evaluate(() => {
     const target = document.getElementById('transition-test-target');
     target.dataset.smProjectMascot = 'future-character';
+    target.dataset.smSceneActive = 'true';
     window.__interactionEnds = [];
     window.addEventListener('sm:interaction-state', e => {
       if (!e.detail.active) window.__interactionEnds.push(e.detail);
     });
   });
   await registered.page.clock.runFor(8000);
-  assert.equal((await layout(registered.page)).mode, 'side-walk', 'An unknown registered mascot must suppress autonomous actions');
+  assert.equal((await layout(registered.page)).mode, 'side-walk', 'An unknown registered mascot with an active scene must suppress autonomous actions');
   const ask = target => registered.page.evaluate(target => {
     let accepted = false;
     window.dispatchEvent(new CustomEvent('sm:interact', { detail: {
@@ -248,6 +249,73 @@ try {
   assert.deepEqual(accepted.errors, []);
   await accepted.page.close();
   console.log('PASS Scratch accepted scene follows actual speech completion and cleans all magic effects');
+
+  const skate = await pageFor({ width: 1440, height: 1000 }, 0.60);
+  await skate.page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = 'main,footer {visibility:hidden!important}';
+    document.head.append(style);
+    const idle = document.createElement('div');
+    idle.id = 'idle-project-mascot'; idle.dataset.smProjectMascot='future-idle';
+    idle.style.cssText='position:fixed;left:50%;top:120px;width:100px;height:100px';
+    document.body.append(idle);
+  });
+  await skate.page.clock.runFor(9120);
+  assert.equal((await layout(skate.page)).mode, 'skate', 'An idle visible mascot must not block a clear route');
+  await skate.page.evaluate(()=>{for(let i=0;i<5;i++)document.querySelector('#mascotButton').click();});
+  assert.equal((await layout(skate.page)).mode,'skate','A milestone click must not cancel a skate');
+  assert.equal(await skate.page.locator('#mascotSpeech').isVisible(),false);
+  await skate.page.clock.runFor(4500);
+  assert.match(await skate.page.locator('#mascotSpeech').textContent(),/5 cliques/);
+  assert.deepEqual(skate.errors,[]);
+  await skate.page.close();
+  console.log('PASS clear-route skate with idle mascot, milestone click and deferred reward');
+
+  const casual = await pageFor({width:1440,height:1000},0.10);
+  await casual.page.emulateMedia({reducedMotion:'reduce'});
+  const tap=()=>casual.page.evaluate(()=>document.querySelector('#mascotButton').click());
+  await tap();
+  const first=await casual.page.locator('#mascotSpeech').textContent();
+  assert.ok(await casual.page.locator('#mascotSpeech').isVisible());
+  assert.match(first,/Eu fico patrulhando/);
+  await tap();
+  assert.equal(await casual.page.locator('#mascotSpeech').textContent(),first);
+  await casual.page.clock.runFor(14000);
+  await tap();
+  assert.equal(await casual.page.locator('#mascotSpeech').isVisible(),false);
+  await casual.page.clock.runFor(1001);
+  await tap();
+  assert.ok(await casual.page.locator('#mascotSpeech').isVisible());
+  assert.notEqual(await casual.page.locator('#mascotSpeech').textContent(),first);
+  assert.deepEqual(casual.errors,[]);
+  await casual.page.close();
+  console.log('PASS casual click dialogue cooldown, no replacement and no repeated phrase');
+
+  const hello = await pageFor({width:1440,height:1000},0.99);
+  await hello.page.addInitScript(()=>{
+    if(window.top!==window)return;
+    window.__fernandoVisits=[];
+    window.addEventListener('sm:interaction-state',e=>{
+      if(e.detail?.active&&e.detail.target==='#fernandoInline')window.__fernandoVisits.push(e.detail.target);
+    });
+  });
+  await hello.page.goto(origin+'/projetos/fernando/',{waitUntil:'networkidle'});
+  await hello.page.locator('#fernandoInlineButton').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await hello.page.clock.runFor(1800);
+  assert.ok(await hello.page.locator('#fernandoInlineBubble').isVisible(),'Fernando greets without clicks');
+  await hello.page.evaluate(()=>{for(let i=0;i<5;i++)document.querySelector('#mascotButton').click();});
+  assert.ok(await hello.page.locator('#fernandoInlineBubble').isVisible(),'Milestone cannot hide the greeting');
+  assert.equal(await hello.page.locator('#mascotSpeech').isVisible(),false);
+  await hello.page.clock.runFor(8500);
+  assert.deepEqual(await hello.page.evaluate(()=>window.__fernandoVisits),['#fernandoInline']);
+  assert.equal((await layout(hello.page)).mode,'interaction');
+  await hello.page.evaluate(()=>document.querySelector('#mascotButton').click());
+  assert.equal((await layout(hello.page)).mode,'interaction');
+  await hello.page.clock.runFor(12000);
+  assert.equal(await hello.page.locator('#mascotTraveler').getAttribute('data-interaction-target'),null);
+  assert.deepEqual(hello.errors,[]);
+  await hello.page.close();
+  console.log('PASS Fernando automatic greeting and reply protected against clicks');
 } finally {
   await browser?.close();
   await server?.stop();

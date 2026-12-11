@@ -27,7 +27,7 @@
   import { MASCOT_TIMING, readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
-  import { bindProjectLifecycle, isVisibleInViewport, requestMinuteInteraction } from '../scripts/mascot/interaction.js';
+  import { bindProjectLifecycle, isVisibleInViewport, requestMinuteInteraction, setProjectSceneActive } from '../scripts/mascot/interaction.js';
   const inlineRoot=document.querySelector('#fernandoInline');
   const inlineButton=document.querySelector('#fernandoInlineButton');
   const inlineImg=document.querySelector('#fernandoInlineImg');
@@ -40,11 +40,11 @@
 
     const initialLines=()=>[
       isEN()
-        ? {text:'Arigó! I am Fernando — this simulator mixes tribute, memory and practical learning.', pose:'thumbs'}
-        : {text:'Arigó! Eu sou Fernando — esse simulador junta homenagem, memória e aprendizado prático.', pose:'thumbs'},
+        ? {text:'Arigó! I am Fernando — this simulator mixes tribute, memory and practical learning.', pose:'thumbs', reply:'And every moment of learning counts, Fernando!', mood:'happy'}
+        : {text:'Arigó! Eu sou Fernando — esse simulador junta homenagem, memória e aprendizado prático.', pose:'thumbs', reply:'E cada momento de aprendizado conta, Fernando!', mood:'happy'},
       isEN()
-        ? {text:'Around here, every minute matters. If you open the simulator, you will understand why.', pose:'thinking'}
-        : {text:'Por aqui, cada minuto importa. Se abrir o simulador, tu vai entender logo por quê.', pose:'thinking'}
+        ? {text:'Around here, every minute matters. If you open the simulator, you will understand why.', pose:'thinking', reply:'Exactly, Fernando! Every minute really matters here.', mood:'happy'}
+        : {text:'Por aqui, cada minuto importa. Se abrir o simulador, tu vai entender logo por quê.', pose:'thinking', reply:'Isso mesmo, Fernando! Aqui cada minuto faz diferença.', mood:'happy'}
     ];
 
     const LINES=()=>[
@@ -65,21 +65,22 @@
     ];
 
     const replyTimers=new TimerGroup(),greetingTimers=new TimerGroup();
-    const bubbleView=createSpeechBubble(inlineBubble,{onHide:()=>{inlineImg.src=POSES.base;}});
+    const bubbleView=createSpeechBubble(inlineBubble,{onHide:()=>{inlineImg.src=POSES.base;if(!replyTimers.size)setProjectSceneActive(inlineRoot,false);}});
     let idx=0,greeted=false,minuteBusy=false;
     const inView=()=>isVisibleInViewport(inlineRoot,window);
-    const hide=(immediate=false)=>{replyTimers.clearAll();bubbleView.hide(immediate);};
+    const hide=(immediate=false)=>{replyTimers.clearAll();bubbleView.hide(immediate);setProjectSceneActive(inlineRoot,false);};
     const speak=(entry,{initial=false}={})=>{
       if(minuteBusy||!inView())return false;
       replyTimers.clearAll();
       const duration=readingDuration(entry.text,{min:initial?MASCOT_TIMING.initialMinMs:MASCOT_TIMING.normalMinMs,max:11000});
+      setProjectSceneActive(inlineRoot,true);
       window.dispatchEvent(new CustomEvent('sm:project-bubble-open',{detail:{source:'fernando-inline'}}));
       inlineImg.src=POSES[entry.pose]||POSES.base;
       bubbleView.show(entry.text,duration);
       if(entry.reply){
         const replyDuration=readingDuration(entry.reply,{min:MASCOT_TIMING.normalMinMs,max:8000});
         replyTimers.set(()=>{
-          if(!inView()||minuteBusy)return;
+          if(!inView()||minuteBusy){hide(true);return;}
           hide(true);
           requestMinuteInteraction({target:'#fernandoInline',message:entry.reply,duration:replyDuration,mood:entry.mood||'happy',power:false,hold:Math.max(3200,replyDuration+900)});
         },duration+MASCOT_TIMING.speakerGapMs);
@@ -93,14 +94,20 @@
       if(speak(list[Math.floor(Math.random()*list.length)],{initial:true}))greeted=true;
     };
 
+    const scheduleGreeting=(delay=920)=>{
+      if(greeted||minuteBusy||!inView())return;
+      greetingTimers.clearAll();greetingTimers.set(initialGreeting,delay);
+    };
     const lifecycle=bindProjectLifecycle({
       source:'fernando-inline',element:inlineRoot,
       onMinuteSpeech:()=>hide(true),
-      onInteraction:detail=>{minuteBusy=detail.active===true;if(minuteBusy)hide(true);},
+      onInteraction:detail=>{minuteBusy=detail.active===true;if(minuteBusy)hide(true);else scheduleGreeting();},
       onLanguage:()=>{hide(true);greetingTimers.clearAll();greeted=false;greetingTimers.set(initialGreeting,350);},
       onHidden:()=>{hide(true);greetingTimers.clearAll();},
-      onRestore:()=>{minuteBusy=false;hide(true);},
-      onViewportExit:()=>hide(true),
+      onVisible:()=>scheduleGreeting(),
+      onRestore:()=>{minuteBusy=false;hide(true);scheduleGreeting();},
+      onViewportExit:()=>{hide(true);greetingTimers.clearAll();},
+      onViewportEnter:()=>scheduleGreeting(),
     });
     lifecycle.listen(inlineButton,'click',()=>{const lines=LINES();if(speak(lines[idx%lines.length])){idx++;greeted=true;}});
     greetingTimers.set(initialGreeting,920);

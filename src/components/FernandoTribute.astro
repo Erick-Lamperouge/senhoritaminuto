@@ -75,7 +75,7 @@
   import { readingDuration } from '../scripts/mascot/timing.js';
   import {TimerGroup} from '../scripts/mascot/timers.js';
   import {createSpeechBubble} from '../scripts/mascot/speech.js';
-  import { bindProjectLifecycle, isVisibleInViewport } from '../scripts/mascot/interaction.js';
+  import { bindProjectLifecycle, isVisibleInViewport, setProjectSceneActive } from '../scripts/mascot/interaction.js';
   const fernando = document.querySelector('#fernandoCharacter');
   const bubble = document.querySelector('#fernandoBubble');
   const prop = document.querySelector('#fernandoProp');
@@ -108,12 +108,13 @@
       for(const file of propAssets[kind]){const img=document.createElement('img');img.src='/assets/props/'+file;img.alt='';img.draggable=false;prop.append(img);}
       prop.classList.add('active');
     };
-    const bubbleView=createSpeechBubble(bubble,{onHide:()=>{fernando.classList.remove('pose-pop');clearProp();resetPose();}});
+    const bubbleView=createSpeechBubble(bubble,{onHide:()=>{fernando.classList.remove('pose-pop');clearProp();resetPose();setProjectSceneActive(fernando,false);}});
     const hideBubble=(immediate=false)=>bubbleView.hide(immediate);
     const inView=()=>isVisibleInViewport(fernando,window);
     const showLine=entry=>{
       if(minuteBusy||!inView())return;
       const duration=readingDuration(entry.text,{min:3000,max:10000});
+      setProjectSceneActive(fernando,true);
       window.dispatchEvent(new CustomEvent('sm:project-bubble-open',{detail:{source:'fernando-tribute'}}));
       fernando.dataset.pose=entry.pose;fernandoImg.src=POSES[entry.pose]||POSES.base;
       fernando.classList.remove('pose-pop');void fernando.offsetWidth;fernando.classList.add('pose-pop');
