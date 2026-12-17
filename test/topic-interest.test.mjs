@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {topics,dates,compareDays,survey,renderSurvey} from '../scripts/topic-interest.mjs';
+import {topics,dates,compareDays,rejectReason,survey,renderSurvey} from '../scripts/topic-interest.mjs';
 const now='2026-03-02T23:59:59Z',days=dates(now);
 function fixture(title,start=10,end=20){
- return days.map((date,i)=>({project:'pt.wikipedia.org',article:title.replaceAll(' ','_'),agent:'user',access:'all-access',granularity:'daily',timestamp:date+'00',views:i<7?start:end}));
+ return days.map((date,i)=>({project:'pt.wikipedia',article:title.replaceAll(' ','_'),agent:'user',access:'all-access',granularity:'daily',timestamp:date+'00',views:i<7?start:end}));
 }
 test('adjacent UTC weeks, calendar boundaries and zero denominators',()=>{
  assert.equal(days.at(-1),'20260228');
@@ -36,4 +36,16 @@ test('upstream error never becomes a claim about audience',async()=>{
  const result=await survey(now,{pause:async()=>{},read:async()=>{throw Error('offline')}});
  assert.equal(result.popular.length,0);assert.equal(result.rising.length,0);
  assert.ok(renderSurvey(result).includes('sem dados suficientes'));
+});
+
+test('accept the API project code and its domain, keep all other scopes out',()=>{
+ const name='Seleção Brasileira de Futebol',rows=fixture(name);
+ for(const project of ['pt.wikipedia','pt.wikipedia.org']){
+  const sample=rows.map(day=>({...day,article:day.article.normalize('NFD'),project}));
+  assert.equal(rejectReason(sample,days,name),null);
+  assert.equal(compareDays(sample,days,name).current,140);
+ }
+ assert.equal(rejectReason([{...rows[0],project:'en.wikipedia'},...rows.slice(1)],days,name),'wrong_project');
+ assert.equal(rejectReason(rows.slice(1),days,name),'partial_period');
+ assert.equal(rejectReason(rows,days,'Outro'),'wrong_title');
 });
