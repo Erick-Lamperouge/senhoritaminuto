@@ -21,17 +21,23 @@ export function dates(now){
  const end=Date.parse(new Date(now).toISOString().slice(0,10)+'T00:00:00Z')-2*day;
  return Array.from({length:14},(_,i)=>fmt(end-(13-i)*day));
 }
-export function compareDays(items,days,title){
- if(!Array.isArray(items)||items.length!==14)return null;
- const values=new Map();
+// The API accepts the hostname and returns its project code without ".org".
+export function rejectReason(items,days,title){
+ if(!Array.isArray(items)||items.length!==14)return 'partial_period';
+ const present=new Set();
  for(const item of items){
-   if(!item||item.project!=='pt.wikipedia.org'||item.agent!=='user'||item.access!=='all-access'||item.granularity!=='daily'||
-      typeof item.article!=='string'||item.article.replaceAll('_',' ')!==title||
-      typeof item.timestamp!=='string'||!/^\d{8}00$/.test(item.timestamp)||
-      !Number.isSafeInteger(item.views)||item.views<0||item.views>1e10)return null;
-   values.set(item.timestamp.slice(0,8),item.views);
+   if(!item||!['pt.wikipedia','pt.wikipedia.org'].includes(item.project))return 'wrong_project';
+   if(item.agent!=='user'||item.access!=='all-access'||item.granularity!=='daily')return 'wrong_scope';
+   if(typeof item.article!=='string'||item.article.normalize('NFC').replaceAll('_',' ')!==title)return 'wrong_title';
+   if(typeof item.timestamp!=='string'||!/^\d{8}00$/.test(item.timestamp))return 'invalid_timestamp';
+   if(!Number.isSafeInteger(item.views)||item.views<0||item.views>1e10)return 'invalid_views';
+   present.add(item.timestamp.slice(0,8));
  }
- if(!days.every(d=>values.has(d)))return null;
+ return days.every(d=>present.has(d))?null:'wrong_period';
+}
+export function compareDays(items,days,title){
+ if(rejectReason(items,days,title))return null;
+ const values=new Map(items.map(item=>[item.timestamp.slice(0,8),item.views]));
  const sum=offset=>days.slice(offset,offset+7).reduce((s,d)=>s+values.get(d),0);
  const previous=sum(0),current=sum(7),delta=current-previous;
  return {previous,current,delta,percent:previous===0?null:Math.round(1000*delta/previous)/10};
@@ -50,8 +56,9 @@ export async function survey(now,{read=fetchText,pause=delay}={}){
      const res=await read(url,{timeoutMs:6500,maxBytes:48000,accept:'application/json',redirect:'error'});
      if([403,429,503].includes(res.status))suspended=true;
      if(res.status!==200){row.reason='http_'+res.status;continue}
-     row.counts=compareDays(JSON.parse(res.text).items,days,title);
-     if(!row.counts)row.reason='incomplete_or_inconsistent';
+     const {items}=JSON.parse(res.text);
+     row.reason=rejectReason(items,days,title);
+     if(!row.reason)row.counts=compareDays(items,days,title);
    }catch{row.reason='unavailable'}
  }
  const valid=rows.filter(x=>x.counts);
