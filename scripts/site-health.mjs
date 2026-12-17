@@ -7,15 +7,15 @@ export const SITE_ORIGIN = 'https://senhoritaminuto.com.br';
 export const ADSENSE_PUBLISHER = 'pub-8963434395358915';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-export async function fetchText(url, { timeoutMs = 12000, maxBytes = 2_000_000 } = {}) {
+export async function fetchText(url, { timeoutMs = 12000, maxBytes = 2_000_000, accept = 'text/html,text/plain,application/xml,application/rss+xml,application/atom+xml;q=0.9',redirect='follow' } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const started = Date.now();
   try {
     const response = await fetch(url, {
       signal: controller.signal,
-      redirect: 'follow',
-      headers: { 'user-agent': 'Futebolando-Maintenance/1.0 (+https://senhoritaminuto.com.br/futebolando/transparencia/)', accept: 'text/html,text/plain,application/xml,application/rss+xml,application/atom+xml;q=0.9' },
+      redirect,
+      headers: { 'user-agent': 'Futebolando-Maintenance/1.0 (+https://senhoritaminuto.com.br/futebolando/transparencia/)', accept },
     });
     let bytes = 0;
     let text = '';
@@ -38,16 +38,18 @@ function attribute(tag, name) {
 }
 
 export function defaultChecks(policy) {
+  const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge'];
+  const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
   const checks = [
     { path: '/', kind: 'html', markers: ['Senhorita Minuto'] },
     { path: '/projetos/blogs/', kind: 'html', markers: ['/futebolando/'] },
     { path: '/privacidade/', kind: 'html', markers: ['data-portal-privacy','name="google-adsense-account"'] },
     { path: '/futebolando/', kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/', kind: 'html', blog: true, language: 'en' },
-    { path: '/futebolando/transparencia/', kind: 'html', blog: true, language: 'pt-BR' },
-    { path: '/futebolando/en/transparency/', kind: 'html', blog: true, language: 'en' },
-    { path: '/futebolando/apoie/', kind: 'html', blog: true, language: 'pt-BR' },
-    { path: '/futebolando/en/support/', kind: 'html', blog: true, language: 'en' },
+    { path: '/futebolando/transparencia/', markers: contact, kind: 'html', blog: true, language: 'pt-BR' },
+    { path: '/futebolando/en/transparency/', markers: contact, kind: 'html', blog: true, language: 'en' },
+    { path: '/futebolando/apoie/', markers: support, kind: 'html', blog: true, language: 'pt-BR' },
+    { path: '/futebolando/en/support/', markers: support, kind: 'html', blog: true, language: 'en' },
     { path: '/ads.txt', kind: 'ads' },
     { path: '/site-build.json', kind: 'build' },
     { path: '/__site_health_missing_page__/', kind: 'missing', status: 404 },

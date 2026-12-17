@@ -1,6 +1,6 @@
 /** Inert, local-only visual experiment on the integrated build. Never contacts ad services. */
 import assert from 'node:assert/strict';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {preview} from 'astro';
 import {chromium} from 'playwright';
 import {advertisingSurface,planSideRails,RAIL_LAYOUT} from './advertising-readiness.mjs';
@@ -15,9 +15,12 @@ try{
  assert.ok(ready);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{} )});
  mkdirSync('review-shots',{recursive:true});
+ const inventory=JSON.parse(readFileSync('.blog-core-source/v2/review-shots/seo-inventory.json','utf8'));
+ const article=inventory.pages.find(page=>page.kind==='article'&&page.locale==='pt-BR');
+ assert.ok(article?.path?.startsWith('/futebolando/artigos/'),'Need a visible guide for placement tests');
  const cases=[
   ['football-wide','/futebolando/',1920,1080,2],
-  ['football-article','/futebolando/artigos/impedimento/',1920,1080,2],
+  ['football-article',article.path,1920,1080,2],
   ['football-english','/futebolando/en/',1920,1080,2],
   ['football-mobile','/futebolando/',390,844,0],
   ['football-tablet','/futebolando/',820,1000,0],

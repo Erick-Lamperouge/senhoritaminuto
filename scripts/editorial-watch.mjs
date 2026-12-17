@@ -2,6 +2,7 @@
 import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import {survey,renderSurvey} from './topic-interest.mjs';
 import { fetchText } from './site-health.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -169,6 +170,12 @@ async function main() {
   await writeFile(path.join(directory, 'editorial-watch.md'), summary);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
   console.log(`INFO editorial-watch: ${results.filter(source => source.available).length}/${results.length} fontes acessíveis; ${results.reduce((count, source) => count + source.items.length, 0)} pistas. Relatório: ${directory}`);
+  const interest=await survey(report.checkedAt);
+  const brief=renderSurvey(interest);
+  await writeFile(path.join(directory,'topic-interest.json'),JSON.stringify(interest,null,2)+'\n');
+  await writeFile(path.join(directory,'topic-interest.md'),brief);
+  if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,'\n'+brief+'\n');
+  console.log('INFO topic-interest: '+interest.rows.filter(r=>r.counts).length+'/'+interest.rows.length+' séries completas. Fonte externa, sem métricas individuais.');
   // A source's robots protection or outage is advisory, not an outage of our own site.
 }
 
