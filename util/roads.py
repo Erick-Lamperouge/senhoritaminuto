@@ -53,9 +53,13 @@ def index_roads(out):
                         if a not in codes or b not in codes or m in (b'',b'NA',b'NaN',b'Inf',b'null'): continue
                         dist=round(float(m)/200)
                         if 0<dist<50000 and a!=b:
-                            table[codes[a]*n+codes[b]]=dist
+                            # One unordered pair, per the published v1 methodology.
+                            i,j=codes[a],codes[b]
+                            if table[i*n+j]:raise ValueError('unexpected duplicate pair')
+                            table[i*n+j]=table[j*n+i]=dist
                             count+=1
-            if count<25_000_000 or not 300<table[codes[b'2611606']*n+codes[b'2507507']]<1000:raise ValueError(f'coverage {count}')
+            if count!=15_437_346 or not 300<table[codes[b'2611606']*n+codes[b'2507507']]<1000:raise ValueError(f'coverage {count}')
+            if not 650<table[codes[b'2504009']*n+codes[b'2611606']]<1500:raise ValueError('invalid reference distance')
             if sys.byteorder!='little':table.byteswap()
             d=Path(td)/'roads'
             d.mkdir()

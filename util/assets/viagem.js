@@ -62,7 +62,7 @@ async function route(){
   if(seq!==request||!km||km>10000)return;
   const [unit,,,factor]=units();
   const distance=numberFormat(km/factor,1);
-  routeNote=t('Referência rodoviária de maio de 2024 entre sedes municipais. ','May 2024 road estimate between municipal centers. ')+distance+' '+unit+'. '+t('Ajuste para o seu trajeto.','Adjust to your route.');
+  routeNote=t('Referência rodoviária de maio de 2024 entre sedes municipais. ','May 2024 road estimate between municipal centers. ')+distance+' '+unit+'. '+t('A mesma estimativa vale nos dois sentidos. Ajuste para o seu trajeto.','The same estimate is used in both directions. Adjust for your route.');
   if(!el('distance').value){proposed=distance;el('distance').value=distance;el('distance').removeAttribute('aria-invalid');el('distance-err').textContent=''}
   el('road-note').textContent=routeNote;
  }catch{if(seq===request)el('road-note').textContent=t('Informe a distância da sua rota.','Enter your route distance.')}

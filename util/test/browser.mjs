@@ -88,7 +88,16 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  assert.equal(u.origin,'https://www.google.com');assert.equal(u.searchParams.get('origin'),'Recife, PE, Brasil');
  if(await p.locator('body').getAttribute('data-roads')==='1'){
    await p.waitForFunction(()=>!!document.querySelector('#distance').value);
-   const d=Number((await p.inputValue('#distance')).replace(',','.'));assert.ok(d>130&&d<300);console.log('Minuto Util reference route verified:',d);
+   const d=Number((await p.inputValue('#distance')).replace(',','.'));assert.ok(d>130&&d<300);
+   await p.click('#swap');
+   await p.waitForFunction(()=>!!document.querySelector('#distance').value);
+   assert.equal(Number((await p.inputValue('#distance')).replace(',','.')),d);
+   assert.equal(await p.inputValue('#start'),'Campina Grande, PB, Brasil');
+   assert.equal(await p.inputValue('#end'),'Recife, PE, Brasil');
+   await p.fill('#distance','234');await p.click('#swap');
+   await p.waitForFunction(()=>document.querySelector('#road-note').textContent.includes('2024'));
+   assert.equal(await p.inputValue('#distance'),'234');
+   console.log('Minuto Util reference route verified in both directions with manual override:',d);
  }
  await p.fill('#end','London');await p.waitForFunction(()=>document.querySelector('#end-cities option')!==null);
  await p.click('#example');assert.match(await p.innerText('#output'),/5,45/);
