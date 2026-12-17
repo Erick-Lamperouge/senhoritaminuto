@@ -9,7 +9,7 @@ import {blogCatalog} from '../config/blog-catalog.mjs';
     {blogCatalog.map((entry,i)=><button type="button" class="selector-item" data-selector-index={i} data-slot={i===0?'front':i===1?'right':'left'} aria-pressed={i===0?'true':'false'} style={'--entry-color:'+entry.color}>
       <span class="selector-emblem"><CatalogIcon icon={entry.icon}/></span>
       <span class="selector-name" data-i18n={entry.nameKey}>{entry.name}</span>
-      <span class="selector-state" data-i18n={entry.status==='planned'?'blogs.selector.planned':'blogs.status'}>{entry.status==='planned'?'PLANEJADO':'PRÉVIA EDITORIAL'}</span>
+      <span class="selector-state" data-i18n={entry.status==='planned'?'blogs.selector.planned':entry.status==='published'?'blogs.published':'blogs.status'}>{entry.status==='planned'?'PLANEJADO':entry.status==='published'?'PUBLICADO':'PRÉVIA EDITORIAL'}</span>
     </button>)}
   </div>
   <div class="selector-controls" hidden id="selector-controls">

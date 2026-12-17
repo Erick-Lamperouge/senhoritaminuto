@@ -62,11 +62,37 @@ try{
   await p.locator('[data-article-id="'+sample.id+'"] a').click();if(sample.id==='expected-goals')assert.equal(await p.locator('[data-stat-example]').count(),1);
   await p.locator('.blog-languages a[hreflang="en"]').click();assert.equal(await p.locator('html').getAttribute('lang'),'en');
   assert.equal(await p.locator('#archive-character,#mascotButton').count(),0);
+  for(const language of ['en','pt-BR']){
+    if(language==='pt-BR')await p.locator('.blog-languages a[hreflang="pt-BR"]').click();
+    const block=p.locator('[data-feedback]');
+    assert.equal(await block.count(),profile.operator?1:0);
+    if(profile.operator){
+      const id=await block.getAttribute('data-feedback');
+      const links=await block.locator('a[data-response]').evaluateAll(as=>as.map(a=>[a.dataset.response,a.href]));
+      assert.deepEqual(links.map(([k])=>k),['useful','unclear','correction','topic']);
+      for(const [k,url] of links){
+        const mail=new URL(url);assert.equal(mail.protocol,'mailto:');assert.equal(mail.pathname,profile.operator.contactEmail);
+        assert.equal(mail.searchParams.get('subject'),['Futebolando','FB1',id,language,k].join(' '));
+      }
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+  }
+  await p.locator('.blog-languages a[hreflang="en"]').click();
   await p.screenshot({path:'review-shots/blog-'+name+'.png',fullPage:true,animations:'disabled'});
   await p.locator('[data-trust-link]').click();assert.equal(await p.locator('[data-trust-page]').count(),1);assert.equal(await p.locator('[data-contact-pending]').count(),profile.operator?0:1);assert.equal(await p.locator('form').count(),0);assert.equal(await p.locator('a[href^="mailto:"]').count(),profile.operator?1:0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.screenshot({path:'review-shots/trust-'+name+'.png',fullPage:true,animations:'disabled'});
   await p.locator('[data-support-link]').click();assert.equal(await p.locator('[data-support-page]').count(),1);assert.equal(await p.locator('[data-financial-support]').count(),support.methods.length?1:0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copied=value;}}}));
+  for(const x of support.methods){
+    const block=p.locator('[data-support-method="'+x.id+'"]');
+    assert.equal(await block.count(),1);
+    if(x.kind==='external')continue;
+    assert.equal(await block.locator('textarea').inputValue(),x.copyValue);
+    assert.equal(await block.locator('svg[data-support-qr]').count(),x.kind==='crypto'?1:0);
+    await block.locator('button[data-copy-target]').click();
+    assert.equal(await p.evaluate(()=>window.__copied),x.copyValue);
+    if(x.id==='xrp')assert.equal(await block.locator('[data-xrp-tag="none"]').count(),1);
+  }
   await p.locator('[data-copy-target="support-share-url"]').click();assert.equal(await p.evaluate(()=>window.__copied),'https://senhoritaminuto.com.br/futebolando/en/');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'review-shots/support-'+name+'.png',fullPage:true,animations:'disabled'});
 
