@@ -1,4 +1,20 @@
-# Monetização — preparação controlada, 11/12/2026
+# Monetização do Futebolando
+
+## Verificação em 17/12/2026
+
+Em Sites, o domínio `senhoritaminuto.com.br` passou a **Preparando** após a solicitação de revisão. A tela do domínio confirmou a conclusão das etapas iniciais. A entrada antiga de `github.io` tem estado independente. Se o painel abrir nela, selecionar o domínio próprio. Durante a análise, conservar o cadastro e aguardar a decisão. A Central de políticas e a aprovação do site têm funções diferentes.
+
+O painel ainda informava **Não encontrado** para ads.txt no momento da consulta. A linha da raiz coincide com o identificador fornecido pelo AdSense. Os testes de produção consultam o arquivo em HTTPS, conferem a entrada HTTP, a regra de rastreamento em robots.txt e a metatag nas três páginas iniciais. Um redirecionamento HTTP só vale se apontar diretamente para a cópia HTTPS verificada. A regra de rastreamento não altera o `noindex` editorial. Os testes públicos não consultam a conta. A data em `account.checkedAt` indica a última leitura do painel. Atualizar esse registro só com evidência nova do AdSense.
+
+As unidades responsivas de display existentes `left_slots` e `right_slots` foram identificadas para as laterais do Futebolando. O gerador do AdSense confirmou o mesmo publisher em ambas. Os IDs públicos ficam na configuração interna do projeto, fora das páginas. Anúncios automáticos desativados. O simulador geométrico continua sem requisições de publicidade. O relatório da compilação separa as pendências do Futebolando dos testes que só serão necessários se o portal também receber anúncios.
+
+Para retomar, consultar Sites, selecionar o domínio próprio e, se o botão estiver disponível, conferir atualizações do ads.txt. Revisar os itens aplicáveis da lista abaixo antes de incorporar o código aos modelos. Evitar novas unidades duplicadas. Não enviar dados pessoais ou fiscais ao repositório.
+
+- [Como o Google rastreia o arquivo ads.txt](https://support.google.com/adsense/answer/7679060?hl=pt-BR)
+- [Como verificar atualizações do ads.txt](https://support.google.com/adsense/answer/12171612?hl=pt-BR)
+- [Dimensionamento de unidades responsivas](https://support.google.com/adsense/answer/9183363?hl=pt-BR)
+
+## Histórico da preparação em 11/12/2026
 
 Escopo: Senhorita Minuto + Futebolando. Base pública 21c4298ef217187cb335d54d98f705c3fed148cc. Preservar todas as interações e animações, a vitrine, os jogos e os pins editoriais. Investimento inicial zero. O identificador confirmado é `pub-8963434395358915`; não confundir verificação técnica com autorização do AdSense. Não há aprovação da conta ou do domínio confirmada nesta rodada.
 
@@ -15,11 +31,11 @@ Escopo: Senhorita Minuto + Futebolando. Base pública 21c4298ef217187cb335d54d98
 Começar pelo Futebolando, páginas iniciais e artigos revisados e publicados, PT/EN. Duas posições laterais candidatas de 160 px, com 48 px de separação do conteúdo, somente se couberem nas dimensões medidas. O estudo não é um tamanho final de bloco comercial. Usar unidades manuais e medidas compatíveis com o código oficial de cada unidade, sem modificar criativos, sobrepor, simular cliques ou atualizar automaticamente anúncios. Páginas de apoio, transparência, erro e navegação de séries ficam sem anúncios nesta etapa. No portal, estudar apenas a home; não renderizar anúncios nas páginas de Scratch, Jack-UP, Fernando ou vitrine de blogs. O teste usa retângulos não clicáveis e nunca dispara impressões.
 
 Requisitos para uma mudança de ativação separada:
-1. Painel AdSense > Sites: confirmar o domínio "Pronto" e ads.txt "Autorizado" (ou não aplicável se a conta for Direct). Concluir tarefas exigidas do cadastro/pagamentos/identidade. Não registrar dados sensíveis, credenciais ou documentos no Git.
+1. Em AdSense > Sites, confirmar o domínio "Pronto" e ads.txt "Autorizado". "Não aplicável" só corresponde a um arquivo gerenciado pela plataforma quando o painel indicar isso. A palavra DIRECT no arquivo descreve a relação com o vendedor. Concluir as tarefas de cadastro, pagamentos e identidade que o Google pedir. Manter todos os dados sensíveis, credenciais e documentos fora do Git.
 2. Revisar restrições de hospedagem. O GitHub Pages veda seu uso como hospedagem gratuita de negócio online ou sites primariamente comerciais. Não inferir que todo blog com anúncios é proibido, mas não escalar monetização comercial sem verificar adequação. O wrangler.jsonc existente permite planejar migração estática para Cloudflare Workers, sem criar conta, alterar DNS ou incorrer custos nesta entrega; revisar termos e limites atuais antes de migrar.
 3. Responsável confirma nome público e canal privado de contato editorial/privacidade; aprova divulgação do tratamento de dados e controles aplicáveis. Google exige divulgação de cookies/beacons/IP/identificadores e uso por terceiros; para anúncios personalizados na EEA/Reino Unido/Suíça exige CMP certificada integrada ao TCF. Configurar Privacy & messaging, revisar também LGPD e demais obrigações pertinentes. O aviso atual não é aprovação final para ads.
 4. Revisão humana editorial e linguística dos oito artigos, publicação e autorização de indexação registradas nos ledgers reais. Não forjar autoria ou revisão. Usar /futebolando/ e /futebolando/en/ e o processo descrito em docs/FECHAMENTO-20261210.md.
-5. Em Ads > Por bloco de anúncios, criar unidades de display identificáveis e guardar somente IDs públicos, escolhendo dimensões e política manual coerentes. Confirmar Auto ads desligado; evitar âncoras, vinhetas e qualquer anúncio em rotas não elegíveis. Os componentes futuros devem ficar nos templates de origem, não em injeções pós-build.
+5. Em Anúncios > Por bloco de anúncios, conferir as unidades de display identificadas e suas dimensões. Confirmar que os anúncios automáticos continuam desligados. Evitar âncoras, vinhetas e qualquer anúncio em rotas não elegíveis. Implementar os componentes nos modelos de origem.
 6. Nova revisão separada: implementar loader consent-aware e posição real nos templates, validar ausência de requisições quando bloqueado, espaços e estabilidade em diferentes tamanhos, contraste/rotulagem, acessibilidade e todas as cenas do portal. Nenhuma verificação deve clicar em anúncio real. Só publicar após CI verde, evidência de todos os requisitos e confirmação de versão no domínio.
 
 ## Fontes oficiais consultadas

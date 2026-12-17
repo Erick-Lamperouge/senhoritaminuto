@@ -26,7 +26,7 @@ export async function fetchText(url, { timeoutMs = 12000, maxBytes = 2_000_000, 
       text += decoder.decode(chunk, { stream: true });
     }
     text += decoder.decode();
-    return { status: response.status, url: response.url, contentType: response.headers.get('content-type') ?? '', text, bytes, elapsedMs: Date.now() - started };
+    return { status: response.status, url: response.url, location: response.headers.get('location'), contentType: response.headers.get('content-type') ?? '', text, bytes, elapsedMs: Date.now() - started };
   } catch (error) {
     if (controller.signal.aborted && error.message !== 'response_too_large') throw new Error('request_timeout');
     throw error;
@@ -41,16 +41,17 @@ export function defaultChecks(policy) {
   const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
   const checks = [
-    { path: '/', kind: 'html', markers: ['Senhorita Minuto'] },
+    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto'] },
     { path: '/projetos/blogs/', kind: 'html', markers: ['/futebolando/'] },
     { path: '/privacidade/', kind: 'html', markers: ['data-portal-privacy','name="google-adsense-account"'] },
-    { path: '/futebolando/', kind: 'html', blog: true, language: 'pt-BR' },
-    { path: '/futebolando/en/', kind: 'html', blog: true, language: 'en' },
+    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, language: 'pt-BR' },
+    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, language: 'en' },
     { path: '/futebolando/transparencia/', markers: contact, kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/transparency/', markers: contact, kind: 'html', blog: true, language: 'en' },
     { path: '/futebolando/apoie/', markers: support, kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/support/', markers: support, kind: 'html', blog: true, language: 'en' },
     { path: '/ads.txt', kind: 'ads' },
+    { path: '/robots.txt', kind: 'robots' },
     { path: '/site-build.json', kind: 'build' },
     { path: '/__site_health_missing_page__/', kind: 'missing', status: 404 },
   ];
@@ -60,9 +61,19 @@ export function defaultChecks(policy) {
 
 function inspect(spec, response, { origin, policy, publisher, expectedBuild = {} }) {
   const problems = [];
+  // Never follow an HTTP redirect blindly. The separate HTTPS probe verifies its exact target.
+  if (spec.httpEntry && [301,302,307,308].includes(response.status)) {
+    return response.location === origin + '/ads.txt' ? [] : ['Redirecionamento HTTP incorreto para ads.txt'];
+  }
   if (response.status !== (spec.status ?? 200)) problems.push(`HTTP ${response.status}; esperado ${spec.status ?? 200}`);
-  if (new URL(response.url).origin !== origin) problems.push('Redirecionamento para outro domínio');
+  const expectedOrigin = spec.httpEntry ? new URL(spec.path).origin : origin;
+  if (new URL(response.url).origin !== expectedOrigin) problems.push('Redirecionamento para outro domínio');
   if (spec.kind === 'missing') return problems;
+  if (spec.kind === 'robots') {
+    if (response.text.replaceAll('\r','').trim() !== 'User-agent: *\nAllow: /ads.txt') problems.push('Revisar regras de acesso a /ads.txt em robots.txt');
+    if (!/text\/plain/i.test(response.contentType)) problems.push('robots.txt sem Content-Type text/plain');
+    return problems;
+  }
   if (spec.kind === 'build') {
     let build;
     try { build = JSON.parse(response.text); } catch { problems.push('Metadados de versão não são JSON válido'); return problems; }
@@ -87,6 +98,10 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
     return problems;
   }
   if (!/text\/html/i.test(response.contentType) || !/<html\b/i.test(response.text)) problems.push('Resposta não é página HTML');
+  if (spec.publisherMeta) {
+    const tags=(response.text.match(/<meta\b[^>]*>/gi) ?? []).filter(tag=>attribute(tag,'name')==='google-adsense-account');
+    if (tags.length!==1 || attribute(tags[0],'content')!=='ca-'+publisher) problems.push('Metatag do AdSense ausente, duplicada ou incompatível');
+  }
   for (const marker of spec.markers ?? []) if (!response.text.includes(marker)) problems.push(`Conteúdo esperado ausente: ${marker}`);
   if (spec.language && attribute(response.text.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang') !== spec.language) problems.push('Idioma da página incorreto');
   if (spec.blog) {
@@ -102,9 +117,13 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
   return problems;
 }
 
-export async function runHealth({ origin = SITE_ORIGIN, policy = { editorialPublished: false, indexing: false, monetization: false }, publisher = ADSENSE_PUBLISHER, expectedBuild = {}, checks = defaultChecks(policy), timeoutMs = 12000 } = {}) {
+export async function runHealth({ origin = SITE_ORIGIN, policy = { editorialPublished: false, indexing: false, monetization: false }, publisher = ADSENSE_PUBLISHER, expectedBuild = {}, checks, timeoutMs = 12000 } = {}) {
   const base = new URL(origin);
   if (base.username || base.password || base.pathname !== '/' || !['http:', 'https:'].includes(base.protocol)) throw new Error('Origem inválida');
+  if (!checks) {
+    checks=defaultChecks(policy);
+    if (base.origin===SITE_ORIGIN) checks.push({path: SITE_ORIGIN.replace('https:', 'http:')+'/ads.txt', kind:'ads', httpEntry:true});
+  }
   const checkedAt = new Date().toISOString();
   const results = [];
   // Bounded batches avoid sending a burst of all requests to the same origin.
@@ -112,7 +131,7 @@ export async function runHealth({ origin = SITE_ORIGIN, policy = { editorialPubl
     results.push(...await Promise.all(checks.slice(offset, offset + 3).map(async spec => {
       const url = new URL(spec.path, base).href;
       try {
-        const response = await fetchText(url, { timeoutMs });
+        const response = await fetchText(url, { timeoutMs, redirect: spec.kind==='ads'||spec.kind==='robots' ? 'manual' : 'follow' });
         const problems = inspect(spec, response, { origin: base.origin, policy, publisher, expectedBuild });
         return { path: spec.path, status: response.status, elapsedMs: response.elapsedMs, ok: problems.length === 0, problems };
       } catch (error) {
@@ -173,6 +192,21 @@ export async function selfTest() {
     const page = { status: 200, url: SITE_ORIGIN + '/futebolando/', contentType: 'text/html', text: `<html lang="pt-BR"><head><link rel="canonical" href="${SITE_ORIGIN}/futebolando/"><meta name="robots" content="noindex,nofollow"><meta name="google-adsense-account" content="ca-${ADSENSE_PUBLISHER}"></head></html>` };
     const spec = { path: '/futebolando/', kind: 'html', blog: true, language: 'pt-BR' };
     const options = { origin: SITE_ORIGIN, policy: { indexing: false, monetization: false }, publisher: ADSENSE_PUBLISHER };
+    const httpAds={path:'http://senhoritaminuto.com.br/ads.txt',kind:'ads',httpEntry:true};
+    const direct={url:httpAds.path,status:200,contentType:'text/plain',text:`google.com, ${ADSENSE_PUBLISHER}, DIRECT, f08c47fec0942fa0\n`};
+    assert.deepEqual(inspect(httpAds,direct,options),[]);
+    assert.deepEqual(inspect(httpAds,{status:301,location:SITE_ORIGIN+'/ads.txt'},options),[]);
+    for(const location of [null,'https://example.org/ads.txt',SITE_ORIGIN+'/',httpAds.path]){
+      assert.ok(inspect(httpAds,{status:301,location},options).length);
+    }
+    const rules={path:'/robots.txt',kind:'robots'};
+    const robots={...direct,url:SITE_ORIGIN+rules.path,text:'User-agent: *\r\nAllow: /ads.txt\r\n'};
+    assert.deepEqual(inspect(rules,robots,options),[]);
+    assert.ok(inspect(rules,{...robots,text:'User-agent: *\nDisallow: /ads.txt'},options).length);
+    const withMeta={...spec,publisherMeta:true};
+    assert.deepEqual(inspect(withMeta,page,options),[]);
+    assert.ok(inspect(withMeta,{...page,text:page.text.replace(ADSENSE_PUBLISHER,'pub-0000000000000000')},options).length);
+    assert.ok(inspect(withMeta,{...page,text:page.text+page.text},options).length);
     assert.deepEqual(inspect(spec, page, options), []);
     assert.ok(inspect(spec, { ...page, text: page.text.replace('noindex,nofollow', 'index,follow') }, options).includes('noindex ausente na fase sem indexação'));
     assert.ok(inspect(spec, { ...page, text: page.text + '<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>' }, options).includes('Script de anúncios ou rastreamento inesperado'));

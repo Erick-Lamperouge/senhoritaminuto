@@ -50,7 +50,11 @@ export function readiness(config,{policy,operator,publication}){
     portalUnitsConfigured:UNIT_NAMES.slice(2).every(name=>config.units[name]!==null),
     portalMotionReviewed:r.portalMotion!==null,
   };
-  return {mode:config.mode,enabled:false,checks,blockers:Object.keys(checks).filter(key=>!checks[key]),notes:[
+  const blockers=Object.keys(checks).filter(key=>!checks[key]);
+  return {mode:config.mode,enabled:false,checks,blockers,
+    // Portal motion tests and separate portal units do not gate a football-only release.
+    footballBlockers:blockers.filter(key=>!['portalMotionReviewed','portalUnitsConfigured'].includes(key)),
+    dashboardObservation:{...a},notes:[
     'The publisher meta tag and ads.txt are verification signals, not AdSense approval.',
     'The current release contains no ad renderer or Google requests.',
     'Even if these records are later completed, a separately reviewed activation change is required.'
@@ -96,6 +100,7 @@ export function checkAdvertisingBuild(root=process.cwd()){
   assert.equal(profile.services.ads,false,'Blog privacy notice must remain consistent with no advertising');
   assert.equal(json(root,'.blog-core-source/v2/config/futebolando.json').monetization.adsense.enabled,false);
   assert.equal(read(root,'dist/ads.txt').trim(),'google.com, '+config.publisher+', DIRECT, f08c47fec0942fa0');
+  assert.equal(read(root,'dist/robots.txt').replaceAll('\r','').trim(),'User-agent: *\nAllow: /ads.txt','Review crawler rules before changing robots.txt');
   const relevant=walk(path.join(root,'dist')).filter(file=>/\.(?:html|js|mjs|css)$/i.test(file));
   const pages=relevant.filter(file=>file.endsWith('.html'));
   assert.ok(pages.length>0,'Missing integrated build');
