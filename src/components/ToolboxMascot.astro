@@ -1,0 +1,40 @@
+---
+import '../styles/project-mascot.css';
+---
+<div class="workshop">
+  <div id="trena-mascot" class="project-character-scene" data-sm-project-mascot="trena" data-pose="idle">
+    <button id="trena-character" type="button" class="project-character" data-i18n-aria="util.mascot" aria-label="Conversar com a Trena">
+      <img src="/util/art/trena.svg" width="180" height="130" alt="" loading="lazy" />
+    </button>
+    <div class="project-speech" id="trena-speech" role="status" aria-live="polite" hidden></div>
+  </div>
+</div>
+<script>
+  import {createProjectDialogue} from '../scripts/mascot/project-dialogue.js';
+  createProjectDialogue({
+    root:document.querySelector('#trena-mascot'),character:document.querySelector('#trena-character'),
+    speech:document.querySelector('#trena-speech'),source:'trena',
+    poses:{idle:0,check:1800,lift:1300},ambient:['check','lift'],
+    entries:[
+      {key:'util.hello',text:'Sou a Trena! Guardo as ferramentas do Minuto Útil.',replyKey:'util.welcome',reply:'E eu cuido para que ninguém perca tempo procurando!',pose:'lift'},
+      {key:'util.split',text:'Sobrou um centavo na divisão? Deixa comigo.',replyKey:'util.change',reply:'Finalmente alguém fez a conta fechar!',pose:'check'},
+      {key:'util.files',text:'As suas fotos viram PDF no próprio aparelho.',pose:'lift'},
+      {key:'util.fuel',text:'Minuto, qual é o consumo do seu skate?',replyKey:'util.skate',reply:'Três biscoitos por quilômetro!',pose:'check'}
+    ]
+  });
+</script>
+<style>
+.workshop{display:flex;align-items:center;justify-content:flex-end;padding-right:3%;min-width:0}
+:global(#portfolio-projects .project-card-link[hidden])+.workshop{display:none}
+#trena-mascot{width:44%;max-width:178px;height:162px}
+#trena-character{height:auto}
+#trena-character img{width:100%;height:auto;display:block;image-rendering:pixelated;transform-origin:50% 96%}
+#trena-speech{top:21%;right:98%;width:min(188px,50vw);font-size:.85rem}
+@media(prefers-reduced-motion:no-preference){
+  [data-pose="check"] img{animation:inspect 1.8s ease-in-out}
+  [data-pose="lift"] img{animation:hoist 1.3s ease-in-out}
+}
+@keyframes inspect{25%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
+@keyframes hoist{20%{transform:scaleY(.92)}42%{transform:translateY(-13px)}65%{transform:translateY(0) scaleY(.95)}}
+@media(max-width:900px){#trena-speech{width:min(166px,47vw)}}
+</style>

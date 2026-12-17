@@ -9,7 +9,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 export function crawlerRules(indexing) {
   const base='User-agent: *\nAllow: /ads.txt';
-  return indexing ? base+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml' : base;
+  return indexing ? base+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml\nSitemap: '+SITE_ORIGIN+'/util/sitemap.xml' : base;
 }
 
 // Parse only the exact, locally generated RSS item links. Never visit arbitrary feed URLs.
@@ -57,7 +57,7 @@ export function defaultChecks(policy) {
   const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
   const checks = [
-    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto'] },
+    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','/util/','trena-character'] },
     { path: '/projetos/blogs/', kind: 'html', markers: ['/futebolando/'] },
     { path: '/privacidade/', kind: 'html', markers: ['data-portal-privacy','name="google-adsense-account"'] },
     { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, language: 'pt-BR' },
@@ -71,7 +71,11 @@ export function defaultChecks(policy) {
     { path: '/site-build.json', kind: 'build' },
     { path: '/__site_health_missing_page__/', kind: 'missing', status: 404 },
   ];
+  for (const [lang,base,pages] of [['pt-BR','/util/',['','viagem/','converter/','precos/','energia/','conta/','apoie/']],['en','/util/en/',['','trip/','convert/','prices/','energy/','split/','support/']]]){
+    for (const name of pages) checks.push({path:base+name,kind:'html',language:lang,markers:['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"',...(name==='apoie/'||name==='support/'?['data-support-qr="xrp"','data-copy="pix"']:['data-util-ad'])]});
+  }
   if (policy.indexing) checks.push(
+    { path: '/util/sitemap.xml', kind:'utilities-map' },
     { path: '/futebolando/sitemap.xml', kind: 'sitemap' },
     { path: '/futebolando/feed.xml', kind: 'rss', language:'pt-BR' },
     { path: '/futebolando/en/feed.xml', kind: 'rss', language:'en' }
@@ -111,6 +115,12 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
     const entries = response.text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
     if (entries.length !== 1 || entries[0] !== `google.com, ${publisher}, DIRECT, f08c47fec0942fa0`) problems.push('ads.txt diferente do publisher confirmado');
     if (!/text\/plain/i.test(response.contentType)) problems.push('ads.txt sem Content-Type text/plain');
+    return problems;
+  }
+  if (spec.kind==='utilities-map') {
+    for(const path of ['','viagem/','converter/','precos/','energia/','conta/','en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/']){
+      if(!response.text.includes('<loc>'+SITE_ORIGIN+'/util/'+path+'</loc>'))problems.push('Sitemap do Minuto Útil incompleto');
+    }
     return problems;
   }
   if (spec.kind === 'sitemap') {
