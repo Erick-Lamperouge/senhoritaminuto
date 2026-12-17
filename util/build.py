@@ -68,7 +68,7 @@ def page(k,content,title,desc):
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script>
 {''.join(f'<script defer src="/util/{s}.js"></script>' for s in scripts)}
 </head>
-<body data-page="{k}" data-roads="{int(roads)}">
+<body data-page="{k}" data-roads="{int(bool(roads))}">
 <a href="#principal" class="skip">{t("Ir para o conteúdo","Skip to content")}</a>
 <header><div class="container bar"><a class="brand" href="{url('home')}"><img width="43" height="43" src="/util/art/minuto.svg" alt="">Minuto Útil</a>
 <div class="controls">
@@ -130,6 +130,8 @@ def trip():
         return f'<div class="field"><label for="{id}">{label}</label><div class="inputbox"><input type="text" id="{id}" placeholder="{eg}" list="{id}-cities" maxlength="140" autocomplete="off"></div><datalist id="{id}-cities"></datalist></div>'
     cities=pair(city('start',t('De','From'),'Recife, PE'),city('end',t('Até','To'),'Campina Grande, PB'))
     local=t('As sugestões incluem o Brasil e cidades de outros países. Pode digitar um lugar que não esteja na lista.','Suggestions include Brazilian and international cities. You can also enter a place not listed.')
+    if roads:
+        local+=' '+t('Selecione duas sugestões brasileiras para ver a distância estimada, quando disponível.','Select two Brazilian cities from the list for a distance estimate where available.')
     maps=t('Consultar no Google Maps','Check Google Maps')
     distance=field('distance',t('Distância só de ida','One-way distance'),'120','km')
     price=field('price',t('Preço por litro','Price per liter'),'6,00','$')
@@ -218,6 +220,7 @@ for en in (0,1):
     source=t('Cidades brasileiras','Brazilian cities')+' · <a href="https://github.com/kelvins/municipios-brasileiros" rel="noreferrer">Kelvin S. do Prado</a>. '+t('Outras cidades','Other cities')+' · <a href="https://github.com/datasets/world-cities" rel="noreferrer">GeoNames / DataHub</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '+t('Nomes e regiões normalizados para pesquisa.','Names and regions adapted for search.')
     if roads:
         source+=' '+t('Distâncias de referência de maio de 2024, arredondadas a 200 m. Confira o percurso atual.','Reference distances from May 2024, rounded to 200 m. Check the current route.')+' <a href="https://doi.org/10.5281/zenodo.11400243">Raphael Saldanha</a> · OSRM · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.'
+        source+=' <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.' if roads=='cc-by-4.0' else ' <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.'
     tool('viagem',trip(),t(['Como calcular a gasolina de uma viagem','Divida a distância pelo consumo em km/L e multiplique pelo preço do litro. Para 120 km, um carro que faz 12 km/L usa 10 litros. A R$ 6 por litro, são R$ 60, antes dos pedágios.','A velocidade média ajuda a estimar o tempo sem paradas. Para comparar custos, informe o consumo nas duas condições. O trânsito e a carga também podem alterar o gasto.',source],
     ['How to calculate fuel cost','Divide distance by fuel economy, then multiply by price per unit of fuel. A 120-mile trip at 30 mpg uses four gallons. At $4 per gallon, that costs $16 before tolls.','Average speed estimates driving time without stops. Comparing costs requires the fuel economy at both speeds. Traffic and vehicle load can also affect fuel use.',source]))
     tool('converter',converter(),t(['Como escolher o formato','Para juntar documentos, escolha dois ou mais PDFs e ajuste a ordem. Para enviar fotos em um arquivo só, selecione as imagens e escolha PDF. PNG mantém transparência. JPG costuma funcionar bem para fotografias.','O modo de redução de PDF cria uma cópia visual. Prefira o original para formulários, assinaturas ou texto pesquisável. A conversão entre Word e PDF recupera texto simples, sem reproduzir o layout. Não há reconhecimento de texto em fotos.','A ferramenta não verifica vírus. Use arquivos de origem conhecida, mantenha o navegador atualizado e confira o resultado antes de enviá-lo.'],
