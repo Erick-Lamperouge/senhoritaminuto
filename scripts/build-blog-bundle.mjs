@@ -3,6 +3,7 @@ import {readFileSync,readdirSync,existsSync,mkdirSync,copyFileSync,lstatSync,wri
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {crawlerRules} from './site-health.mjs';
 const root=process.cwd(), core=path.join(root,'.blog-core-source'), editorial=path.join(root,'.blog-editorial-source');
 const lock=JSON.parse(readFileSync('blog-engine.lock.json','utf8'));
 const git=(cwd,args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
@@ -46,6 +47,12 @@ function copyTree(from,to){
   mkdirSync(path.dirname(to),{recursive:true});copyFileSync(from,to);
 }
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));
+const robots=path.join(target,'robots.txt');
+assert.equal(readFileSync(robots,'utf8').replaceAll('\r','').trim(),crawlerRules(false));
+if(lock.policy.indexing){
+  assert.ok(existsSync(path.join(target,'futebolando/sitemap.xml')));
+  writeFileSync(robots,crawlerRules(true)+'\n');
+}
 assert.ok(!existsSync(path.join(target,'culinaria-demo')));
 writeFileSync(path.join(target,'site-build.json'),JSON.stringify({portalCommit:git(root,['rev-parse','HEAD']),coreCommit:lock.core.commit,editorialCommit:lock.editorial.commit,mode:publication.mode,indexing:lock.policy.indexing},null,2)+'\n');
 console.log('PASS pinned core, editorial files and collision-safe static assembly');
