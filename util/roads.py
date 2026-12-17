@@ -35,25 +35,27 @@ def index_roads(out):
                 conn=load('https://zenodo.org/records/11400243/files/dist_brasil.zip?download=1',35)
             with conn as r, z.open('wb') as file:
                 while buf:=r.read(1024*1024):
-                    if file.tell()>165000000 or time.monotonic()-started>110:raise ValueError('download limit')
+                    if file.tell()+len(buf)>165000000:raise ValueError('unexpected archive size')
+                    if time.monotonic()-started>330:raise ValueError(f'download timeout at {file.tell()} bytes')
                     digest.update(buf)
                     file.write(buf)
             if digest.hexdigest()!='94208ec0638f028cede27ee03e602918':raise ValueError('checksum')
+            print('Minuto Util | verified source',z.stat().st_size,'bytes,',round(time.monotonic()-started),'seconds')
             table=array.array('H',[0])*(n*n)
             count=0
             with zipfile.ZipFile(z) as archive:
-                src=next(f for f in archive.infolist() if f.filename.endswith('.csv') and f.file_size<2_000_000_000)
+                src=max((f for f in archive.infolist() if f.filename.lower().endswith('.csv') and f.file_size<2_000_000_000),key=lambda f:f.file_size)
                 with archive.open(src) as data:
                     headers=next(data).removeprefix(bytes.fromhex('efbbbf')).strip().replace(b'"',b'').split(b';')
                     if headers[:3]!=[b'orig',b'dest',b'dist']:raise ValueError('format '+str(headers[:4]))
                     for line in data:
-                        a,b,m,*_=line.replace(b'"',b'').split(b';')
-                        if a not in codes or b not in codes or m in [b'',b'NA',b'NaN',b'Inf']: continue
+                        a,b,m,_=line.replace(b'"',b'').split(b';',3)
+                        if a not in codes or b not in codes or m in (b'',b'NA',b'NaN',b'Inf',b'null'): continue
                         dist=round(float(m)/200)
                         if 0<dist<50000 and a!=b:
                             table[codes[a]*n+codes[b]]=dist
                             count+=1
-            if count<25_000_000 or not 300<table[codes[b'2611606']*n+codes[b'2507507']]<1000:raise ValueError('coverage')
+            if count<25_000_000 or not 300<table[codes[b'2611606']*n+codes[b'2507507']]<1000:raise ValueError(f'coverage {count}')
             if sys.byteorder!='little':table.byteswap()
             d=Path(td)/'roads'
             d.mkdir()
