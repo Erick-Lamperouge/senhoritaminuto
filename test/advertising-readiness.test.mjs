@@ -4,18 +4,46 @@ import {readFileSync} from 'node:fs';
 import {advertisingSurface,planSideRails,readiness,validateAdvertising,hasUnapprovedAdCode,RAIL_LAYOUT} from '../scripts/advertising-readiness.mjs';
 const config=()=>JSON.parse(readFileSync(new URL('../config/advertising-readiness.json',import.meta.url),'utf8'));
 const context={policy:{editorialPublished:false,indexing:false,monetization:false},operator:null,publication:{mode:'preview',launchAuthorization:null,indexingAuthorization:null}};
-test('real readiness record is locked off and all missing evidence is explicit',()=>{
-  const result=readiness(config(),context);
+test('verified manual units are configuration only and portal checks stay separate',()=>{
+  const c=config();
+  const result=readiness(c,context);
   assert.equal(result.enabled,false);
-  assert.equal(result.blockers.length,12);
-  assert.ok(result.blockers.includes('accountReady')&&result.blockers.includes('privacyReviewed')&&result.blockers.includes('editorialReleased'));
+  assert.equal(result.checks.manualPlacementConfirmed,true);
+  assert.equal(result.checks.footballUnitsConfigured,true);
+  assert.equal(result.dashboardObservation.checkedAt,c.account.checkedAt);
+  assert.ok(!result.footballBlockers.includes('portalMotionReviewed'));
+  assert.ok(result.blockers.includes('portalMotionReviewed'));
+  assert.ok(result.footballBlockers.includes('editorialReleased'));
+});
+test('a completed onboarding checklist does not authorize ad serving or clear ads.txt',()=>{
+  const c=config();
+  c.account={siteStatus:'getting-ready',adsTxtStatus:'not-found',autoAdsDisabled:true,checkedAt:'2026-12-17'};
+  const result=readiness(c,context);
+  assert.equal(result.enabled,false);
+  assert.ok(result.footballBlockers.includes('accountReady'));
+  assert.ok(result.footballBlockers.includes('adsTxtAuthorized'));
+  c.account.siteStatus='ready';
+  const pendingFile=readiness(c,context);
+  assert.ok(!pendingFile.footballBlockers.includes('accountReady'));
+  assert.ok(pendingFile.footballBlockers.includes('adsTxtAuthorized'));
+});
+test('an unknown account and missing units remain blocked even when another project has IDs',()=>{
+  const c=config();
+  c.account={siteStatus:null,adsTxtStatus:null,autoAdsDisabled:null,checkedAt:null};
+  c.units={'football-left':null,'football-right':null,'portal-left':'1234567890','portal-right':'9876543210'};
+  const result=readiness(c,context);
+  assert.ok(result.footballBlockers.includes('footballUnitsConfigured'));
+  assert.ok(result.footballBlockers.includes('manualPlacementConfirmed'));
+  assert.equal(result.checks.portalUnitsConfigured,true);
+  c.units['football-left']=c.units['portal-left'];
+  assert.throws(()=>validateAdvertising(c),/distinct/);
 });
 test('cannot activate by editing the layout-only configuration or policy flag',()=>{
   assert.throws(()=>validateAdvertising({...config(),mode:'live'}),/cannot serve live/);
   assert.throws(()=>readiness(config(),{...context,policy:{...context.policy,monetization:true}}),/not implemented/);
 });
 test('account observations require dates; reject bogus publisher and unit values',()=>{
-  const c=config();c.account.siteStatus='ready';assert.throws(()=>validateAdvertising(c),/date/);
+  const c=config();c.account.siteStatus='ready';c.account.checkedAt=null;assert.throws(()=>validateAdvertising(c),/date/);
   c.account.checkedAt='2026-12-11';assert.doesNotThrow(()=>validateAdvertising(c));
   c.units['football-left']='fake';assert.throws(()=>validateAdvertising(c),/unit IDs/);
   assert.throws(()=>validateAdvertising({...config(),publisher:'pub-0000000000000000'}));

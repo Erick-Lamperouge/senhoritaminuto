@@ -4,10 +4,10 @@
   "provider": "google-adsense",
   "publisher": "pub-8963434395358915",
   "account": {
-    "siteStatus": null,
-    "adsTxtStatus": null,
-    "autoAdsDisabled": null,
-    "checkedAt": null
+    "siteStatus": "getting-ready",
+    "adsTxtStatus": "not-found",
+    "autoAdsDisabled": true,
+    "checkedAt": "2026-12-17"
   },
   "review": {
     "privacy": null,
@@ -16,8 +16,8 @@
     "portalMotion": null
   },
   "units": {
-    "football-left": null,
-    "football-right": null,
+    "football-left": "3330048564",
+    "football-right": "8420677420",
     "portal-left": null,
     "portal-right": null
   }
