@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolboxMascot from '../components/ToolboxMascot.astro';
 import Header from '../components/Header.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import {portfolioProjects} from '../config/portfolio.mjs';
@@ -62,6 +63,7 @@ import '../styles/blog-catalog.css';
       </div>
       <div class="project-grid" id="portfolio-projects">
         {portfolioProjects.map((project, index)=><ProjectCard {...project} index={index}/>)}
+        <ToolboxMascot />
       </div>
     </section>
 

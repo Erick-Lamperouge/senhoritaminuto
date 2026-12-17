@@ -20,6 +20,45 @@ check('portal source protection',()=>{
  const changes=execFileSync('git',['diff','--name-only',lock.portalBaseline,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
  const allow=new Set(['scripts/topic-interest.mjs','test/topic-interest.test.mjs','docs/OPERACAO-20261217.md','.gitignore','package.json','blog-engine.lock.json','scripts/check-blog-integration.mjs','scripts/build-blog-bundle.mjs','scripts/test-blog-portal-browser.mjs','.github/workflows/blog-integration-ci.yml','.github/workflows/deploy.yml','docs/BLOG-INTEGRATION.md','src/pages/index.astro','src/pages/projetos/blogs.astro','src/components/ArchiveMascot.astro','src/scripts/i18n.js','src/styles/blog-catalog.css','src/components/BlogSelector.astro','src/components/CatalogIcon.astro','src/config/blog-catalog.mjs','src/scripts/blog-selector.mjs','src/scripts/mascot.js','src/scripts/mascot/portals.js','test/portfolio.test.mjs','docs/PORTFOLIO-AUDIT.md','README.md','TESTE-REGRESSAO.md','src/components/JackMascot.astro','src/pages/projetos/jack-up.astro','src/styles/project-mascot.css','src/scripts/mascot/project-dialogue.js','src/scripts/mascot/timers.js','test/mascot.test.mjs','scripts/check-public-surface.mjs','docs/SECURITY.md','src/scripts/mascot/speech.js','src/components/ScratchCat.astro','src/components/FernandoInline.astro','src/components/FernandoTribute.astro','src/pages/projetos/scratch.astro','src/scripts/mascot/progress.js','src/scripts/mascot/audio.js','src/config/portfolio.mjs','src/scripts/portfolio-search.mjs','src/components/ProjectEmbed.astro','src/scripts/mascot/project-scenes.js','docs/MASCOT-SCENES.md','src/layouts/BaseLayout.astro','src/components/Header.astro','src/components/ProjectCard.astro','src/components/SiteFooter.astro','src/components/ExternalArrow.astro','src/styles/editorial-layout.css','src/pages/projetos/fernando.astro','docs/EDITORIAL-DESIGN.md','src/styles/mascot.css','src/scripts/mascot/flight.js','test/mascot-motion.test.mjs','scripts/test-mascot-transitions.mjs','public/ads.txt','scripts/read-blog-pins.mjs','scripts/prepare-blog-sources.mjs','scripts/site-health.mjs','scripts/editorial-watch.mjs','config/editorial-sources.json','.github/workflows/site-maintenance.yml','docs/OPERACAO-FUTEBOLANDO.md','docs/FECHAMENTO-20261210.md','wrangler.jsonc','src/pages/404.astro','package-lock.json','src/scripts/mascot/interaction.js','test/mascot-interaction.test.mjs','docs/MASCOT-AUDIT-20261211.md','public/assets/props/scratch-portal.png','public/assets/props/scratch-wand.png','config/advertising-readiness.json','scripts/advertising-readiness.mjs','scripts/test-advertising-layout.mjs','test/advertising-readiness.test.mjs','src/pages/privacidade.astro','docs/ADSENSE-READINESS.md']);
  allow.add('public/robots.txt');
+ for (const file of [
+  "util/README.md",
+  "util/assets/art/conta.svg",
+  "util/assets/art/converter.svg",
+  "util/assets/art/energia.svg",
+  "util/assets/art/minuto.svg",
+  "util/assets/art/precos.svg",
+  "util/assets/art/trena.svg",
+  "util/assets/art/viagem.svg",
+  "util/assets/calc.js",
+  "util/assets/cities/br.json",
+  "util/assets/cities/world.json",
+  "util/assets/conta.js",
+  "util/assets/convert.js",
+  "util/assets/documents.js",
+  "util/assets/energia.js",
+  "util/assets/fonts/dm-sans-400.woff",
+  "util/assets/fonts/dm-sans-700.woff",
+  "util/assets/fonts/dm-sans-LICENSE.txt",
+  "util/assets/fonts/fraunces-700.woff",
+  "util/assets/fonts/fraunces-LICENSE.txt",
+  "util/assets/formats.js",
+  "util/assets/lib/LICENSES.txt",
+  "util/assets/lib/PDFJS-LICENSE.txt",
+  "util/assets/lib/pdf.js",
+  "util/assets/lib/pdf.min.mjs",
+  "util/assets/lib/pdf.worker.min.mjs",
+  "util/assets/municipios-license.txt",
+  "util/assets/portal.css",
+  "util/assets/precos.js",
+  "util/assets/site.js",
+  "util/assets/style.css",
+  "util/assets/viagem.js",
+  "util/build.py",
+  "util/roads.py",
+  "util/test/browser.mjs",
+  "src/components/ToolboxMascot.astro",
+  "test/util.test.mjs"
+]) allow.add(file);
  assert.ok(changes.every(p=>allow.has(p)),'Unexpected paths: '+changes.filter(p=>!allow.has(p)).join(', '));
 });
 check('original routes and mascot preserved',()=>{for(const p of ['dist/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html','dist/projetos/jack-up/index.html']){const s=text(p);assert.ok(s.includes('id="mascotButton"'),p);assert.ok(!s.includes('class="blog"'),p);}});
@@ -30,7 +69,7 @@ check('domain and original public assets',()=>{
   const rel=path.relative('public',f);
   const original=read(f);
   const expected=rel==='robots.txt'&&lock.policy.indexing
-   ? Buffer.concat([original,Buffer.from('\nSitemap: https://senhoritaminuto.com.br/futebolando/sitemap.xml\n')])
+   ? Buffer.concat([original,Buffer.from('\nSitemap: https://senhoritaminuto.com.br/futebolando/sitemap.xml\nSitemap: https://senhoritaminuto.com.br/util/sitemap.xml\n')])
    : original;
   assert.deepEqual(read(path.join('dist',rel)),expected,rel);
  }

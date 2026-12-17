@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {runInThisContext} from 'node:vm';
+export async function checkTools(browser,origin,{withPortal=true}={}){
+ const shots='review-shots';
+ mkdirSync(shots,{recursive:true});
+ const pdfPath='util/assets/lib/pdf.js';
+ runInThisContext(readFileSync(pdfPath,'utf8'));
+ const pdf=await PDFLib.PDFDocument.create();
+ pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
+ const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/support/'];
+ const errors=[],third=[],blocked=[];
+ const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+ p.setDefaultTimeout(8000);
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('dialog',async d=>{errors.push('dialog '+d.type());await d.dismiss()});
+ await p.route('**/*',r=>{
+   const req=r.request();
+   if(!req.url().startsWith(origin+'/')&&!req.url().startsWith('blob:')&&!req.url().startsWith('data:')){third.push(req.url());return r.abort()}
+   if(!['GET','HEAD'].includes(req.method())){blocked.push(req.method());return r.abort()}
+   return r.continue();
+ });
+ const open=async(i,eng=false)=>{await p.goto(origin+'/util/'+(eng?en:pt)[i]);await p.evaluate(()=>document.fonts.ready)};
+ const checkWidth=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url()+' overflow');
+ const shot=async label=>p.screenshot({path:shots+'/util-'+label+'.png',fullPage:true});
+ if(withPortal){
+   await p.goto(origin+'/');
+   await p.locator('#project-search').fill('minuto util');
+   const toolLink=p.locator('#portfolio-projects a[href="/util/"]');
+   assert.equal(await toolLink.isVisible(),true);
+   await p.locator('#trena-character').scrollIntoViewIfNeeded();
+   await p.locator('#trena-character').click();
+   await p.locator('#trena-speech').waitFor({state:'visible'});
+   assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
+   await shot('portal');
+   await toolLink.click();await p.waitForURL('**/util/');
+ }
+ const map=await (await p.request.get(origin+'/util/sitemap.xml')).text();
+ assert.equal((map.match(/<loc>/g)||[]).length,12);
+ for(const width of [1280,360,390]){
+   await p.setViewportSize({width,height:870});
+   for(const english of [false,true])for(let i=0;i<pt.length;i++){
+      await open(i,english);
+      assert.equal(await p.locator('html').getAttribute('lang'),english?'en':'pt-BR');
+      assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://senhoritaminuto.com.br/util/'+(english?en:pt)[i]);
+      assert.equal(await p.locator('[data-util-ad]').count(),i===6?0:1);
+      assert.equal(await p.locator('[data-util-ad]:visible').count(),0);
+      assert.equal(await p.locator('iframe,#mascotButton').count(),0);
+      if(i===6){
+        assert.equal(await p.locator('[data-support-qr]').count(),3);assert.equal(await p.locator('[data-copy]').count(),4);
+        for(const k of ['btc','xrp','eth'])await p.locator('#pay-'+k).evaluate(n=>n.closest('details').open=true);
+      }
+      if(i&&i!==2&&i!==6){
+        await p.click('#example');
+        await p.locator('#output .big').waitFor({state:'visible'});
+      }
+      await checkWidth();
+      if(!english&&width!==390&&[0,1,2,5,6].includes(i))await shot(i+'-'+width);
+      if(!english&&width===360){await p.click('#more');await checkWidth();await p.click('#less')}
+   }
+ }
+ await p.setViewportSize({width:1300,height:900});
+ await open(5);
+ await p.fill('#amount','100,00');await p.fill('#people','3');
+ assert.match(await p.innerText('#live'),/33,34/);
+ await p.click('#weighted');await p.fill('#part1','2');
+ assert.match(await p.innerText('#live'),/50,00/);
+ await p.locator('#gratuity summary').click();await p.click('[data-tip="10"]');
+ assert.match(await p.innerText('#live'),/55,00/);
+ await p.fill('#people','0');assert.equal(await p.innerText('#live'),'');
+ await open(4);
+ await p.selectOption('#kind','va');
+ for(const [volts,amps] of [['110','10'],['220','5']]){
+   await p.fill('#volts',volts);await p.fill('#amps',amps);await p.fill('#pf','1');await p.fill('#hours','1');await p.fill('#rate','1');await p.click('#go');
+   assert.match(await p.innerText('#output'),/33,00/);
+ }
+ await p.selectOption('#kind','kwh');await p.fill('#kwh','15');await p.click('#go');assert.match(await p.innerText('#output'),/15,00/);
+ await open(3);
+ await p.click('#example');assert.match(await p.innerText('#output'),/9,52%/);
+ await p.selectOption('#bu','l');await p.click('#go');assert.ok((await p.innerText('#bu-err')).length);
+ await open(1);
+ await p.click('#city summary');await p.fill('#start','Recife');
+ await p.waitForFunction(()=>[...document.querySelectorAll('#start-cities option')].some(o=>o.value==='Recife, PE, Brasil'));
+ await p.fill('#start','Recife, PE, Brasil');await p.fill('#end','Campina Grande, PB, Brasil');
+ await p.locator('#maps').waitFor();const u=new URL(await p.getAttribute('#maps','href'));
+ assert.equal(u.origin,'https://www.google.com');assert.equal(u.searchParams.get('origin'),'Recife, PE, Brasil');
+ if(await p.locator('body').getAttribute('data-roads')==='1'){
+   await p.waitForFunction(()=>!!document.querySelector('#distance').value);
+   const d=Number((await p.inputValue('#distance')).replace(',','.'));assert.ok(d>130&&d<300);
+   await p.click('#swap');
+   await p.waitForFunction(()=>!!document.querySelector('#distance').value);
+   assert.equal(Number((await p.inputValue('#distance')).replace(',','.')),d);
+   assert.equal(await p.inputValue('#start'),'Campina Grande, PB, Brasil');
+   assert.equal(await p.inputValue('#end'),'Recife, PE, Brasil');
+   await p.fill('#distance','234');await p.click('#swap');
+   await p.waitForFunction(()=>document.querySelector('#road-note').textContent.includes('2024'));
+   assert.equal(await p.inputValue('#distance'),'234');
+   console.log('Minuto Util reference route verified in both directions with manual override:',d);
+ }
+ await p.fill('#end','London');await p.waitForFunction(()=>document.querySelector('#end-cities option')!==null);
+ await p.click('#example');assert.match(await p.innerText('#output'),/5,45/);
+ await p.check('#back');await p.click('#go');assert.match(await p.innerText('#output'),/130,00/);
+ await open(2);
+ const set=async files=>{await p.click('.clear');await p.setInputFiles('#files',files)};
+ const convert=async k=>{
+  await p.selectOption('#format',k);await p.click('#go');
+  await p.waitForFunction(()=>document.querySelector('#output a[download]')||document.querySelector('#failure').textContent);
+  assert.equal(await p.innerText('#failure'),'',k+' '+await p.innerText('#failure'));
+  const [download]=await Promise.all([p.waitForEvent('download'),p.click('#output a[download]')]);
+  assert.equal(await p.locator('#output .note').count(),1);
+  const bytes=readFileSync(await download.path());assert.ok(bytes.length);return bytes;
+ };
+ await set([sample,sample]);const merged=await convert('merge');
+ assert.equal((await PDFLib.PDFDocument.load(merged)).getPageCount(),4);
+ await set(sample);const single=await convert('extract');assert.equal((await PDFLib.PDFDocument.load(single)).getPageCount(),1);
+ const jpg=await convert('jpg');assert.equal(jpg[0],255);
+ const docx=await convert('docx');assert.equal(docx.readUInt32LE(0),0x04034b50);
+ await set({name:'texto.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:docx});
+ const word=await convert('pdf');assert.equal((await PDFLib.PDFDocument.load(word)).getPageCount(),1);
+ const img={name:'foto.jpg',mimeType:'image/jpeg',buffer:jpg};
+ await set(img);assert.equal((await convert('png'))[0],137);assert.ok((await convert('small')).length<=500000);
+ await set([img,img]);const photos=await convert('pdf');assert.equal((await PDFLib.PDFDocument.load(photos)).getPageCount(),2);
+ // Create a deterministic image-only PDF and exercise real re-encoding and download.
+ const scan=await PDFLib.PDFDocument.create();
+ const pngData=await p.evaluate(()=>{
+   const c=document.createElement('canvas');c.width=700;c.height=800;
+   const ctx=c.getContext('2d'),img=ctx.createImageData(700,800);
+   let seed=41;
+   for(let i=0;i<img.data.length;i+=4){
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+     const x=180+(seed>>>26);
+     img.data[i]=x;img.data[i+1]=x;img.data[i+2]=x;img.data[i+3]=255;
+   }
+   ctx.putImageData(img,0,0);ctx.font='44px sans-serif';ctx.fillText('Minuto',80,125);
+   return c.toDataURL().split(',')[1];
+ });
+ const picture=await scan.embedPng(Buffer.from(pngData,'base64'));
+ scan.addPage([420,480]).drawImage(picture,{x:0,y:0,width:420,height:480});
+ const before=Buffer.from(await scan.save());
+ await set({...sample,buffer:before});const after=await convert('reduce');
+ assert.ok(after.length<before.length);
+ assert.equal((await PDFLib.PDFDocument.load(after)).getPageCount(),1);
+ console.log('Minuto Util | compressed scanned PDF',before.length,'to',after.length);
+ await set({name:'teste.docx',mimeType:'application/octet-stream',buffer:Buffer.from('corrupt')});
+ await p.click('#go');await p.locator('#failure').waitFor();assert.equal(await p.locator('#output a[download]').count(),0);
+ assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
+ await p.close();console.log('PASS Minuto Util | 14 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+}

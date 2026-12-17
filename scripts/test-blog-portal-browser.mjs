@@ -16,7 +16,7 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await p.goto(origin+'/',{waitUntil:'networkidle'});
   assert.equal(await p.locator('#mascotButton').count(),1);
-  assert.equal(await p.locator('#portfolio-projects .project-card-link:visible').count(),4);
+  assert.equal(await p.locator('#portfolio-projects .project-card-link:visible').count(),5);
   await p.locator('#project-search').fill('blogs');assert.equal(await p.locator('#portfolio-projects .project-card-link:visible').count(),1);
   await p.locator('#portfolio-projects a[href="/projetos/blogs/"]').click();
   await p.waitForURL('**/projetos/blogs/');
@@ -273,4 +273,5 @@ for(const [pagePath,id,firstPose,secondPose,thirdPose,ambientPose,animationPart]
  assert.equal(await root.getAttribute('data-pose'),'idle');
  assert.deepEqual(errors,[]);await p.close();console.log('PASS '+id+' articulated poses, speech, autonomous scene and reduced motion');
 }
+await (await import('../util/test/browser.mjs')).checkTools(browser,origin);
 }finally{await browser?.close();await server.stop();}

@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const file=path=>readFileSync('util/assets/'+path,'utf8');
+test('Trena follows shared lifecycle and respects reduced motion',()=>{
+ const c=readFileSync('src/components/ToolboxMascot.astro','utf8');
+ for(const item of ['createProjectDialogue','data-sm-project-mascot="trena"','prefers-reduced-motion:no-preference','aria-live="polite"'])assert.ok(c.includes(item));
+});
+test('Portuguese and international catalogues are local and cover different countries',()=>{
+ const br=JSON.parse(file('cities/br.json')),intl=JSON.parse(file('cities/world.json'));
+ assert.equal(new Set(br.map(r=>r[1])).size,5571);
+ assert.ok(br.some(([s,k])=>k===2611606&&s==='Recife, PE'));
+ assert.ok(br.some(([s,k])=>k===2504009&&s==='Campina Grande, PB'));
+ assert.ok(intl.length>31000&&intl.includes('London, England, United Kingdom'));
+});
+test('weighted split always conserves the total in minor units',()=>{
+ const allocate=runInNewContext(file('conta.js').split('const tool=')[0]+'\nallocate;');
+ for(const n of [1,2,3,12,50])for(let amount=0;amount<=305;amount++){
+   const shares=Array.from({length:n},(_,k)=>(k+1)*37),r=allocate(amount,shares);
+   assert.equal(r.reduce((a,b)=>a+b,0),amount);assert.ok(r.every(Number.isInteger));
+ }
+ assert.deepEqual([...allocate(10000,[1,1,1])],[3334,3333,3333]);
+ assert.deepEqual([...allocate(8000,[2,1,1])],[4000,2000,2000]);
+});
+test('document conversion escapes XML, rejects invalid ZIP and checks PDF page bounds',async()=>{
+ const {Formats,FilesLocal}=runInNewContext(file('formats.js')+'\n'+file('documents.js')+'\n;({Formats,FilesLocal})',{TextEncoder,TextDecoder,DecompressionStream,Blob,t:x=>x});
+ const doc=FilesLocal.docx('Café <texto> & conteúdo');
+ assert.match(await Formats.readBody(doc),/Café &lt;texto&gt; &amp; conteúdo/);
+ await assert.rejects(Formats.readBody(new Blob(['invalid'])));
+ assert.deepEqual([...FilesLocal.parsePages('2, 4-5',5)],[1,3,4]);
+ for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
+});
+test('tools avoid trackers and remote processing',()=>{
+ for(const name of ['site','viagem','conta','precos','energia','calc','formats','documents','convert']){
+  const js=file(name+'.js');
+  assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
+  if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
+ }
+});

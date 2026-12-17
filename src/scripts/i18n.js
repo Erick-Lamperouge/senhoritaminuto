@@ -2,6 +2,20 @@ const STORAGE_KEY='senhorita-minuto-language-v1';
 
 const translations={
   pt:{
+    "card.util.title": "Minuto Útil",
+    "card.util.eyebrow": "UTILITÁRIOS / DIA A DIA",
+    "card.util.desc": "Calcule uma viagem, converta arquivos, compare preços, estime gastos de energia e divida a conta.",
+    "card.util.cta": "Abrir ferramentas",
+    "card.util.status": "PRONTO",
+    "util.mascot": "Conversar com a Trena",
+    "util.hello": "Sou a Trena! Guardo as ferramentas do Minuto Útil.",
+    "util.welcome": "E eu cuido para que ninguém perca tempo procurando!",
+    "util.split": "Sobrou um centavo na divisão? Deixa comigo.",
+    "util.change": "Finalmente alguém fez a conta fechar!",
+    "util.files": "As suas fotos viram PDF no próprio aparelho.",
+    "util.fuel": "Minuto, qual é o consumo do seu skate?",
+    "util.skate": "Três biscoitos por quilômetro!",
+    "privacy.util": "O Minuto Útil processa os cálculos e arquivos no aparelho. Guarda apenas preferências de exibição e moeda. As sugestões de cidades usam um catálogo local. O Google recebe os lugares escolhidos se você abrir o link de rotas. O apoio é voluntário e separado do uso das ferramentas.",
     "footer.privacy":"Privacidade",
     "privacy.title":"Privacidade e transparência — Senhorita Minuto",
     "privacy.eyebrow":"TRANSPARÊNCIA DO PORTAL",
@@ -133,6 +147,20 @@ const translations={
     'fernando.line1':'Arigó!','fernando.line2':'Minha família é do sertão. Povo arretado de bom!','fernando.line3':'Bora jogar dominó? Aí a conversa fica séria.','fernando.line4':'Sou muito bom na dama, viu?','fernando.line5':'A primeira fala de Valentina foi “Vovô”. Essa eu guardo comigo.','fernando.interact1':'Oxente, Senhorita Minuto, se eu perder na dama tu volta só um minutinho e deixa eu mexer de novo, visse?','fernando.interact1r':'Oxente nada. Isso é fraude temporal. Perdeu, perdeu.','fernando.interact2':'No sertão, o sol não espera ninguém. Ainda bem que tu toma conta dos minutos.','fernando.interact2r':'Dos minutos eu cuido. No dominó, meu amigo, cada um por si.'
   },
   en:{
+    "card.util.title": "Minuto Útil",
+    "card.util.eyebrow": "EVERYDAY TOOLS",
+    "card.util.desc": "Plan a trip, convert files, compare prices, check energy costs and split a bill.",
+    "card.util.cta": "Open tools",
+    "card.util.status": "READY",
+    "util.mascot": "Talk to Trena",
+    "util.hello": "I'm Trena! I look after the Minuto Útil toolbox.",
+    "util.welcome": "And I make sure everyone can find them in a minute!",
+    "util.split": "A cent left over when you split the bill? I can help.",
+    "util.change": "It all adds up at last!",
+    "util.files": "Turn photos into a PDF right on your device.",
+    "util.fuel": "Minuto, how much fuel does your skateboard need?",
+    "util.skate": "Three cookies per kilometer!",
+    "privacy.util": "Minuto Útil processes calculations and files on your device. It only saves display and currency preferences. City suggestions use a local directory. Google receives the selected places if you open the directions link. Support is voluntary and separate from tool use.",
     "footer.privacy":"Privacy",
     "privacy.title":"Privacy & transparency — Senhorita Minuto",
     "privacy.eyebrow":"PORTAL TRANSPARENCY",
@@ -292,6 +320,10 @@ function applyLanguage(lang){
   });
   document.querySelectorAll('[data-language-current-flag]').forEach((node)=>{node.textContent=next==='en'?'🇺🇸':'🇧🇷';});
   document.querySelectorAll('[data-language-current-code]').forEach((node)=>{node.textContent=next==='en'?'EN':'PT';});
+  for(const link of document.querySelectorAll('.hero-directory a[href^="/util/"],#portfolio-projects a[href^="/util/"]')){
+    link.setAttribute('href',next==='en'?'/util/en/':'/util/');
+    if(link.classList.contains('project-card-link'))link.setAttribute('aria-label','Minuto Útil — '+t('card.util.cta'));
+  }
   const main=document.querySelector('[data-page-title-key]');
   if(main instanceof HTMLElement){
     const key=main.dataset.pageTitleKey;

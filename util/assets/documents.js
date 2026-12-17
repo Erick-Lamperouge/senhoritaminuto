@@ -1,0 +1,129 @@
+'use strict';
+const FilesLocal=(()=>{
+ function error(pt,eng){const e=Error(t(pt,eng));e.known=true;throw e}
+ async function engine(){
+  if(globalThis.PDFLib)return globalThis.PDFLib;
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/util/lib/pdf.js';script.onload=resolve;script.onerror=reject;document.head.append(script)});
+  return globalThis.PDFLib;
+ }
+ function parsePages(str,n){
+   if(!str.trim())return Array.from({length:n},(_,i)=>i);
+   const list=new Set();
+   for(const tok of str.split(',')){
+    const match=tok.match(/^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/);
+    const a=Number(match?.[1]),b=Number(match?.[2]||a);
+    if(!match||a<1||b>n||a>b)error('Escolha páginas de 1 a '+n+'. Exemplo 1, 3-5.','Choose pages from 1 to '+n+'. Example 1, 3-5.');
+    for(let i=a-1;i<b;i++)list.add(i);
+   }
+   return [...list];
+ }
+ // Minimal OPC package. Only visible text is inserted into new paragraphs.
+ function docx(text){
+  const xml=s=>s.replace(/[^\u0009\u000a\u000d\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const files={
+    '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+text.split('\n').map(s=>'<w:p><w:r><w:t xml:space="preserve">'+xml(s)+'</w:t></w:r></w:p>').join('')+'<w:sectPr/></w:body></w:document>'
+  };
+  const head=[],directory=[],encoder=new TextEncoder();let start=0,size=0;
+  function zip(size){const arr=new Uint8Array(size),dv=new DataView(arr.buffer);return [arr,(i,n)=>dv.setUint16(i,n,true),(i,n)=>dv.setUint32(i,n,true)]}
+  for(const [key,val] of Object.entries(files)){
+    const name=encoder.encode(key),data=encoder.encode('<?xml version="1.0" encoding="UTF-8"?>'+val);
+    const [h,sh,lh]=zip(30);lh(0,0x04034b50);sh(4,20);sh(12,33);lh(14,Formats.crc32(data));lh(18,data.length);lh(22,data.length);sh(26,name.length);
+    head.push(h,name,data);
+    const [d,sd,ld]=zip(46);ld(0,0x02014b50);sd(4,20);d.set(h.subarray(4),6);ld(42,start);directory.push(d,name);
+    size+=d.length+name.length;start+=h.length+name.length+data.length;
+  }
+  const [last,short,long]=zip(22);long(0,0x06054b50);short(8,3);short(10,3);long(12,size);long(16,start);
+  return new Blob([...head,...directory,last],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ }
+ async function pdfBytes(file){
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if(!new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-'))error('O arquivo não contém um PDF válido.','The file is not a valid PDF.');
+    return bytes;
+ }
+ async function assemble(files,range,alive){
+    const {PDFDocument,PDFName}=await engine(),result=await PDFDocument.create();
+    for(const f of files){
+      if(!alive())throw Error('cancel');
+      const source=await PDFDocument.load(await pdfBytes(f),{updateMetadata:false});
+      const n=source.getPageCount();if(n<1||n>500)error('Use documentos de 1 a 500 páginas.','Use documents with 1 to 500 pages.');
+      const ids=parsePages(range,n);
+      if(result.getPageCount()+ids.length>250)error('Selecione até 250 páginas de saída.','Select up to 250 output pages.');
+      if(source.catalog.has(PDFName.of('AcroForm')))error('Para proteger formulários ou assinaturas, use o documento original.','To preserve forms or signatures, keep the original document.');
+      for(const id of ids){
+        const p=source.getPage(id).node;
+        for(const key of ['AA','Annots','PresSteps'])p.delete(PDFName.of(key));
+      }
+      const pages=await result.copyPages(source,ids);
+      for(const p of pages)result.addPage(p);
+    }
+    return new Blob([await result.save()],{type:'application/pdf'});
+ }
+ async function fromPDF(file,target,opts,alive){
+    const pdfjs=await import('./lib/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc=new URL('/util/lib/pdf.worker.min.mjs',location.href).href;
+    const loading=pdfjs.getDocument({data:await pdfBytes(file),isEvalSupported:false,useSystemFonts:true,useWasm:false,enableXfa:false,maxImageSize:32000000,stopAtErrors:true});
+    try{
+      const doc=await loading.promise;
+      const photo=target==='png'||target==='jpg',compact=target==='reduce';
+      if(photo&&(!/^[1-9]\d*$/.test(opts.page)||Number(opts.page)>doc.numPages))error('Escolha uma página entre 1 e '+doc.numPages+'.','Choose a page between 1 and '+doc.numPages+'.');
+      if(!photo&&doc.numPages>(compact?50:200))error('Para este arquivo, extraia um intervalo menor de páginas antes de converter.','Extract a smaller range of pages before converting this file.');
+      const result=compact?await (await engine()).PDFDocument.create():null;
+      const first=photo?Number(opts.page):1,last=photo?Number(opts.page):doc.numPages;
+      let data='',pendingSize=0;
+      for(let i=first;i<=last;i++){
+        if(!alive())throw Error('cancel');
+        const page=await doc.getPage(i);
+        if(!compact&&!photo){
+          const content=await page.getTextContent();
+          for(const x of content.items)if('str' in x){
+            data+=x.str+(x.hasEOL?'\n':' ');
+            if(data.length>140000)error('Extraia menos páginas para converter este texto.','Extract fewer pages to convert this text.');
+          }
+          data+='\n';page.cleanup();continue;
+        }
+        const box=page.getViewport({scale:1}),edge=Math.max(box.width,box.height);
+        if(!Number.isFinite(edge)||edge<=0)error('Dimensões de página inválidas.','Invalid page size.');
+        const scale=Math.min((compact?opts.edge:3200)/edge,compact?1.7:2.5);
+        const view=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);
+        const ctx=canvas.getContext('2d');
+        try{
+           await page.render({canvasContext:ctx,viewport:view,annotationMode:pdfjs.AnnotationMode.DISABLE}).promise;
+           const blob=await new Promise(r=>canvas.toBlob(r,target==='png'?'image/png':'image/jpeg',compact?opts.quality:.94));
+           if(!blob)error('Não foi possível gerar a página.','The page could not be rendered.');
+           if(photo)return blob;
+           pendingSize+=blob.size;
+           if(pendingSize>45e6)error('O resultado ficaria muito grande. Escolha um intervalo menor.','The output is too large. Select fewer pages.');
+           const image=await result.embedJpg(await blob.arrayBuffer());
+           const sheet=result.addPage([box.width,box.height]);sheet.drawImage(image,{x:0,y:0,width:box.width,height:box.height});
+        }finally{canvas.width=1;canvas.height=1;page.cleanup()}
+      }
+      if(compact){
+        const blob=new Blob([await result.save()],{type:'application/pdf'});
+        if(blob.size>=file.size)error('O original já é menor que esta cópia. Tente a redução maior ou mantenha o original.','Your original is already smaller. Try stronger compression or keep the original.');
+        return blob;
+      }
+      if(!data.trim())error('Não encontrei texto selecionável. Digitalizações precisam de reconhecimento de texto.','No selectable text found. Scanned pages need text recognition.');
+      return target==='docx'?docx(data.trim()):new Blob([data.trim()],{type:'text/plain;charset=UTF-8'});
+    }finally{await loading.destroy().catch(()=>{})}
+ }
+ async function process(files,target,opts,alive){
+   const f=files[0];
+   if(target==='merge'||target==='extract')return assemble(files,opts.range||'',alive);
+   if(/\.pdf$/i.test(f.name))return fromPDF(f,target,opts,alive);
+   if(target==='pdf')await engine();
+   if(target==='small'){
+      let dim=3800;
+      for(let i=0;i<9;i++){
+        if(!alive())throw Error('cancel');
+        const blob=await Formats.raster(f,'jpg',Math.max(.5,.91-i*.08),dim);
+        if(blob.size<=opts.kb*1000)return blob;
+        dim=Math.max(160,Math.floor(dim*.72));
+      }
+      error('Tente um limite maior. A foto não coube no tamanho pedido.','The image did not fit this size. Try a higher limit.');
+   }
+   return Formats.convert(files,target);
+ }
+ return {process,parsePages,docx};
+})();

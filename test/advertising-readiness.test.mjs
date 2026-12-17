@@ -7,10 +7,10 @@ const config=()=>JSON.parse(readFileSync(new URL('../config/advertising-readines
 const context={policy:{editorialPublished:false,indexing:false,monetization:false},operator:null,publication:{mode:'preview',launchAuthorization:null,indexingAuthorization:null}};
 test('only authorized releases advertise their sitemap and check both feeds',()=>{
   assert.equal(crawlerRules(false),'User-agent: *\nAllow: /ads.txt');
-  assert.equal(crawlerRules(true),crawlerRules(false)+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml');
+  assert.equal(crawlerRules(true),crawlerRules(false)+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml\nSitemap: '+SITE_ORIGIN+'/util/sitemap.xml');
   const xmlPaths=indexing=>defaultChecks({indexing}).filter(x=>x.path.endsWith('.xml')).map(x=>x.path);
   assert.deepEqual(xmlPaths(false),[]);
-  assert.deepEqual(xmlPaths(true),['/futebolando/sitemap.xml','/futebolando/feed.xml','/futebolando/en/feed.xml']);
+  assert.deepEqual(xmlPaths(true),['/util/sitemap.xml','/futebolando/sitemap.xml','/futebolando/feed.xml','/futebolando/en/feed.xml']);
 });
 test('only follow unique local article links from the matching language feed',()=>{
   const feed=(locale,paths)=>'<rss version="2.0"><channel><language>'+locale+'</language>'+paths.map(x=>'<item><link>'+x+'</link></item>').join('')+'</channel></rss>';
