@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {crawlerRules} from './site-health.mjs';
 
 export const EXPECTED_PUBLISHER='pub-8963434395358915';
 export const UNIT_NAMES=Object.freeze(['football-left','football-right','portal-left','portal-right']);
@@ -100,7 +101,7 @@ export function checkAdvertisingBuild(root=process.cwd()){
   assert.equal(profile.services.ads,false,'Blog privacy notice must remain consistent with no advertising');
   assert.equal(json(root,'.blog-core-source/v2/config/futebolando.json').monetization.adsense.enabled,false);
   assert.equal(read(root,'dist/ads.txt').trim(),'google.com, '+config.publisher+', DIRECT, f08c47fec0942fa0');
-  assert.equal(read(root,'dist/robots.txt').replaceAll('\r','').trim(),'User-agent: *\nAllow: /ads.txt','Review crawler rules before changing robots.txt');
+  assert.equal(read(root,'dist/robots.txt').replaceAll('\r','').trim(),crawlerRules(lock.policy.indexing),'Review crawler rules before changing robots.txt');
   const relevant=walk(path.join(root,'dist')).filter(file=>/\.(?:html|js|mjs|css)$/i.test(file));
   const pages=relevant.filter(file=>file.endsWith('.html'));
   assert.ok(pages.length>0,'Missing integrated build');

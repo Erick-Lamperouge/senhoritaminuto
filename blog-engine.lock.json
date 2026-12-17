@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "stage": "public-technical-preview",
+  "stage": "publication",
   "core": {
     "repository": "Erick-Lamperouge/estrutura-dos-blogs",
-    "commit": "aa581c523dfc2456a43604cff90dfa22b3eaf7dc",
-    "ci": 50139151389
+    "commit": "c0a8e5ed202897ef06ba99c19713dd1c5a2707da",
+    "ci": 50158289655
   },
   "editorial": {
     "repository": "Erick-Lamperouge/futebolando",
@@ -12,8 +12,8 @@
   },
   "portalBaseline": "8276ed61ccac18fa62a703e47ad64de6b8f9d622",
   "policy": {
-    "editorialPublished": false,
-    "indexing": false,
+    "editorialPublished": true,
+    "indexing": true,
     "monetization": false
   }
 }

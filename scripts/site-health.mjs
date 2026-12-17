@@ -7,6 +7,22 @@ export const SITE_ORIGIN = 'https://senhoritaminuto.com.br';
 export const ADSENSE_PUBLISHER = 'pub-8963434395358915';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
+export function crawlerRules(indexing) {
+  const base='User-agent: *\nAllow: /ads.txt';
+  return indexing ? base+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml' : base;
+}
+
+// Parse only the exact, locally generated RSS item links. Never visit arbitrary feed URLs.
+export function feedArticles(xml, language) {
+  const items=xml.split('<item>').slice(1);
+  const prefix=SITE_ORIGIN+(language==='pt-BR'?'/futebolando/artigos/':'/futebolando/en/articles/');
+  if(!xml.includes('<rss ')||!xml.includes('<language>'+language+'</language>')||
+      !xml.trim().endsWith('</rss>')||!items.length||items.length>30) return [];
+  const links=items.map(item=>item.split('</item>')[0].match(/<link>([^<]+)<\/link>/)?.[1]);
+  if(new Set(links).size!==links.length||links.some(link=>!link?.startsWith(prefix)||!/^[a-z0-9-]+\/$/.test(link.slice(prefix.length)))) return [];
+  return links.map(link=>link.slice(SITE_ORIGIN.length));
+}
+
 export async function fetchText(url, { timeoutMs = 12000, maxBytes = 2_000_000, accept = 'text/html,text/plain,application/xml,application/rss+xml,application/atom+xml;q=0.9',redirect='follow' } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -55,7 +71,11 @@ export function defaultChecks(policy) {
     { path: '/site-build.json', kind: 'build' },
     { path: '/__site_health_missing_page__/', kind: 'missing', status: 404 },
   ];
-  if (policy.indexing) checks.push({ path: '/futebolando/sitemap.xml', kind: 'sitemap' });
+  if (policy.indexing) checks.push(
+    { path: '/futebolando/sitemap.xml', kind: 'sitemap' },
+    { path: '/futebolando/feed.xml', kind: 'rss', language:'pt-BR' },
+    { path: '/futebolando/en/feed.xml', kind: 'rss', language:'en' }
+  );
   return checks;
 }
 
@@ -70,7 +90,7 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
   if (new URL(response.url).origin !== expectedOrigin) problems.push('Redirecionamento para outro domínio');
   if (spec.kind === 'missing') return problems;
   if (spec.kind === 'robots') {
-    if (response.text.replaceAll('\r','').trim() !== 'User-agent: *\nAllow: /ads.txt') problems.push('Revisar regras de acesso a /ads.txt em robots.txt');
+    if (response.text.replaceAll('\r','').trim() !== crawlerRules(policy.indexing)) problems.push('Revisar acesso a /ads.txt e indicação do sitemap em robots.txt');
     if (!/text\/plain/i.test(response.contentType)) problems.push('robots.txt sem Content-Type text/plain');
     return problems;
   }
@@ -97,6 +117,10 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
     if (!/<urlset\b/i.test(response.text) || !response.text.includes(`${SITE_ORIGIN}/futebolando/`)) problems.push('Sitemap ausente ou inesperado');
     return problems;
   }
+  if (spec.kind === 'rss') {
+    if(!feedArticles(response.text,spec.language).length) problems.push('Feed RSS incompleto ou com URLs inesperadas');
+    return problems;
+  }
   if (!/text\/html/i.test(response.contentType) || !/<html\b/i.test(response.text)) problems.push('Resposta não é página HTML');
   if (spec.publisherMeta) {
     const tags=(response.text.match(/<meta\b[^>]*>/gi) ?? []).filter(tag=>attribute(tag,'name')==='google-adsense-account');
@@ -110,7 +134,9 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
     const robots = (response.text.match(/<meta\b[^>]*>/gi) ?? []).find(tag => attribute(tag, 'name')?.toLowerCase() === 'robots');
     const noindex = /(?:^|[\s,])noindex(?:$|[\s,])/i.test(attribute(robots ?? '', 'content') ?? '');
     if (!policy.indexing && !noindex) problems.push('noindex ausente na fase sem indexação');
-    if (policy.indexing && noindex) problems.push('noindex ainda ativo após liberação de indexação');
+    if (policy.indexing && attribute(robots ?? '', 'content')!=='index,follow') problems.push('Indexação sem index,follow');
+    if (policy.editorialPublished && !response.text.includes('data-publication-mode="published"')) problems.push('Página ainda em prévia');
+    if (spec.article && !response.text.includes('application/ld+json')) problems.push('Artigo sem dados estruturados');
   }
   // The account-verification meta tag is deliberately allowed; it loads no advertisement.
   if (!policy.monetization && /adsbygoogle|<script\b[^>]*\bsrc\s*=\s*["'][^"']*(?:googlesyndication\.com|googletagmanager\.com|google-analytics\.com)|\b(?:gtag|fbq)\s*\(/i.test(response.text)) problems.push('Script de anúncios ou rastreamento inesperado');
@@ -125,7 +151,8 @@ export async function runHealth({ origin = SITE_ORIGIN, policy = { editorialPubl
     if (base.origin===SITE_ORIGIN) checks.push({path: SITE_ORIGIN.replace('https:', 'http:')+'/ads.txt', kind:'ads', httpEntry:true});
   }
   const checkedAt = new Date().toISOString();
-  const results = [];
+  const results = [], linkedArticles=new Map();
+  let sitemap='';
   // Bounded batches avoid sending a burst of all requests to the same origin.
   for (let offset = 0; offset < checks.length; offset += 3) {
     results.push(...await Promise.all(checks.slice(offset, offset + 3).map(async spec => {
@@ -133,11 +160,26 @@ export async function runHealth({ origin = SITE_ORIGIN, policy = { editorialPubl
       try {
         const response = await fetchText(url, { timeoutMs, redirect: spec.kind==='ads'||spec.kind==='robots' ? 'manual' : 'follow' });
         const problems = inspect(spec, response, { origin: base.origin, policy, publisher, expectedBuild });
+        if(!problems.length&&policy.indexing){
+          if(spec.kind==='sitemap') sitemap=response.text;
+          if(spec.kind==='rss') for(const path of feedArticles(response.text,spec.language)) linkedArticles.set(path,spec.language);
+        }
         return { path: spec.path, status: response.status, elapsedMs: response.elapsedMs, ok: problems.length === 0, problems };
       } catch (error) {
         return { path: spec.path, status: null, ok: false, problems: [error.message === 'request_timeout' ? 'Tempo limite excedido' : error.message === 'response_too_large' ? 'Resposta maior que o limite' : 'Falha de rede ao consultar a página'] };
       }
     })));
+  }
+  if (linkedArticles.size) {
+    const pages=Array.from(linkedArticles,([path,language])=>({path,language,kind:'html',blog:true,article:true,publisherMeta:true})).sort((a,b)=>a.path.localeCompare(b.path));
+    const articles=await runHealth({origin,policy,publisher,checks:pages,timeoutMs});
+    for(const item of articles.results){
+      if(!sitemap.includes('<loc>'+SITE_ORIGIN+item.path+'</loc>')) {
+        item.problems.push('Artigo do RSS ausente no sitemap');
+        item.ok=false;
+      }
+      results.push(item);
+    }
   }
   return { schemaVersion: 1, checkedAt, origin: base.origin, expectedBuild, policy: { editorialPublished: Boolean(policy.editorialPublished), indexing: Boolean(policy.indexing), monetization: Boolean(policy.monetization) }, ok: results.every(result => result.ok), results };
 }

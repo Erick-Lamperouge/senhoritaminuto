@@ -2,8 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {advertisingSurface,planSideRails,readiness,validateAdvertising,hasUnapprovedAdCode,RAIL_LAYOUT} from '../scripts/advertising-readiness.mjs';
+import {crawlerRules,defaultChecks,feedArticles,SITE_ORIGIN} from '../scripts/site-health.mjs';
 const config=()=>JSON.parse(readFileSync(new URL('../config/advertising-readiness.json',import.meta.url),'utf8'));
 const context={policy:{editorialPublished:false,indexing:false,monetization:false},operator:null,publication:{mode:'preview',launchAuthorization:null,indexingAuthorization:null}};
+test('only authorized releases advertise their sitemap and check both feeds',()=>{
+  assert.equal(crawlerRules(false),'User-agent: *\nAllow: /ads.txt');
+  assert.equal(crawlerRules(true),crawlerRules(false)+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml');
+  const xmlPaths=indexing=>defaultChecks({indexing}).filter(x=>x.path.endsWith('.xml')).map(x=>x.path);
+  assert.deepEqual(xmlPaths(false),[]);
+  assert.deepEqual(xmlPaths(true),['/futebolando/sitemap.xml','/futebolando/feed.xml','/futebolando/en/feed.xml']);
+});
+test('only follow unique local article links from the matching language feed',()=>{
+  const feed=(locale,paths)=>'<rss version="2.0"><channel><language>'+locale+'</language>'+paths.map(x=>'<item><link>'+x+'</link></item>').join('')+'</channel></rss>';
+  const pt='/futebolando/artigos/impedimento/',en='/futebolando/en/articles/offside/';
+  assert.deepEqual(feedArticles(feed('pt-BR',[SITE_ORIGIN+pt]),'pt-BR'),[pt]);
+  assert.deepEqual(feedArticles(feed('en',[SITE_ORIGIN+en]),'en'),[en]);
+  assert.deepEqual(feedArticles(feed('en',[SITE_ORIGIN+en]),'pt-BR'),[]);
+  for(const paths of [[],[SITE_ORIGIN+pt,SITE_ORIGIN+pt],[SITE_ORIGIN+en],['https://example.org'+pt],[SITE_ORIGIN+pt+'../'],[SITE_ORIGIN+pt+'?a'],[SITE_ORIGIN+'/futebolando/apoie/']]){
+    assert.deepEqual(feedArticles(feed('pt-BR',paths),'pt-BR'),[]);
+  }
+});
 test('verified manual units are configuration only and portal checks stay separate',()=>{
   const c=config();
   const result=readiness(c,context);
