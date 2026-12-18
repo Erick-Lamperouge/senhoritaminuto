@@ -102,7 +102,14 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
 .contribute a{gap:.5rem;white-space:nowrap}.ad-space{height:110px}
 @media(max-width:950px){.tool-shelf{gap:0 22px}.arrival aside{flex-basis:40%}.tool:nth-child(-n+2) img{width:29%}}
 @media(max-width:750px){
-  .arrival{display:block;padding:0 0 10px}.arrival aside{max-width:380px;margin-left:auto}
+  .arrival{display:block;padding:0 0 10px}.arrival aside{max-width:362px;margin:8px auto 0}
+  /* Keep the walking companion in the illustration column on narrow screens. */
+  .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting)){
+    scale:.65;transform-origin:top left;left:calc(100% - 75px)!important;
+  }
+  .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting) .mascot-speech){left:auto;right:8px;font-size:1.2rem;width:268px}
+  .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting) .mascot-speech::after){left:auto;right:28px}
+  .utility-hall:has(#tool-filter:focus) ~ :global(.mascot-zone){visibility:hidden}
   .browse,.contribute{align-items:flex-start;flex-direction:column;gap:1.2rem}
   .browse .portfolio-search{width:100%}.tool-shelf{display:block}
   .tool,.tool:nth-child(-n+2){display:flex;flex-direction:row-reverse;align-items:flex-start;padding:22px 0 17px;gap:14px}

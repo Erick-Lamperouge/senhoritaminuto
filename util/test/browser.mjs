@@ -62,6 +62,9 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
       assert.equal(await p.locator('#trena-character').count(),i===0?1:0);
       if(i===0){
         assert.equal(await p.locator('.tool-shelf a').count(),5);
+        const trena=await p.locator('#trena-character').boundingBox();
+        const toolsStart=await p.locator('.browse').boundingBox();
+        assert.ok(trena.y+trena.height+8<=toolsStart.y, 'Trena stays clear of the tool search');
         for(let n=1;n<=5;n++)assert.equal(await p.locator('.tool-shelf a').nth(n-1).getAttribute('href'),'/util/'+(english?en:pt)[n]);
       }
       if(i===6){
