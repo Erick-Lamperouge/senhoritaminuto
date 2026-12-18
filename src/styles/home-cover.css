@@ -21,7 +21,6 @@
 }
 .editorial-portal:has(.timed-cover) {
   overflow-x: clip;
-
 }
 .editorial-portal:has(.timed-cover) .refined-header { z-index: 2; --muted: #c8d6cf; }
 .editorial-portal .hero.timed-cover {
@@ -31,17 +30,29 @@
   --teal: #a3deca;
 }
 .editorial-portal .timed-cover .hero-copy::before {
+  --sky-width: 1440px;
+  --sky-height: calc(var(--sky-width) * 800 / 1440);
+  --sky-art: var(--wide-sky);
+  --sky-shade: none;
+  --sky-offset: 54px;
   content: "";
   position: absolute;
   pointer-events: none;
   z-index: -1;
   top: -96px;
-  bottom: -54px;
+  /* Crop the artwork at the cover boundary so it can never paint over the projects. */
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   width: min(100vw, 1440px);
-  background: linear-gradient(to top, var(--bg) 0, transparent 10%),
-    var(--wide-sky) center bottom / 1440px auto no-repeat var(--sky-base);
+  background-color: var(--sky-base);
+  background-image:
+    linear-gradient(to top, var(--bg) var(--sky-offset), transparent calc(var(--sky-offset) + 66px),
+      transparent 81%, var(--sky-base) 100%),
+    var(--sky-shade), var(--sky-art);
+  background-repeat: no-repeat;
+  background-position: center calc(100% + var(--sky-offset)), center, center calc(100% + var(--sky-offset));
+  background-size: 100% var(--sky-height), 100% 100%, var(--sky-width) auto;
 }
 .editorial-portal .timed-cover .hero-copy > p { max-width: min(100%, 31rem); }
 .editorial-portal .timed-cover .hero-directory { background: #142923; }
@@ -52,10 +63,8 @@
 }
 @media (min-width: 721px) and (max-width: 1199px) {
   .editorial-portal .timed-cover .hero-copy::before {
-    background-image: linear-gradient(to top, var(--bg), transparent 10%),
-      linear-gradient(90deg, #08181499, #08181480 47%, transparent 70%), var(--wide-sky);
-    background-position: center, center, center bottom;
-    background-size: 100% 100%, 100% 100%, 1340px auto;
+    --sky-width: 1340px;
+    --sky-shade: linear-gradient(90deg, #08181499, #08181480 47%, transparent 70%);
   }
 }
 @media (max-width: 720px) {
@@ -66,11 +75,13 @@
   /* Keep the illustration below the actions even when the copy wraps or the language changes. */
   .editorial-portal .timed-cover .hero-copy { position: relative; }
   .editorial-portal .timed-cover .hero-copy::before {
+    --sky-width: clamp(348px, 100vw, 470px);
+    --sky-height: calc(var(--sky-width) * 758 / 390);
+    --sky-art: var(--narrow-sky);
+    --sky-offset: 0px;
     top: -182px;
     bottom: calc(-1 * var(--sky-space) - 27px);
     width: min(100vw, 470px);
-    background: linear-gradient(to top, var(--bg), transparent 7%),
-      var(--narrow-sky) center bottom / max(100%, 348px) auto no-repeat var(--sky-base);
   }
   .editorial-portal .timed-cover .hero-console { max-width: 36ch; }
 }

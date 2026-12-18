@@ -11,7 +11,6 @@ let browser;
 try{
  for(let i=0;i<60;i++){try{if((await fetch(origin+'/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:process.env.CHROMIUM_PATH?['--no-sandbox']:[]});mkdirSync('review-shots',{recursive:true});
- mkdirSync('review-shots',{recursive:true});
  // Exercise one page across all local periods. Each capture uses the production background.
  for(const [width,height] of [[1440,800],[390,844],[820,900],[320,800]]){
   const mobile=width<=720, suffix=mobile?'-celular':'';
@@ -23,6 +22,8 @@ try{
     if(url.pathname.startsWith('/assets/ceus/'))requests.add(url.pathname);
   });
   const localTime=h=>new Date(Date.UTC(2026,11,18,h+3,0,0));
+  // Capture the returning visitor view without the temporary welcome speech over the art.
+  await p.addInitScript(()=>localStorage.setItem('senhorita-minuto-welcome-v6','1'));
   await p.clock.setFixedTime(localTime(6));
   await p.goto(origin+'/',{waitUntil:'networkidle'});
   assert.deepEqual([...requests],['/assets/ceus/recife'+suffix+'.svg']);
@@ -30,6 +31,14 @@ try{
     const {x,y,width,height}=node.getBoundingClientRect();return [x,y,width,height];
   }));
   const positions=await geometry();assert.equal(positions.length,4);
+  if(!mobile){
+    const clear=await p.evaluate(()=>{
+      const art=getComputedStyle(document.querySelector('.timed-cover .hero-copy'),'::before');
+      const bottom=document.querySelector('.timed-cover').getBoundingClientRect().bottom-parseFloat(art.bottom);
+      return bottom<=document.querySelector('#projetos h2').getBoundingClientRect().top;
+    });
+    assert.ok(clear,'Cover overlaps the projects heading at '+width);
+  }
   for(const [hour,sky] of [[6,'recife'],[12,'bussola'],[18,'jade'],[0,'lua']]){
     await p.clock.setFixedTime(localTime(hour));
     await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
