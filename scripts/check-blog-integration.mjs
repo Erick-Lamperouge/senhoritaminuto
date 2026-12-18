@@ -94,6 +94,10 @@ check('one local clock per portal page and distinct product identities',()=>{
    const html=text(file);
    assert.doesNotMatch(html,/data-sm-(?:space|clock)|id="mascotButton"/,file);
    if(file.startsWith('dist/futebolando/')){
+     if(live){
+       assert.ok(html.includes('data-street="football"')&&html.includes('class="street-menu"'),file);
+       assert.ok(html.includes('class="street-support"')&&html.includes('id="blog-theme"'),file);
+     }
      const targets=[html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0]];
      if(html.includes('data-trust-page'))targets.push(html.match(/<section id="about">[\s\S]*?<\/section>/)?.[0]);
      for(const region of targets){
@@ -101,7 +105,7 @@ check('one local clock per portal page and distinct product identities',()=>{
        assert.match(region,/<a\b[^>]*href="\/"[^>]*data-network-home[^>]*>[^<]*Senhorita Minuto/,file);
        assert.match(region,/<a\b[^>]*href="\/projetos\/blogs\/"[^>]*data-network-catalog/,file);
      }
-   }
+   }else assert.ok(!html.includes('data-street="football"'),file);
  }
 });
 check('share links and scoped instructions',()=>{
