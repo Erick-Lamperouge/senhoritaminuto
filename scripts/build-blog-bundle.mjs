@@ -14,6 +14,8 @@ assert.equal(lock.policy.monetization,false,'Advertising and sales are outside t
 assert.equal(lock.stage==='publication',lock.policy.editorialPublished);
 assert.equal(git(core,['rev-parse','HEAD']),lock.core.commit);
 assert.equal(git(editorial,['rev-parse','HEAD']),lock.editorial.commit);
+// The checkout only materializes editorial/. Check the Git tree for local environments too.
+assert.equal(git(editorial,['ls-tree','--name-only','HEAD','--','.venv']),'','Local Python environment tracked in the editorial source');
 for(const [dir,scope] of [[core,'v2'],[editorial,'editorial']])assert.equal(git(dir,['status','--porcelain','--untracked-files=all','--',scope]),'','Pinned source has local changes in '+scope+'; commit them and update the lock before building');
 const sourceLock=JSON.parse(readFileSync(path.join(core,'v2/content/futebolando.lock.json'),'utf8'));
 assert.equal(sourceLock.repository,lock.editorial.repository);assert.equal(sourceLock.commit,lock.editorial.commit);
