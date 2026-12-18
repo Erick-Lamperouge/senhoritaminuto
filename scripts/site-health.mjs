@@ -60,7 +60,8 @@ function attribute(tag, name) {
 }
 
 export function defaultChecks(policy) {
-  const network=['data-network-home','data-network-catalog'];
+  const network=['data-network-home','data-network-catalog','data-street="football"'];
+  const cover=[...network,'data-cover-article','class="street-scene"','class="street-menu"'];
   const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge',...network];
   const project=['data-sm-clock','data-sm-space="portal"'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
@@ -71,8 +72,8 @@ export function defaultChecks(policy) {
     })),
     { path: '/projetos/blogs/', kind: 'html', markers: [...project,'id="archive-character"','/futebolando/','/orif/','/orif/en/'] },
     { path: '/privacidade/', kind: 'html', markers: [...project,'data-portal-privacy','name="google-adsense-account"'] },
-    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, markers:network, language: 'pt-BR' },
-    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, markers:network, language: 'en' },
+    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, markers:[...cover,'Outras leituras'], language: 'pt-BR' },
+    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, markers:[...cover,'More to read'], language: 'en' },
     { path: '/futebolando/transparencia/', markers: contact, kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/transparency/', markers: contact, kind: 'html', blog: true, language: 'en' },
     { path: '/futebolando/apoie/', markers: support, kind: 'html', blog: true, language: 'pt-BR' },

@@ -166,6 +166,15 @@ try{
   await p.screenshot({path:'review-shots/catalog-'+name+'.png',fullPage:true,animations:'disabled'});
   await p.locator('.catalog-card a[href="/futebolando/"]').click();await p.waitForURL('**/futebolando/');assert.equal(await p.locator('[data-article-id]:visible').count(),inventory.pages.filter(p=>p.kind==='article'&&p.locale==='pt-BR').length);
   assert.equal(await p.locator('#archive-character,#mascotButton').count(),0);
+  await p.locator('.street-scene').evaluate(el=>el.decode());
+  await p.evaluate(()=>document.fonts.ready);
+  assert.equal(await p.locator('.street-more a').count(),3);
+  await p.screenshot({path:'review-shots/futebol-de-rua-'+name+'.png',animations:'disabled'});
+  await p.locator('.street-menu [data-all-stories]').click();
+  await p.locator('#pauta-search').fill('zzzzzz');
+  assert.equal(await p.locator('[data-pauta]:visible').count(),0);
+  await p.locator('.street-menu [data-all-stories]').click();
+  assert.equal(await p.locator('[data-pauta]:visible').count(),inventory.pages.filter(page=>page.kind==='article'&&page.locale==='pt-BR').length);
   await p.locator('#blog-theme').selectOption('dark');assert.equal(await p.locator('html').getAttribute('data-blog-theme'),'dark');
   const sample=inventory.pages.find(page=>page.kind==='article'&&page.locale==='pt-BR'&&page.id==='expected-goals')??inventory.pages.find(page=>page.kind==='article'&&page.locale==='pt-BR');
   assert.ok(sample,'At least one Portuguese article is required');
