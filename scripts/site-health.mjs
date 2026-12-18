@@ -60,14 +60,19 @@ function attribute(tag, name) {
 }
 
 export function defaultChecks(policy) {
-  const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge'];
+  const network=['data-network-home','data-network-catalog'];
+  const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge',...network];
+  const project=['data-sm-clock','data-sm-space="portal"'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
   const checks = [
-    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','/util/'] },
-    { path: '/projetos/blogs/', kind: 'html', markers: ['/futebolando/','/orif/','/orif/en/'] },
-    { path: '/privacidade/', kind: 'html', markers: ['data-portal-privacy','name="google-adsense-account"'] },
-    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, language: 'pt-BR' },
-    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, language: 'en' },
+    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','/util/','data-sm-clock','data-sm-space="home"'] },
+    ...[['scratch','scratchCat'],['fernando','fernandoInline'],['jack-up','jack-character']].map(([slug,mascot])=>({
+      path:'/projetos/'+slug+'/',kind:'html',markers:[...project,'id="'+mascot+'"','id="mascotButton"']
+    })),
+    { path: '/projetos/blogs/', kind: 'html', markers: [...project,'id="archive-character"','/futebolando/','/orif/','/orif/en/'] },
+    { path: '/privacidade/', kind: 'html', markers: [...project,'data-portal-privacy','name="google-adsense-account"'] },
+    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, markers:network, language: 'pt-BR' },
+    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, markers:network, language: 'en' },
     { path: '/futebolando/transparencia/', markers: contact, kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/transparency/', markers: contact, kind: 'html', blog: true, language: 'en' },
     { path: '/futebolando/apoie/', markers: support, kind: 'html', blog: true, language: 'pt-BR' },
@@ -81,7 +86,7 @@ export function defaultChecks(policy) {
     const base='/util/'+prefix;
     for(const name of ['',...tools,support]){
       const markers=['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"','data-share-page','/compartilhar.js'];
-      if(!name) markers.push('trena-character','mascotButton','data-utility-language');
+      if(!name) markers.push(...project,'trena-character','mascotButton','data-utility-language');
       else markers.push('id="help-content"','id="privacy-content"');
       if(name===support) markers.push('data-support-qr="xrp"','data-copy="pix"');
       else markers.push('data-util-ad');

@@ -1,4 +1,4 @@
-// Run in the home page head, before the browser chooses a single CSS background.
+// Run in the portal head, before the browser chooses a single CSS background.
 (() => {
   const skies = ['lua', 'recife', 'bussola', 'jade'];
   let nextChange;

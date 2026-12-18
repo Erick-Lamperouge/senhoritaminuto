@@ -23,7 +23,9 @@ try{
   });
   const localTime=h=>new Date(Date.UTC(2026,11,18,h+3,0,0));
   // Capture the returning visitor view without the temporary welcome speech over the art.
-  await p.addInitScript(()=>localStorage.setItem('senhorita-minuto-welcome-v6','1'));
+  await p.addInitScript(site=>{
+    if(window===window.top && location.origin===site)localStorage.setItem('senhorita-minuto-welcome-v6','1');
+  },origin);
   await p.clock.setFixedTime(localTime(6));
   await p.goto(origin+'/',{waitUntil:'networkidle'});
   assert.deepEqual([...requests],['/assets/ceus/recife'+suffix+'.svg']);
@@ -59,6 +61,63 @@ try{
   assert.deepEqual(errors,[]);await p.close();
  }
  console.log('PASS home cover | four local periods at four widths | no layout shift | one initial sky');
+ // A returning visitor keeps the same clock across all introductions.
+ for(const [width,height] of [[1440,790],[390,844],[820,950]]){
+  const p=await browser.newPage({viewport:{width,height},timezoneId:'America/Recife',reducedMotion:'reduce'});
+  const errors=[],skies=new Set();
+  p.on('pageerror',error=>errors.push(error.message));
+  await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  p.on('request',r=>{const s=new URL(r.url()).pathname;if(s.startsWith('/assets/ceus/'))skies.add(s)});
+  await p.addInitScript(site=>{
+    if(window===window.top && location.origin===site)localStorage.setItem('senhorita-minuto-welcome-v6','1');
+  },origin);
+  const routes=[
+    ['projetos/scratch','scratchCat'],['projetos/fernando','fernandoInline'],
+    ['projetos/jack-up','jack-character'],['projetos/blogs','archive-character'],
+    ['util','trena-character'],['util/en','trena-character'],['privacidade',null]
+  ];
+  for(const [i,[path,id]] of routes.entries()){
+    const slot=[1,3,2,1,0,2,3][i],sky=['lua','recife','bussola','jade'][slot];
+    await p.clock.setFixedTime(new Date(Date.UTC(2026,11,18,slot*6+3)));
+    skies.clear();
+    await p.goto(origin+'/'+path+'/',{waitUntil:'networkidle'});
+    const asset='/assets/ceus/'+sky+(width<=720?'-celular':'')+'.svg';
+    assert.deepEqual([...skies],[asset],path);
+    assert.ok((await p.locator('body').evaluate(b=>getComputedStyle(b,'::before').backgroundImage)).includes(asset),path);
+    assert.equal(await p.locator('header a.brand[href="/"]').count(),1);
+    if(id)assert.equal(await p.locator('#'+id+',#mascotButton').count(),2,path);
+    if(id==='trena-character'){
+      const clear=await p.evaluate(()=>{
+        const art=getComputedStyle(document.body,'::before');
+        const labels=document.querySelectorAll('.utility-hall .browse h2, .utility-hall label[for="tool-filter"]');
+        return labels.length===2 && [...labels].every(el=>el.getBoundingClientRect().top>=parseFloat(art.height));
+      });
+      assert.ok(clear,'Sky over tool directory at '+path+' '+width);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' '+width);
+    if(i<5)await p.screenshot({path:'review-shots/portal-'+path.split('/').pop()+'-'+width+'.png',animations:'disabled'});
+  }
+  for(const path of ['futebolando/transparencia','futebolando/en/transparency']){
+    await p.goto(origin+'/'+path+'/',{waitUntil:'networkidle'});
+    for(const section of ['#about','footer']){
+      const home=p.locator(section+' [data-network-home]'),catalog=p.locator(section+' [data-network-catalog]');
+      assert.equal(await home.getAttribute('href'),'/');assert.ok(await home.isVisible());
+      assert.equal(await catalog.getAttribute('href'),'/projetos/blogs/');assert.ok(await catalog.isVisible());
+    }
+    assert.equal(await p.locator('[data-sm-clock],#mascotButton').count(),0);
+    if(path==='futebolando/transparencia'){
+      await p.locator('#about').screenshot({path:'review-shots/sobre-'+width+'.png',animations:'disabled'});
+      await p.locator('footer').screenshot({path:'review-shots/rodape-'+width+'.png',animations:'disabled'});
+    }
+    await p.locator('#about [data-network-home]').click();
+    await p.waitForURL(origin+'/');assert.equal(await p.locator('[data-sm-space="home"]').count(),1);
+    await p.goBack();
+    await p.locator('footer [data-network-catalog]').click();
+    await p.waitForURL(origin+'/projetos/blogs/');assert.equal(await p.locator('#archive-character').count(),1);
+  }
+  assert.deepEqual(errors,[]);await p.close();
+ }
+ console.log('PASS portal skies | five project introductions, EN utility hall, privacy and both blog return paths at three widths');
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());

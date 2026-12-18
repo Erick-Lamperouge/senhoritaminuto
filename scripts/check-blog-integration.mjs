@@ -24,7 +24,7 @@ check('portal source protection',()=>{
   "orif/README.md", "orif/build.mjs", "orif/views.mjs", "orif/editorial.mjs", "orif/resenhas.json", "orif/assets/estreia.svg",
   "orif/assets/tema.css", "orif/assets/leitura.js", "orif/browser.mjs", "test/orif.test.mjs",
   "src/pages/util/index.astro", "src/pages/util/en/index.astro", "src/components/UtilityPortal.astro",
-  "src/styles/home-cover.css", "src/scripts/home-clock.js", "test/home-clock.test.mjs",
+  "src/styles/home-cover.css", "src/scripts/home-clock.js", "test/home-clock.test.mjs", "src/components/PortalSky.astro",
   "public/assets/ceus/jade.svg", "public/assets/ceus/jade-celular.svg",
   "public/assets/ceus/bussola.svg", "public/assets/ceus/bussola-celular.svg",
   "public/assets/ceus/recife.svg", "public/assets/ceus/recife-celular.svg",
@@ -80,6 +80,28 @@ check('project mascots stay in their own halls',()=>{
  }
  for(const file of walk('dist/util').filter(f=>f.endsWith('.html')&&!['dist/util/index.html','dist/util/en/index.html'].includes(f))){
    const html=text(file);assert.ok(!html.includes('trena-character')&&!html.includes('mascotButton'),file);
+ }
+});
+check('one local clock per portal page and distinct product identities',()=>{
+ const portalPages=['dist/index.html','dist/404.html','dist/privacidade/index.html','dist/util/index.html','dist/util/en/index.html',
+   ...walk('dist/projetos').filter(file=>file.endsWith('.html'))];
+ for(const file of portalPages){
+   const html=text(file);
+   assert.equal((html.match(/<script\b[^>]*\bdata-sm-clock\b/g)||[]).length,1,file);
+   assert.ok(html.includes('data-sm-space="'+(file==='dist/index.html'?'home':'portal')+'"'),file);
+ }
+ for(const file of ['dist/futebolando','dist/orif','dist/util'].flatMap(walk).filter(f=>f.endsWith('.html')&&!portalPages.includes(f))){
+   const html=text(file);
+   assert.doesNotMatch(html,/data-sm-(?:space|clock)|id="mascotButton"/,file);
+   if(file.startsWith('dist/futebolando/')){
+     const targets=[html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0]];
+     if(html.includes('data-trust-page'))targets.push(html.match(/<section id="about">[\s\S]*?<\/section>/)?.[0]);
+     for(const region of targets){
+       assert.ok(region?.includes('data-network-path'),file);
+       assert.match(region,/<a\b[^>]*href="\/"[^>]*data-network-home[^>]*>[^<]*Senhorita Minuto/,file);
+       assert.match(region,/<a\b[^>]*href="\/projetos\/blogs\/"[^>]*data-network-catalog/,file);
+     }
+   }
  }
 });
 check('share links and scoped instructions',()=>{

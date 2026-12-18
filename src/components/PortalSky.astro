@@ -1,0 +1,6 @@
+---
+// Only the shared portfolio shell opts into the local clock, including its 404 page.
+import '../styles/home-cover.css';
+import clock from '../scripts/home-clock.js?raw';
+---
+<script is:inline data-sm-clock set:html={clock}></script>
