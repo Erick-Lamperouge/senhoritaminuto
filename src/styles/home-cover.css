@@ -40,7 +40,7 @@
   height: clamp(540px, 40vw, 638px);
   background:
     linear-gradient(to top, var(--bg), transparent 21%, transparent 78%, #09141970),
-    linear-gradient(to right, #0a191b29, #07151475 42%, #09141824 67%, #081b1926),
+    linear-gradient(to right, #0a191b29, #0715148c 44%, #07151470 53%, #09141824 67%, #081b1926),
     var(--portal-sky) center bottom / cover no-repeat var(--sky-base);
 }
 .editorial-portal[data-sm-space="portal"] :is(.project-page, .privacy-page) {
@@ -55,6 +55,10 @@
 }
 @media (max-width: 900px) {
   .editorial-portal[data-sm-space="portal"]::before { height: 715px; }
+}
+/* The tool directory starts just below the short introduction. Keep its search label clear. */
+@media (min-width: 751px) {
+  .editorial-portal[data-sm-space="portal"]:has(.utility-hall)::before { height: 430px; }
 }
 @media (max-width: 720px) {
   .editorial-portal[data-sm-space="portal"] {

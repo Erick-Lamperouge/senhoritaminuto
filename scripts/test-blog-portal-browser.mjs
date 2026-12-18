@@ -23,7 +23,9 @@ try{
   });
   const localTime=h=>new Date(Date.UTC(2026,11,18,h+3,0,0));
   // Capture the returning visitor view without the temporary welcome speech over the art.
-  await p.addInitScript(()=>localStorage.setItem('senhorita-minuto-welcome-v6','1'));
+  await p.addInitScript(site=>{
+    if(window===window.top && location.origin===site)localStorage.setItem('senhorita-minuto-welcome-v6','1');
+  },origin);
   await p.clock.setFixedTime(localTime(6));
   await p.goto(origin+'/',{waitUntil:'networkidle'});
   assert.deepEqual([...requests],['/assets/ceus/recife'+suffix+'.svg']);
@@ -66,7 +68,9 @@ try{
   p.on('pageerror',error=>errors.push(error.message));
   await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   p.on('request',r=>{const s=new URL(r.url()).pathname;if(s.startsWith('/assets/ceus/'))skies.add(s)});
-  await p.addInitScript(()=>localStorage.setItem('senhorita-minuto-welcome-v6','1'));
+  await p.addInitScript(site=>{
+    if(window===window.top && location.origin===site)localStorage.setItem('senhorita-minuto-welcome-v6','1');
+  },origin);
   const routes=[
     ['projetos/scratch','scratchCat'],['projetos/fernando','fernandoInline'],
     ['projetos/jack-up','jack-character'],['projetos/blogs','archive-character'],
