@@ -6,13 +6,8 @@ import {portfolioProjects} from '../config/portfolio.mjs';
 import Mascot from '../components/Mascot.astro';
 import ExternalArrow from '../components/ExternalArrow.astro';
 import '../styles/blog-catalog.css';
-import '../styles/home-cover.css';
-import homeClock from '../scripts/home-clock.js?raw';
 ---
 <BaseLayout>
-  <Fragment slot="head">
-    <script is:inline set:html={homeClock}></script>
-  </Fragment>
   <Header />
 
   <main id="content" data-page-title-key="home.pageTitle">

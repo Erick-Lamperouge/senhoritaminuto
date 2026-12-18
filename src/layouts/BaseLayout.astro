@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import PortalSky from '../components/PortalSky.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
@@ -26,9 +27,10 @@ const {
     <title>{title}</title>
     <link rel="stylesheet" href="/compartilhar.css" />
     <script is:inline src="/compartilhar.js" defer></script>
+    <PortalSky />
     <slot name="head" />
   </head>
-  <body class="editorial-portal" data-design="editorial-proximity">
+  <body class="editorial-portal" data-design="editorial-proximity" data-sm-space={Astro.url.pathname === '/' ? 'home' : 'portal'}>
     <a class="skip-link" href="#content" data-i18n="common.skipContent">Pular para o conteúdo</a>
     <slot />
     <SiteFooter />

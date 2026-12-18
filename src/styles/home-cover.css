@@ -1,28 +1,72 @@
-/* A local-time sky for the home cover only. Jade doubles as the no-script fallback. */
-.timed-cover {
+/* Home and project introductions share the clock. Standalone products use their own shell. */
+[data-sm-space] {
   --wide-sky: url("/assets/ceus/jade.svg");
   --narrow-sky: url("/assets/ceus/jade-celular.svg");
   --sky-base: #091918;
 }
-[data-sm-cover="lua"] .timed-cover {
+[data-sm-cover="lua"] [data-sm-space] {
   --wide-sky: url("/assets/ceus/lua.svg");
   --narrow-sky: url("/assets/ceus/lua-celular.svg");
   --sky-base: #0c1820;
 }
-[data-sm-cover="recife"] .timed-cover {
+[data-sm-cover="recife"] [data-sm-space] {
   --wide-sky: url("/assets/ceus/recife.svg");
   --narrow-sky: url("/assets/ceus/recife-celular.svg");
   --sky-base: #081c20;
 }
-[data-sm-cover="bussola"] .timed-cover {
+[data-sm-cover="bussola"] [data-sm-space] {
   --wide-sky: url("/assets/ceus/bussola.svg");
   --narrow-sky: url("/assets/ceus/bussola-celular.svg");
   --sky-base: #08152a;
 }
-.editorial-portal:has(.timed-cover) {
+.editorial-portal[data-sm-space="home"] {
   overflow-x: clip;
 }
-.editorial-portal:has(.timed-cover) .refined-header { z-index: 2; --muted: #c8d6cf; }
+.editorial-portal[data-sm-space] .refined-header { z-index: 2; --muted: #c8d6cf; }
+
+/* A quieter crop behind the project title and mascot. No wrapper around interactive elements. */
+.editorial-portal[data-sm-space="portal"] {
+  isolation: isolate;
+  --portal-sky: var(--wide-sky);
+}
+.editorial-portal[data-sm-space="portal"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 0 auto;
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  height: clamp(540px, 40vw, 638px);
+  background:
+    linear-gradient(to top, var(--bg), transparent 21%, transparent 78%, #09141970),
+    linear-gradient(to right, #0a191b29, #07151475 42%, #09141824 67%, #081b1926),
+    var(--portal-sky) center bottom / cover no-repeat var(--sky-base);
+}
+.editorial-portal[data-sm-space="portal"] :is(.project-page, .privacy-page) {
+  --muted: #c6d6d1;
+  --amber-soft: #f5daa5;
+  --teal: #a3deca;
+}
+@media (min-width: 1441px) {
+  .editorial-portal[data-sm-space="portal"]::before {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+}
+@media (max-width: 900px) {
+  .editorial-portal[data-sm-space="portal"]::before { height: 715px; }
+}
+@media (max-width: 720px) {
+  .editorial-portal[data-sm-space="portal"] {
+    --portal-sky: var(--narrow-sky);
+  }
+  .editorial-portal[data-sm-space="portal"]::before {
+    height: clamp(595px, 175vw, 765px);
+    background:
+      linear-gradient(to top, var(--bg), transparent 15%, #09161752 40%, #0716163d 79%, #08171966),
+      var(--portal-sky) center bottom / cover no-repeat var(--sky-base);
+  }
+}
 .editorial-portal .hero.timed-cover {
   isolation: isolate;
   --amber-soft: #f5daa5;
