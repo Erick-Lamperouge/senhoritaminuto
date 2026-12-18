@@ -11,6 +11,45 @@ let browser;
 try{
  for(let i=0;i<60;i++){try{if((await fetch(origin+'/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:process.env.CHROMIUM_PATH?['--no-sandbox']:[]});mkdirSync('review-shots',{recursive:true});
+ mkdirSync('review-shots',{recursive:true});
+ // Exercise one page across all local periods. Each capture uses the production background.
+ for(const [width,height] of [[1440,800],[390,844],[820,900],[320,800]]){
+  const mobile=width<=720, suffix=mobile?'-celular':'';
+  const p=await browser.newPage({viewport:{width,height},timezoneId:'America/Recife',reducedMotion:'reduce'});
+  const requests=new Set(),errors=[];
+  p.on('pageerror',error=>errors.push(error.message));
+  p.on('request',req=>{
+    const url=new URL(req.url());
+    if(url.pathname.startsWith('/assets/ceus/'))requests.add(url.pathname);
+  });
+  const localTime=h=>new Date(Date.UTC(2026,11,18,h+3,0,0));
+  await p.clock.setFixedTime(localTime(6));
+  await p.goto(origin+'/',{waitUntil:'networkidle'});
+  assert.deepEqual([...requests],['/assets/ceus/recife'+suffix+'.svg']);
+  const geometry=()=>p.locator('.hero h1,.hero-actions,.hero-directory,#projetos').evaluateAll(nodes=>nodes.map(node=>{
+    const {x,y,width,height}=node.getBoundingClientRect();return [x,y,width,height];
+  }));
+  const positions=await geometry();assert.equal(positions.length,4);
+  for(const [hour,sky] of [[6,'recife'],[12,'bussola'],[18,'jade'],[0,'lua']]){
+    await p.clock.setFixedTime(localTime(hour));
+    await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(await p.locator('html').getAttribute('data-sm-cover'),sky);
+    const asset='/assets/ceus/'+sky+suffix+'.svg';
+    const layer=await p.locator('.timed-cover .hero-copy').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    assert.ok(layer.includes(asset),layer);
+    await p.evaluate(async path=>{
+      const img=new Image();img.src=path;await img.decode();
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    },asset);
+    assert.deepEqual(await geometry(),positions);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Sky overflow at '+width);
+    if(width===1440||width===390||sky==='recife'||sky==='bussola')
+      await p.screenshot({path:'review-shots/capa-'+sky+'-'+width+'.png',animations:'disabled'});
+  }
+  assert.equal(requests.size,4);
+  assert.deepEqual(errors,[]);await p.close();
+ }
+ console.log('PASS home cover | four local periods at four widths | no layout shift | one initial sky');
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
