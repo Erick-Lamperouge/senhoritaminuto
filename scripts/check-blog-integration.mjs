@@ -23,6 +23,7 @@ check('portal source protection',()=>{
  for (const file of [
   "orif/README.md", "orif/build.mjs", "orif/views.mjs", "orif/editorial.mjs", "orif/resenhas.json", "orif/assets/estreia.svg",
   "orif/assets/tema.css", "orif/assets/leitura.js", "orif/browser.mjs", "test/orif.test.mjs",
+  "src/pages/util/index.astro", "src/pages/util/en/index.astro", "src/components/UtilityPortal.astro",
   "util/README.md",
   "util/assets/art/conta.svg",
   "util/assets/art/converter.svg",
@@ -64,6 +65,17 @@ check('portal source protection',()=>{
  assert.ok(changes.every(p=>allow.has(p)),'Unexpected paths: '+changes.filter(p=>!allow.has(p)).join(', '));
 });
 check('original routes and mascot preserved',()=>{for(const p of ['dist/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html','dist/projetos/jack-up/index.html']){const s=text(p);assert.ok(s.includes('id="mascotButton"'),p);assert.ok(!s.includes('class="blog"'),p);}});
+check('project mascots stay in their own halls',()=>{
+ const main=text('dist/index.html');
+ assert.ok(main.includes('id="mascotButton"')&&!main.includes('data-sm-project-mascot')&&!main.includes('trena.svg'));
+ for (const prefix of ['dist/util/','dist/util/en/']){
+   const html=text(prefix+'index.html');
+   for(const marker of ['id="mascotButton"','id="trena-character"','data-utility-language=','data-util-ad='])assert.ok(html.includes(marker),marker);
+ }
+ for(const file of walk('dist/util').filter(f=>f.endsWith('.html')&&!['dist/util/index.html','dist/util/en/index.html'].includes(f))){
+   const html=text(file);assert.ok(!html.includes('trena-character')&&!html.includes('mascotButton'),file);
+ }
+});
 check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html');assert.ok(h.includes('id="jack-character"')&&h.includes('id="mascotButton"')&&h.includes('data-mascot-species="alligator"'));assert.ok(!h.includes('id="archive-character"'));assert.ok(!h.includes('data-mascot-motion')&&!h.includes('project-scene-controls'));assert.ok(h.includes('jack-crutch')&&h.includes('jack-ball')&&h.includes('jack-cap')&&h.includes('project-speech'));});
 check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&!c.includes('href="/engenharia/"'));});
 check('domain and original public assets',()=>{

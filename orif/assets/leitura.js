@@ -24,8 +24,26 @@
     t('Se o protagonista perdesse os poderes, como resolveria o conflito?','If the lead lost their powers, how would they resolve the conflict?'),
     t('Qual escolha do herói você defenderia numa conversa com o vilão?','Which choice would you defend in a conversation with the villain?')
    ];
-   let i=0;
-   button.hidden=false;button.onclick=()=>{i=(i+1)%ideas.length;prompt.textContent=ideas[i]};
+   const share=el('share-question'),status=el('share-status');
+   const match=location.hash.match(/^#pergunta-([1-7])$/);
+   let i=match?Number(match[1])-1:0;
+   const show=()=>{prompt.textContent=ideas[i];status.textContent=''};
+   show();
+   if(match)el('depois-dos-creditos').scrollIntoView({block:'center'});
+   button.hidden=false;
+   button.onclick=()=>{i=(i+1)%ideas.length;show()};
+   share.hidden=false;
+   share.onclick=async()=>{
+     const text=ideas[i],url=location.origin+location.pathname+'#pergunta-'+(i+1);
+     status.textContent='';
+     if(typeof navigator.share==='function'){
+       try{await navigator.share({title:'Orif',text,url});return}
+       catch(e){if(e.name==='AbortError')return}
+     }
+     const value=text+' '+url;
+     try{await navigator.clipboard.writeText(value);status.textContent=t('Pergunta e link copiados.','Question and link copied.')}
+     catch{status.textContent=value;const r=document.createRange();r.selectNodeContents(status);const a=window.getSelection();a.removeAllRanges();a.addRange(r)}
+   };
  }
  for(const b of document.querySelectorAll('[data-copy]')){
   b.hidden=false;

@@ -57,7 +57,7 @@ export function defaultChecks(policy) {
   const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
   const checks = [
-    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','/util/','trena-character'] },
+    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','/util/'] },
     { path: '/projetos/blogs/', kind: 'html', markers: ['/futebolando/','/orif/','/orif/en/'] },
     { path: '/privacidade/', kind: 'html', markers: ['data-portal-privacy','name="google-adsense-account"'] },
     { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, language: 'pt-BR' },
@@ -72,7 +72,7 @@ export function defaultChecks(policy) {
     { path: '/__site_health_missing_page__/', kind: 'missing', status: 404 },
   ];
   for (const [lang,base,pages] of [['pt-BR','/util/',['','viagem/','converter/','precos/','energia/','conta/','apoie/']],['en','/util/en/',['','trip/','convert/','prices/','energy/','split/','support/']]]){
-    for (const name of pages) checks.push({path:base+name,kind:'html',language:lang,markers:['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"',...(name==='apoie/'||name==='support/'?['data-support-qr="xrp"','data-copy="pix"']:['data-util-ad'])]});
+    for (const name of pages) checks.push({path:base+name,kind:'html',language:lang,markers:['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"',...(name===''?['trena-character','mascotButton','data-utility-language']:[]),...(name==='apoie/'||name==='support/'?['data-support-qr="xrp"','data-copy="pix"']:['data-util-ad'])]});
   }
   for(const [language,base,pages] of [['pt-BR','/orif/',['','sobre/','apoie/']],['en','/orif/en/',['','about/','support/']]]){
     for(const sub of pages)checks.push({path:base+sub,kind:'html',language,publisherMeta:true,markers:['Orif','Erick Lamperouge','href="'+SITE_ORIGIN+base+sub+'"',...(!sub?['data-orif-ad','id="resenhas"']:sub==='apoie/'||sub==='support/'?['data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"','data-copy="pix"']:['/privacidade/'])]});
