@@ -24,6 +24,7 @@ check('portal source protection',()=>{
   "orif/README.md", "orif/build.mjs", "orif/views.mjs", "orif/editorial.mjs", "orif/resenhas.json", "orif/assets/estreia.svg",
   "orif/assets/tema.css", "orif/assets/leitura.js", "orif/browser.mjs", "test/orif.test.mjs",
   "src/pages/util/index.astro", "src/pages/util/en/index.astro", "src/components/UtilityPortal.astro",
+  "public/compartilhar.js", "public/compartilhar.css", "util/instructions.py",
   "util/README.md",
   "util/assets/art/conta.svg",
   "util/assets/art/converter.svg",
@@ -74,6 +75,17 @@ check('project mascots stay in their own halls',()=>{
  }
  for(const file of walk('dist/util').filter(f=>f.endsWith('.html')&&!['dist/util/index.html','dist/util/en/index.html'].includes(f))){
    const html=text(file);assert.ok(!html.includes('trena-character')&&!html.includes('mascotButton'),file);
+ }
+});
+check('share links and scoped instructions',()=>{
+ for(const file of ['dist/index.html',...['dist/orif','dist/util','dist/futebolando'].flatMap(walk).filter(p=>p.endsWith('.html'))]){
+   const html=text(file);
+   assert.equal((html.match(/data-share-page\b/g)||[]).length,1,file);
+   assert.equal((html.match(/src="\/compartilhar\.js"/g)||[]).length,1,file);
+   if(!html.includes('id="help-content"'))continue;
+   assert.ok(html.includes('id="privacy-content"'),file);
+   if(!html.includes('data-page="viagem"'))assert.doesNotMatch(html,/Google Maps|rotas brasileiras|Brazilian routes/,file);
+   if(html.includes('data-page="converter"'))assert.doesNotMatch(html,/moeda|currency|calculadora|calculator/i,file);
  }
 });
 check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html');assert.ok(h.includes('id="jack-character"')&&h.includes('id="mascotButton"')&&h.includes('data-mascot-species="alligator"'));assert.ok(!h.includes('id="archive-character"'));assert.ok(!h.includes('data-mascot-motion')&&!h.includes('project-scene-controls'));assert.ok(h.includes('jack-crutch')&&h.includes('jack-ball')&&h.includes('jack-cap')&&h.includes('project-speech'));});
@@ -164,4 +176,4 @@ check('voluntary support and account verification are truthful',()=>{
  for(const p of expectedPages.keys())assert.ok(text(p).includes('data-support-link'),p);
  const build=JSON.parse(text('dist/site-build.json'));assert.equal(build.coreCommit,lock.core.commit);assert.equal(build.editorialCommit,lock.editorial.commit);assert.equal(build.mode,live?'publication':'preview');
 });
-console.log('14 integration groups passed');
+console.log('Integration groups passed');

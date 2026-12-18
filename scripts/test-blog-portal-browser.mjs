@@ -67,6 +67,7 @@ try{
   assert.equal(await p.locator('#archive-character,#mascotButton').count(),0);
   for(const language of ['en','pt-BR']){
     if(language==='pt-BR')await p.locator('.blog-languages a[hreflang="pt-BR"]').click();
+    assert.equal(await p.locator('[data-share-page] .sm-share:visible').count(),1);
     const block=p.locator('[data-feedback]');
     assert.equal(await block.count(),profile.operator?1:0);
     if(profile.operator){

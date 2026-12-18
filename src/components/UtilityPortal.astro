@@ -64,6 +64,7 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
     <section class="contribute">
       <div><h2>{t('Um projeto de','A project by')} Erick Lamperouge</h2>
       <p>{t('Os cálculos e as conversões são feitos no seu aparelho. O apoio é voluntário.','Calculations and file conversions run on your device. Support is voluntary.')}</p></div>
+      <div data-share-page="catalog"></div>
       <a class="button primary" href={base+t('apoie/','support/')}><span aria-hidden="true">♡</span> {t('Apoiar o projeto','Support the project')}</a>
     </section>
     <aside hidden data-util-ad="after-guide" aria-label={t('Publicidade','Advertising')}><span>{t('Publicidade','Advertising')}</span><div class="ad-space"></div></aside>
@@ -77,6 +78,8 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
 <style>
 .utility-hall [hidden]{display:none!important}
 .arrival,.browse,.contribute{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.contribute{flex-wrap:wrap}
+.contribute>div:first-child{flex:1 1 20rem}
 .arrival{padding:14px 0 38px}
 .arrival aside{flex:0 0 min(36%,410px);min-width:0}
 .arrival h1 span{color:var(--amber-soft)}
@@ -110,6 +113,7 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
   .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting) .mascot-speech){left:auto;right:8px;font-size:1.2rem;width:268px}
   .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting) .mascot-speech::after){left:auto;right:28px}
   .utility-hall:has(#tool-filter:focus) ~ :global(.mascot-zone){visibility:hidden}
+  .contribute>div:first-child{flex-basis:auto}
   .browse,.contribute{align-items:flex-start;flex-direction:column;gap:1.2rem}
   .browse .portfolio-search{width:100%}.tool-shelf{display:block}
   .tool,.tool:nth-child(-n+2){display:flex;flex-direction:row-reverse;align-items:flex-start;padding:22px 0 17px;gap:14px}

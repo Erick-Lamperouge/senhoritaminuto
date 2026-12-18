@@ -3,6 +3,7 @@ from pathlib import Path
 import json,re,shutil,sys,os
 from html import escape as esc
 from roads import index_roads
+from instructions import dialogs
 src=Path(__file__).resolve().parent
 root=src.parent
 dist=root/'dist'
@@ -28,6 +29,11 @@ paths={'home':['','en/'],'viagem':['viagem/','en/trip/'],'converter':['converter
 def url(k,locale=None):return '/util/'+paths[k][en if locale is None else locale]
 def t(pt,english):return english if en else pt
 icons={
+    'converter':'<path d="M4 5h14l-3-3m3 3-3 3M20 19H6l3-3m-3 3 3 3M5 10v4m-2-2h4m10-1 3 3m0-3-3 3"/>',
+    'energia':'<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
+    'precos':'<path d="M3 4h10l9 9-9 9-10-10z"/><circle cx="8" cy="9" r="1.5"/>',
+    'viagem':'<path d="M7 20h10a4 4 0 0 0 0-8H7a4 4 0 0 1 0-8h8"/><circle cx="18" cy="4" r="2.5"/><circle cx="5" cy="20" r="2.5"/>',
+    'conta':'<circle cx="12" cy="12" r="10"/><path d="M7 12h10m-5-4h.01M12 16h.01"/>',
     'help':'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3.5h.01"/>',
     'shield':'<path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8.5 12l2.5 2.6 4.8-5.3"/>',
     'heart':'<path d="M12 21 3.8 13A5.7 5.7 0 0 1 12 5.1 5.7 5.7 0 0 1 20.2 13z"/>',
@@ -69,11 +75,12 @@ def page(k,content,title,desc):
 <link rel="alternate" hreflang="x-default" href="{origin+url(k,0)}">
 <meta property="og:title" content="{esc(name)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{origin+link}">
 <meta name="theme-color" content="#fafbf7"><link rel="icon" href="/util/art/minuto.svg">
-<link rel="stylesheet" href="/util/style.css"><link rel="stylesheet" href="/util/portal.css">
+<link rel="stylesheet" href="/util/style.css"><link rel="stylesheet" href="/compartilhar.css"><link rel="stylesheet" href="/util/portal.css">
+<script defer src="/compartilhar.js"></script>
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script>
 {''.join(f'<script defer src="/util/{s}.js"></script>' for s in scripts)}
 </head>
-<body data-page="{k}" data-roads="{int(bool(roads))}">
+<body data-page="{k}"{f' data-roads="{int(bool(roads))}"' if k=='viagem' else ''}>
 <a href="#principal" class="skip">{t("Ir para o conteúdo","Skip to content")}</a>
 <header><div class="container bar"><a class="brand" href="{url('home')}"><img width="43" height="43" src="/util/art/minuto.svg" alt="">Minuto Útil</a>
 <div class="controls">
@@ -87,6 +94,7 @@ def page(k,content,title,desc):
 <footer><div class="container foot"><span><a href="/"><strong>Senhorita Minuto<span class="dot">.</span></strong></a> · <a href="https://github.com/Erick-Lamperouge" rel="noreferrer">Erick Lamperouge</a></span>
 <button type="button" class="privacy" id="privacy" aria-haspopup="dialog">{icon('shield')}{t("Seus dados","Your data")}</button>
 <a href="/privacidade/">{t("Privacidade do portal","Portal privacy")}</a></div></footer>
+{dialogs(k,t,calculators)}
 <dialog id="info" aria-labelledby="infoTitle"><form method="dialog"><button aria-label="{t('Fechar','Close')}" class="circle">{icon('close')}</button></form><h2 id="infoTitle"></h2><div id="infoBody"></div><form method="dialog"><button class="primary">{t('Entendi','Got it')}</button></form></dialog>
 </body></html>''',encoding='utf-8')
 
@@ -97,14 +105,18 @@ def field(id,label,eg='',unit='',v='',integer=False,req=True,hint=''):
     return f'''<div class="field"><label for="{id}">{label}</label>
     <div class="inputbox"><input type="text" id="{id}" inputmode="{'numeric' if integer else 'decimal'}" autocomplete="off" maxlength="18" aria-describedby="{id}-err{(' '+id+'-hint') if hint else ''}" {'required' if req else ''} placeholder="{eg}" value="{v}"><span id="{id}-unit" {'data-money' if unit=='$' else ''}>{t('R$','$') if unit=='$' else unit}</span></div>
     <small class="err" id="{id}-err"></small>{f'<small class="hint" id="{id}-hint">{hint}</small>' if hint else ''}</div>'''
-def select(id,label,opts,sel=None):
-    return f'<div class="field"><label for="{id}">{label}</label><select id="{id}">'+''.join(f'<option value="{key}" {"selected" if key==sel else ""}>{name}</option>' for key,name in opts.items())+f'</select><small class="err" id="{id}-err"></small></div>'
+def select(id,label,opts,sel=None,described_by=''):
+    description=f' aria-describedby="{described_by}"' if described_by else ''
+    return f'<div class="field"><label for="{id}">{label}</label><select id="{id}"{description}>'+''.join(f'<option value="{key}" {"selected" if key==sel else ""}>{name}</option>' for key,name in opts.items())+f'</select><small class="err" id="{id}-err"></small></div>'
 def check(id,label):return f'<label class="check"><input type="checkbox" id="{id}"> {label}</label>'
 def currency():
     return select('currency',t('Moeda','Currency'),dict.fromkeys([])|{x:x for x in 'BRL USD EUR GBP CAD AUD NZD CHF MXN ARS CLP COP PEN UYU PYG JPY KRW CNY INR ZAR AOA MZN CVE'.split()},t('BRL','USD'))
 def heading(k,h,d):
-    return f'''<div class="sub"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a>
-    <h1>{h}</h1><p>{d}</p></div>'''
+    mark=icon('heart' if k=='apoie' else k)
+    return f'''<div class="sub {k}">
+    <div class="tool-nav"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a>
+    <div data-share-page></div></div>
+    <div class="tool-intro"><div><h1>{h}</h1><p>{d}</p></div><span class="tool-mark" aria-hidden="true">{mark}</span></div></div>'''
 def tool(k,form,guide):
     name,desc,cta,title,lead,meta=tools[k]
     split=k=='conta'
@@ -112,7 +124,7 @@ def tool(k,form,guide):
     actions=f'''<div class="action">{'' if split else '<button class="primary" id="go" type="submit">'+cta+'</button>'}<button class="clear" type="reset">{t("Limpar","Clear")}</button></div>'''
     example='' if conv else f'<button class="line-link" type="button" id="example">{t("Usar exemplo","Try example")}</button>'
     top='' if conv else f'<div class="task-head"><h2>{name}</h2>{example}</div>'
-    waiting=t('Escolha o formato e converta para baixar a sua cópia.','Select a format, then convert to download your copy.') if conv else t('Use um exemplo ou preencha os campos para começar.','Try the example or fill in the fields to start.')
+    waiting=t('A cópia convertida vai aparecer aqui para você baixar.','Your converted copy will appear here for download.') if conv else t('Use um exemplo ou preencha os campos para começar.','Try the example or fill in the fields to start.')
     answer=f'''<section class="answer {k}" aria-label="{t("Resultado","Result")}" tabindex="-1" id="answer">
     <div id="waiting"><img class="side-art" src="/util/art/{k}.svg" alt=""><h2>{t("Seu arquivo","Your file") if conv else t("Seu resultado","Your result")}</h2><p>{waiting}</p></div>
     <div id="output" aria-live="polite" aria-atomic="true"></div>
@@ -186,7 +198,8 @@ def converter():
     <input type="file" id="files" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp,.docx" multiple aria-describedby="formats"></label></div>
     <small class="hint" id="formats">{t("PDF, JPG, PNG, WebP ou Word (.docx). Até 10 arquivos e 25 MB por vez, sem limite diário.","PDF, JPG, PNG, WebP or Word (.docx). Up to 10 files and 25 MB per batch, no daily quota.")}</small>
     <div id="selection" aria-live="polite"></div>
-    {select('format',t("O que deseja fazer?","What would you like to do?"),{'pdf':'PDF'})}
+    {select('format',t("O que você quer gerar?","What would you like to create?"),{'none':t("Escolha um arquivo primeiro","Choose a file first")},described_by="conversion description")}
+    <p id="conversion" role="status" aria-atomic="true" hidden></p>
     <div id="options"></div><p id="description" class="hint"></p><p id="failure" role="alert" tabindex="-1"></p>
     <p class="local">{icon("shield")} {t("A conversão acontece neste aparelho.","Files are processed on this device.")}</p>'''
 
@@ -210,7 +223,7 @@ def donate():
 for en in (0,1):
     tools={
     'viagem':t(['Custo da viagem','Calcule o gasto com combustível e pedágios.','Calcular viagem','Quanto vou gastar na viagem?','Use a distância de ida ou consulte um trajeto entre cidades.','Calculadora de combustível e custo de viagem'],['Trip cost','Estimate fuel costs and tolls.','Plan trip','How much will my trip cost?','Enter a one-way distance or look up a route between cities.','Fuel and road trip cost calculator']),
-    'converter':t(['Converter arquivos','Junte ou reduza PDFs e converta fotos e documentos.','Converter arquivo','Converter arquivos','Escolha o arquivo para ver os formatos disponíveis. Tudo é processado neste aparelho.','Conversor de PDF, Word e imagens no navegador'],['Convert files','Merge or compress PDFs and convert images and documents.','Convert files','Convert files','Choose a file to see the available formats. All processing stays on this device.','PDF, Word and image converter in your browser']),
+    'converter':t(['Converter arquivos','Junte ou reduza PDFs e converta fotos e documentos.','Converter arquivo','Converter arquivos','Escolha um arquivo, defina o formato de saída e baixe a nova cópia.','Conversor de PDF, Word e imagens no navegador'],['Convert files','Merge or compress PDFs and convert images and documents.','Convert files','Convert files','Choose a file, select the output format and download your new copy.','PDF, Word and image converter in your browser']),
     'precos':t(['Comparar preços','Descubra qual embalagem sai mais em conta.','Comparar','Qual embalagem compensa?','Compare pelo preço por quilo, litro ou unidade.','Comparador de preços por kg, litro ou unidade'],['Compare prices','Find out which pack is better value.','Compare','Which pack costs less?','Compare prices per kilogram, liter or item.','Compare prices by weight, volume or unit']),
     'energia':t(['Gasto de energia','Veja quanto um aparelho custa na conta de luz.','Calcular gasto','Quanto o aparelho gasta?','Use a etiqueta do aparelho e o preço do kWh da sua conta de luz.','Calculadora de consumo de energia elétrica em kWh'],['Energy cost','Estimate the electricity cost of an appliance.','Estimate cost','What does my appliance cost?','Use the appliance label and your electricity rate per kWh.','Appliance electricity usage and cost calculator']),
     'conta':t(['Dividir a conta','Divida o valor entre as pessoas, com ou sem gorjeta.','Dividir conta','Quanto cada pessoa paga?','Digite o total e o número de pessoas. O resultado aparece na hora.','Dividir conta com gorjeta e valores diferentes'],['Split the bill','Share a bill equally or by different amounts.','Split bill','How much does each person pay?','Enter the total and the number of people for an instant result.','Split a bill with tips or weighted shares'])}
@@ -229,4 +242,3 @@ for en in (0,1):
 if policy['indexing']:
     (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{origin}{url(k,i)}</loc></url>\n' for k in paths if k!='apoie' for i in (0,1))+'</urlset>\n')
 print('Minuto Util | 14 pages | PT + EN | optional road data',roads)
-

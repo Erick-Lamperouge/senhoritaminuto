@@ -29,6 +29,8 @@ ${alternate?`<link rel="alternate" hreflang="pt-BR" href="${origin+(en?alternate
 <meta property="og:site_name" content="Orif"><meta property="og:type" content="${article?'article':'website'}">
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(desc)}"><meta property="og:url" content="${mainUrl}">
 <link rel="stylesheet" href="/orif/tema.css"><link rel="icon" href="/orif/estreia.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/compartilhar.css">
+<script defer src="/compartilhar.js"></script>
 <script src="/orif/leitura.js" defer></script>${schema}
 </head>
 <body>
@@ -45,6 +47,7 @@ ${alternate?`<link rel="alternate" hreflang="pt-BR" href="${origin+(en?alternate
 <main id="conteudo" class="wrap">
 <a class="back" href="${kind==='home'?'/projetos/blogs/':home(lang)}"><span aria-hidden="true">←</span> ${kind==='home'?t('Rede de Blogs','Blog Network'):t('Voltar ao Orif','Back to Orif')}</a>
 ${content}
+<div data-share-page="cinema"></div>
 ${ad}
 </main>
 <footer><div class="wrap foot"><div><a class="logo" href="${home(lang)}">Orif<span>.</span></a><p>${t('Um blog de','A blog by')} ${author}.</p></div>
@@ -87,7 +90,7 @@ export function cover(lang,all,index){
    <div class="what"><span class="tag">${t('Para conversar','Conversation starter')}</span>
    <p id="prompt" aria-live="polite" aria-atomic="true">${t('E se o vilão contasse a história, quem seria o herói?','If the villain told the story, who would be the hero?')}</p>
    <div class="conversation"><button id="another" hidden type="button" class="line"><span aria-hidden="true">↻</span> ${t('Outra pergunta','Another question')}</button>
-   <button type="button" class="line" id="share-question" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M7 10l8-4M7 14l8 4"/></svg>${t('Compartilhar','Share')}</button></div>
+   <button type="button" class="line" id="share-question" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M7 10l8-4M7 14l8 4"/></svg>${t('Compartilhar pergunta','Share question')}</button></div>
    <small class="share-status" role="status" id="share-status"></small></div>
   </section>
  </div>`;

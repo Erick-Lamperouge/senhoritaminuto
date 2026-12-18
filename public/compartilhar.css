@@ -1,0 +1,21 @@
+[data-share-page] { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem .9rem; max-width:100%; min-width:0; }
+[data-share-page]:empty, [data-share-page] small:empty { display:none; }
+[data-share-page] .sm-share {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+  padding:.62rem 1rem; min-height:44px; box-sizing:border-box;
+  color:inherit; font:inherit; font-weight:600; font-size:.96rem; line-height:1.25;
+  background:transparent; border:1px solid currentColor; border-radius:2rem;
+  cursor:pointer; touch-action:manipulation;
+}
+[data-share-page] .sm-share svg { width:1.18em; height:1.18em; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; }
+[data-share-page] .sm-share:hover { background:color-mix(in srgb,currentColor 8%,transparent); }
+[data-share-page] .sm-share:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+[data-share-page] small { min-width:0; max-width:100%; font:inherit; font-size:.92rem; line-height:1.4; overflow-wrap:anywhere; }
+[data-share-page] input[readonly], #share-status input[readonly] {
+  display:block; margin-top:.45rem; border:1px solid currentColor; border-radius:.5rem;
+  font:inherit; font-size:1rem; padding:.6rem; color:inherit; background:transparent;
+  width:100%; max-width:23rem; min-width:0; box-sizing:border-box;
+}
+.portal-footer [data-share-page] { color:var(--amber-soft); }
+[data-share-page="football"] { margin:1.5rem auto 2rem; width:90%; justify-content:center; }
+[data-share-page="cinema"] { margin-block:1rem; }

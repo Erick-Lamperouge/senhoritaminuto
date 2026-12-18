@@ -10,14 +10,48 @@ const hints={
  docx:t('Somente o texto selecionável. Sem imagens, formatação original ou reconhecimento de fotos. A ordem pode mudar em textos com colunas.','Selectable text only. No images, original layout or scan recognition. Text order may change in columns.'),
  small:t('Gera uma cópia JPG. A qualidade e as dimensões podem diminuir. Transparências ficam brancas.','Creates a JPG copy. Quality and dimensions may decrease. Transparent areas turn white.'),
 };
-const outputs={
- jpg:'JPG',png:'PNG',webp:'WebP',small:t('Reduzir foto para um limite em kB','Fit photo to a size in kB'),
- reduce:t('Reduzir PDF de fotos ou digitalizações','Compress a scanned or photo PDF'),
- pdf:t('Fotos em PDF','Photos to PDF'),merge:t('Juntar PDFs','Merge PDFs'),extract:t('Extrair páginas em PDF','Extract PDF pages'),
- docx:t('Word (.docx) · somente texto','Word (.docx) · text only'),txt:t('Texto simples (.txt)','Plain text (.txt)')
-};
+// One definition drives the menu, preview, submit button and download extension.
+function choices(type,many){
+ const option=(ext,label,action=label)=>({ext,label,action});
+ const as=ext=>t('Converter para ','Convert to ')+ext;
+ const image=ext=>option(ext.toLowerCase(),type==='pdf'
+   ? t('Converter página em ','Convert page to ')+ext
+   : as(ext),as(ext));
+ if(!type)return {none:option('',t('Escolha um arquivo primeiro','Choose a file first'),t('Converter arquivo','Convert file'))};
+ if(type==='docx')return {pdf:option('pdf',t('Converter em PDF (só texto)','Convert to PDF (text only)'),as('PDF'))};
+ if(type==='image'){
+  const pdf=option('pdf',many?t('Juntar fotos em PDF','Combine photos into PDF'):as('PDF'),many?t('Gerar PDF','Create PDF'):as('PDF'));
+  return many?{pdf}:{
+    pdf,small:option('jpg',t('Reduzir foto em JPG','Compress photo to JPG'),t('Reduzir foto','Compress photo')),
+    jpg:image('JPG'),png:image('PNG'),webp:image('WebP')
+  };
+ }
+ if(many)return {merge:option('pdf',t('Juntar PDFs','Merge PDFs'))};
+ return {
+   reduce:option('pdf',t('Reduzir tamanho do PDF','Compress PDF'),t('Reduzir PDF','Compress PDF')),
+   extract:option('pdf',t('Extrair páginas em PDF','Extract pages to PDF'),t('Extrair páginas','Extract pages')),
+   jpg:image('JPG'),png:image('PNG'),
+   docx:option('docx',t('Converter em Word (só texto)','Convert to Word (text only)'),as('Word')),
+   txt:option('txt',t('Extrair texto em TXT','Extract text to TXT'),t('Extrair texto','Extract text'))
+ };
+}
+let outputs={};
+function updatePreview(){
+ const result=outputs[format.value], preview=el('conversion');
+ preview.replaceChildren();
+ preview.hidden=!list.length;
+ if(list.length){
+  const input=kind(list[0])==='image'&&list.length>1?t('Fotos','Photos'):list[0].name.split('.').pop().toUpperCase();
+  preview.append(node('span','',input),node('span','', '→'),node('strong','',result.ext.toUpperCase()));
+  const arrow=preview.children[1];
+  arrow.setAttribute('aria-hidden','true');
+  preview.lastElementChild.setAttribute('aria-label',t('Saída em ','Output as ')+result.ext.toUpperCase());
+ }
+ running(false);
+}
 function running(value){
- busy=value;el('go').disabled=value;el('go').textContent=value?t('Convertendo…','Converting…'):t('Converter arquivo','Convert files');
+ busy=value;el('go').disabled=value||!list.length;
+ el('go').textContent=value?t('Convertendo…','Converting…'):outputs[format.value].action;
  format.disabled=value||!list.length;picker.disabled=value;work.setAttribute('aria-busy',String(value));
  for(const f of work.querySelectorAll('#selection button,#options input,#options select'))f.disabled=value;
 }
@@ -48,8 +82,10 @@ function options(){
   }
  }else if(v==='small')extra(t('Tamanho máximo em kB, de 20 a 10.000','Maximum kB, from 20 to 10,000'),'500');
  else if(v==='pdf')hint=t('Cada foto vira uma página A4. Áreas transparentes ficam brancas.','One A4 page per image. Transparent areas turn white.');
- else hint=t('Só o primeiro quadro de animações. JPG usa fundo branco no lugar da transparência.','Only the first frame of animations. JPG replaces transparency with white.');
- el('description').textContent=hint;
+ else hint=v==='jpg'
+   ? t('O JPG usa fundo branco no lugar da transparência. Se for uma animação, só o primeiro quadro será salvo.','JPG replaces transparency with white. For animations only the first frame is saved.')
+   : t('A transparência é preservada. Em animações, só o primeiro quadro será salvo.','Transparency is preserved. For animations only the first frame is saved.');
+ el('description').textContent=hint;updatePreview();
 }
 function showList(){
  const items=el('selection');items.replaceChildren();
@@ -66,9 +102,9 @@ function showList(){
  });
  const k=kind(list[0]),many=list.length>1;
  el('pick').querySelector('strong').textContent=!k?t('Escolher arquivos','Choose files'):k==='docx'?t('Trocar arquivo','Replace file'):t('Adicionar arquivos','Add files');
- const values=!k?['none']:k==='docx'?['pdf']:k==='image'?(many?['pdf']:['pdf','small','jpg','png','webp']):many?['merge']:['reduce','extract','jpg','png','docx','txt'];
- format.replaceChildren(...values.map(v=>new Option(v==='none'?t('Selecione um arquivo primeiro','Choose a file first'):k==='docx'?t('PDF simples · só texto','Simple PDF · text only'):outputs[v],v)));
- format.disabled=!k;options();
+ outputs=choices(k,many);
+ format.replaceChildren(...Object.entries(outputs).map(([value,item])=>new Option(item.label,value)));
+ options();
 }
 function choose(input){
  const next=Array.from(input);picker.value='';
@@ -98,7 +134,7 @@ work.onsubmit=async e=>{
  try{
   const blob=await FilesLocal.process(source,target,opts,alive);
   if(!alive())return;
-  const ext=({merge:'pdf',extract:'pdf',reduce:'pdf',small:'jpg'})[target]||target;
+  const ext=outputs[target].ext;
   url=URL.createObjectURL(blob);
   const base=source.length>1?t('arquivos','files'):source[0].name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,80)||'file';
   const name=base+t('-convertido.','-converted.')+ext;
