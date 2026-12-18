@@ -10,7 +10,7 @@ h2{font-size:clamp(1.55rem,3vw,2.05rem)}h3{font-size:clamp(1.48rem,2.6vw,2rem)}[
 .wrap{width:min(1140px,91.5%);margin-inline:auto}.skip{position:absolute;top:-10rem;left:1rem;z-index:9;background:var(--ink);color:var(--bg);padding:1rem}.skip:focus{top:.4rem}
 header{border-bottom:1px solid var(--line)}.head,nav,.controls,.logo,.button,.line,.back,.meta,.end,.foot{display:flex;align-items:center}
 .head{gap:3rem;min-height:85px}.head nav,.foot nav{gap:1.8rem;font-weight:700;font-size:.95rem}.head a,.foot a{text-decoration:none}.head nav a[aria-current],nav a:hover{text-decoration:underline}
-.logo{font:700 2.6rem/1 var(--serif);letter-spacing:-.085em;width:max-content}.logo span,.reel{color:var(--accent)}.logo .reel{width:40px;margin-right:10px;transform:rotate(-9deg)}
+.logo{font:700 2.6rem/1 var(--serif);letter-spacing:-.059em;width:max-content}.logo span,.reel{color:var(--accent)}.logo .reel{width:40px;margin-right:10px;transform:rotate(-9deg)}
 .controls{margin-left:auto;gap:1.1rem}.language{font-size:.92rem;font-weight:700;min-width:30px;text-align:center}.language,#theme,.head nav a{display:grid;place-items:center;min-height:44px}
 #theme{width:42px;border:1px solid var(--line);border-radius:50%}#theme:hover{border-color:var(--accent)}
 .button,.copy{background:var(--bright);color:var(--deep);font-weight:700;border-radius:5px;padding:.58rem 1.1rem;gap:.52rem;min-height:44px;font-size:.96rem}
@@ -20,9 +20,9 @@ header{border-bottom:1px solid var(--line)}.head,nav,.controls,.logo,.button,.li
 .hero img{position:absolute;z-index:-1;right:0;top:0;width:57%;height:100%;object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 25%)}
 .tag{display:block;font:bold .76rem/1.48 DM,sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.14em}
 .intro-tag{color:#ffb27c}.intro-tag span{padding:0 .5em}
-.intro h1{font-size:clamp(3rem,5.55vw,4.75rem);letter-spacing:-.061em;margin:1.3rem 0;line-height:1.05}
+.intro h1{font-size:clamp(3rem,5.55vw,4.75rem);letter-spacing:-.049em;margin:1.3rem 0;line-height:1.05}
 html[lang=en] .intro h1{font-size:clamp(2.7rem,5.13vw,4.25rem)}
-.intro h1 em{color:#ffb17b;font-style:normal}.intro p{color:#e4deeb;max-width:min(92%,41ch);font-size:clamp(1rem,1.48vw,1.17rem);line-height:1.56;text-wrap:pretty}
+.intro h1 em{color:#ffb17b;font-style:normal}.intro p{color:#e4deeb;max-width:min(81%,35ch);font-size:clamp(1rem,1.48vw,1.17rem);line-height:1.56;text-wrap:balance}
 .credit{display:inline-block;margin-top:1.5rem;font-size:.94rem;color:#d9d3e0;text-decoration:none}.credit strong{color:#fff5e4}.credit:hover strong{text-decoration:underline;color:#ffbf94}
 .programme{display:grid;grid-template-columns:1.28fr 1fr;gap:clamp(1.5rem,4vw,3.4rem);margin:3.25rem 0 4rem}
 .programme>section{display:flex;flex-direction:column;min-width:0}.programme h2{margin-bottom:1.25rem}

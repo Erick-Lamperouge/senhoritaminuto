@@ -107,10 +107,10 @@ export function aboutPage(lang,email){
  const desc=t('Quem assina, como ler sem spoilers e como sugerir um filme ou uma correção.','Who writes the reviews, how to avoid spoilers and where to suggest a movie or correction.');
  const subject=encodeURIComponent(t('Orif • Sugestão de filme','Orif • Movie suggestion'));
  const content=`<article class="reader">
- <span class="tag">${t('Cinema independente','Independent film writing')}</span><h1>${title}</h1>
+ <span class="tag">${t('Crítica de cinema','Film criticism')}</span><h1>${title}</h1>
  <p class="lead">${t('Às vezes, basta mudar uma escolha de um personagem para imaginar outro filme inteiro. É dessa pergunta que nasceu o Orif.','Sometimes changing a single choice is enough to imagine an entirely different movie. That question inspired Orif.')}</p>
  <section><h2>${t('Quem assina','Byline')}</h2>
- <p>${t('As resenhas são assinadas por','Reviews are published under the name')} <strong>${author}</strong>. ${t('O Orif faz parte da Rede de Blogs da Senhorita Minuto e publica opiniões sobre filmes da Marvel. A inspiração para o nome veio da pergunta “E se…?”, também explorada na série What If…?.','Orif is part of the Senhorita Minuto Blog Network and publishes opinions on Marvel films. Its name was inspired by the question also explored in the series What If…?.')}</p>
+ <p>${t('As resenhas são assinadas por','Reviews are published under the name')} <strong>${author}</strong>. ${t('O Orif faz parte da Rede de Blogs da Senhorita Minuto e publica opiniões sobre filmes da Marvel. A série What If…? inspirou o nome do blog e a pergunta que acompanha cada sessão.','Orif is part of the Senhorita Minuto Blog Network and publishes opinions on Marvel films. The series What If…? inspired the name and the question behind each review.')}</p>
  <h2>${t('Como ler sem spoilers','How to avoid spoilers')}</h2>
  <p>${t('A primeira parte de cada resenha comenta o filme sem revelar as viradas. Quando houver detalhes do final ou uma versão imaginada da história, você escolhe se quer abrir essa parte.','The opening of each review leaves plot twists under wraps. When a review discusses the ending or imagines an alternative, you can choose whether to reveal that section.')}</p></section>
  <section id="contato"><h2>${t('Sugestões e correções','Suggestions and corrections')}</h2>

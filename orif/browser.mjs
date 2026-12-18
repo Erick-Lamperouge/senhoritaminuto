@@ -34,6 +34,11 @@ export async function checkCinema(browser,origin){
        if(route===home){
          assert.equal(await p.locator('[data-review]').count(),forLanguage(rows,lang).length);
          assert.ok(await p.locator('.hero img').evaluate(el=>el.complete&&el.naturalWidth>0));
+         if(width>760)assert.ok(await p.evaluate(()=>{
+            const hero=document.querySelector('.hero').getBoundingClientRect();
+            const text=document.querySelector('.intro p').getBoundingClientRect();
+            return text.right<=hero.left+hero.width*.48;
+         }),'The introduction must end before the illuminated marquee');
          if(lang==='pt-BR'&&width!==320)await shot('home-'+width);
          const first=await p.innerText('#prompt');await p.click('#another');assert.notEqual(first,await p.innerText('#prompt'));
          await p.click('#theme');assert.equal(await p.getAttribute('html','data-theme'),'light');
