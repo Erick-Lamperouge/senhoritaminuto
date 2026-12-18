@@ -1,0 +1,92 @@
+/* A local-time sky for the home cover only. Jade doubles as the no-script fallback. */
+.timed-cover {
+  --wide-sky: url("/assets/ceus/jade.svg");
+  --narrow-sky: url("/assets/ceus/jade-celular.svg");
+  --sky-base: #091918;
+}
+[data-sm-cover="lua"] .timed-cover {
+  --wide-sky: url("/assets/ceus/lua.svg");
+  --narrow-sky: url("/assets/ceus/lua-celular.svg");
+  --sky-base: #0c1820;
+}
+[data-sm-cover="recife"] .timed-cover {
+  --wide-sky: url("/assets/ceus/recife.svg");
+  --narrow-sky: url("/assets/ceus/recife-celular.svg");
+  --sky-base: #081c20;
+}
+[data-sm-cover="bussola"] .timed-cover {
+  --wide-sky: url("/assets/ceus/bussola.svg");
+  --narrow-sky: url("/assets/ceus/bussola-celular.svg");
+  --sky-base: #08152a;
+}
+.editorial-portal:has(.timed-cover) {
+  overflow-x: clip;
+}
+.editorial-portal:has(.timed-cover) .refined-header { z-index: 2; --muted: #c8d6cf; }
+.editorial-portal .hero.timed-cover {
+  isolation: isolate;
+  --amber-soft: #f5daa5;
+  --muted: #cbdad3;
+  --teal: #a3deca;
+}
+.editorial-portal .timed-cover .hero-copy::before {
+  --sky-width: 1440px;
+  --sky-height: calc(var(--sky-width) * 800 / 1440);
+  --sky-art: var(--wide-sky);
+  --sky-shade: none;
+  --sky-offset: 54px;
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: -96px;
+  /* Crop the artwork at the cover boundary so it can never paint over the projects. */
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100vw, 1440px);
+  background-color: var(--sky-base);
+  background-image:
+    linear-gradient(to top, var(--bg) var(--sky-offset), transparent calc(var(--sky-offset) + 66px),
+      transparent 81%, var(--sky-base) 100%),
+    var(--sky-shade), var(--sky-art);
+  background-repeat: no-repeat;
+  background-position: center calc(100% + var(--sky-offset)), center, center calc(100% + var(--sky-offset));
+  background-size: 100% var(--sky-height), 100% 100%, var(--sky-width) auto;
+}
+.editorial-portal .timed-cover .hero-copy > p { max-width: min(100%, 31rem); }
+.editorial-portal .timed-cover .hero-directory { background: #142923; }
+@media (min-width: 1441px) {
+  .timed-cover .hero-copy::before {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+}
+@media (min-width: 721px) and (max-width: 1199px) {
+  .editorial-portal .timed-cover .hero-copy::before {
+    --sky-width: 1340px;
+    --sky-shade: linear-gradient(90deg, #08181499, #08181480 47%, transparent 70%);
+  }
+}
+@media (max-width: 720px) {
+  .editorial-portal .hero.timed-cover {
+    --sky-space: clamp(136px, 38vw, 180px);
+    row-gap: var(--sky-space);
+  }
+  /* Keep the illustration below the actions even when the copy wraps or the language changes. */
+  .editorial-portal .timed-cover .hero-copy { position: relative; }
+  .editorial-portal .timed-cover .hero-copy::before {
+    --sky-width: clamp(348px, 100vw, 470px);
+    --sky-height: calc(var(--sky-width) * 758 / 390);
+    --sky-art: var(--narrow-sky);
+    --sky-offset: 0px;
+    top: -182px;
+    bottom: calc(-1 * var(--sky-space) - 27px);
+    width: min(100vw, 470px);
+  }
+  .editorial-portal .timed-cover .hero-console { max-width: 36ch; }
+}
+@media (min-width: 471px) and (max-width: 720px) {
+  .timed-cover .hero-copy::before {
+    mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent);
+  }
+}
