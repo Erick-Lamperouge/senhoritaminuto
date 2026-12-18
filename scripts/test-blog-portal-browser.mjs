@@ -32,20 +32,23 @@ try{
   await p.waitForFunction(()=>!document.querySelector('#mascotTraveler')?.classList.contains('interacting'),{},{timeout:18000});
   await p.locator('#selector-next').click();
   assert.equal(await p.locator('[data-selector-index="1"]').getAttribute('data-slot'),'front');
-  assert.equal(await p.locator('[data-selector-detail="1"] a').count(),0);
+  assert.equal(await p.locator('[data-selector-detail="1"] a').getAttribute('href'),'/orif/');
+  assert.equal(await p.locator('[data-selector-detail="2"] a,[data-selector-detail="3"] a').count(),0);
   await p.locator('#selector-prev').click();
   assert.equal(await p.locator('[data-selector-index="0"]').getAttribute('aria-pressed'),'true');
   await p.locator('#selector-stage').focus();await p.keyboard.press('ArrowLeft');
-  assert.equal(await p.locator('[data-selector-index="2"]').getAttribute('data-slot'),'front');
+  assert.equal(await p.locator('[data-selector-index="3"]').getAttribute('data-slot'),'front');
   await p.keyboard.press('Home');
   assert.equal(await p.locator('[data-selector-index="0"]').getAttribute('data-slot'),'front');
-  assert.equal(await p.locator('[data-blog-entry]').count(),1);
+  assert.equal(await p.locator('[data-blog-entry]').count(),2);
   await p.locator('#selector-motion').click();assert.equal(await p.locator('#selector-stage').getAttribute('data-paused'),'true');await p.locator('#selector-motion').click();
   assert.equal(await p.locator('[data-selector-index="0"] .selector-emblem').evaluate(el=>getComputedStyle(el).animationName),'none');
   await p.emulateMedia({reducedMotion:'no-preference'});
   assert.equal(await p.locator('[data-selector-index="0"] .selector-emblem').evaluate(el=>getComputedStyle(el).animationDuration),'6s');
   assert.equal(await p.locator('[data-selector-index="1"] .selector-emblem').evaluate(el=>getComputedStyle(el).animationDuration),'7.5s');
   await p.emulateMedia({reducedMotion:'reduce'});
+  await p.locator('#blog-search').fill('marvel');assert.equal(await p.locator('[data-blog-entry]:visible').count(),1);
+  assert.equal(await p.locator('[data-blog-entry]:visible a.primary').getAttribute('href'),'/orif/');
   await p.locator('#blog-search').fill('unknown-test');assert.equal(await p.locator('[data-blog-entry]:visible').count(),0);
   await p.locator('#blog-search').fill('futebol');assert.equal(await p.locator('[data-blog-entry]:visible').count(),1);
   await p.locator('#blog-search').fill('');
@@ -274,4 +277,5 @@ for(const [pagePath,id,firstPose,secondPose,thirdPose,ambientPose,animationPart]
  assert.deepEqual(errors,[]);await p.close();console.log('PASS '+id+' articulated poses, speech, autonomous scene and reduced motion');
 }
 await (await import('../util/test/browser.mjs')).checkTools(browser,origin);
+await (await import('../orif/browser.mjs')).checkCinema(browser,origin);
 }finally{await browser?.close();await server.stop();}

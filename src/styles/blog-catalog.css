@@ -28,3 +28,10 @@
 .selector-item[data-slot=left] .selector-emblem,.selector-item[data-slot=right] .selector-emblem{animation:selector-side-float 7.5s ease-in-out infinite}.selector-item[data-slot=left] .selector-emblem{animation-delay:-2.2s}.selector-item[data-slot=right] .selector-emblem{animation-delay:-4.4s}@keyframes selector-side-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 
 .selector-stage[data-paused=true] .selector-emblem{animation-play-state:paused}.selector-motion-control{display:flex;justify-content:center;margin:.35rem 0 .8rem}.selector-motion-control button{min-height:44px;padding:.35rem .85rem;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.75rem;cursor:pointer;border-radius:999px}.selector-motion-control button:hover{color:var(--amber-soft);border-color:var(--amber)}
+/* A separate cover for the cinema publication. */
+.catalog-card[data-blog-id=orif] .catalog-art{background:#111027;border-color:#ff9d66}
+.catalog-card[data-blog-id=orif] .catalog-art img{display:block;width:100%;height:auto;aspect-ratio:600/220;object-fit:cover;object-position:50% 52%}
+.catalog-card[data-blog-id=orif] h3 span,.catalog-card[data-blog-id=orif] .catalog-status{color:#ffb382}
+.catalog-card[data-blog-id=orif] a.primary{background:#ffb382;border-color:#ffb382;color:#201429}
+.catalog-card[data-blog-id=orif] a.primary:hover{background:#ffd1ab}
+
