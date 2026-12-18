@@ -34,7 +34,7 @@ html[lang=en] .intro h1{font-size:clamp(2.7rem,5.13vw,4.25rem)}
 .stub .reel{color:#9c492f;width:41px}.stub i{display:block;width:50%;height:38px;background:repeating-linear-gradient(90deg,#493244 0 2px,transparent 2px 4px,#493244 4px 5px,transparent 5px 9px,#493244 9px 13px,transparent 13px 15px)}
 .line{gap:.55rem;min-height:44px;font-size:.97rem;font-weight:700;width:fit-content;margin-top:1rem;max-width:100%;overflow-wrap:anywhere}
 .ticket .line{color:#823713}.ticket .line:hover{color:#53172b}.ticket a:focus-visible{outline-color:#592135}
-.what,.review-card,.method,.spoilers{border:1px solid var(--line);background:var(--paper)}.what{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:1rem}
+.what,.method,.spoilers{border:1px solid var(--line);background:var(--paper)}.what{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:1rem}
 .what .tag{color:var(--tag)}.what p{font:700 clamp(1.3rem,2.1vw,1.72rem)/1.25 var(--serif);letter-spacing:-.025em;max-width:30ch}.what button{color:var(--accent);margin-top:auto}.what button:hover{text-decoration:underline}.what button span{font:1.5rem/1 system-ui}
 footer{border-top:1px solid var(--line)}.foot{padding:2rem 0;flex-wrap:wrap;gap:1.5rem 2rem;justify-content:space-between;color:var(--muted);font-size:.9rem}
 .foot .logo{color:var(--ink);font-size:2rem;margin-bottom:.42rem}.foot nav{flex-wrap:wrap;gap:.75rem 1.6rem}
@@ -42,7 +42,7 @@ footer{border-top:1px solid var(--line)}.foot{padding:2rem 0;flex-wrap:wrap;gap:
 .reader{width:min(100%,715px);margin:2rem auto 5rem;overflow-wrap:anywhere}
 .reader h1{font-size:clamp(2.7rem,6vw,4.4rem);margin:1rem 0}.reader h2{margin:2.3rem 0 1rem}
 .reader p{margin:1.1rem 0}.reader section p,.spoilers p{font:1.28rem/1.72 Georgia,serif}.reader .lead{color:var(--muted);font-size:1.2rem;margin-bottom:2rem}
-.reader a,.review-card h3 a{color:var(--accent)}.reader .note{font:1rem/1.65 DM,system-ui,sans-serif;color:var(--muted)}
+.reader a,.review-card h3 a{color:var(--deep)}.reader .note{font:1rem/1.65 DM,system-ui,sans-serif;color:var(--muted)}
 .method,.spoilers{margin:1.2rem 0;border-radius:7px}.method>div,.spoilers>div{padding:.2rem 1.5rem 1.5rem}
 summary{cursor:pointer;color:var(--accent);font-size:1.12rem;font-weight:700;padding:1.25rem 1.5rem}
 .method[open] summary,.spoilers[open] summary{border-bottom:1px solid var(--line)}
@@ -66,3 +66,14 @@ code{display:block;user-select:all;overflow-wrap:anywhere;white-space:pre-wrap;f
 @media(max-width:390px){.controls{gap:.28rem}.language{min-width:36px}#theme{width:36px;border:none}.button{padding:.5rem .7rem}.head .button svg{display:none}.hero .intro{padding-inline:1.1rem}.intro h1,html[lang=en] .intro h1{font-size:clamp(1.95rem,9.35vw,2.34rem)}}
 @media(prefers-reduced-motion:no-preference){a,button{transition:color .15s,background-color .15s}.review-card:hover{border-color:var(--accent)}}
 
+/* The one semantic link covers the full paper ticket, including its stub. */
+.ticket>div:first-child{min-width:0;overflow-wrap:anywhere}.ticket-link::after{content:"";position:absolute;inset:0;border-radius:9px;cursor:pointer;z-index:2}
+.ticket:has(.ticket-link:focus-visible){outline:3px solid var(--accent);outline-offset:5px}.ticket .ticket-link:focus-visible{outline:0}
+.ticket:is(:hover,:focus-within){background:#fff0d3;box-shadow:0 0 0 1px #c6753d}
+.ticket:is(:hover,:focus-within) .stub{border-color:#a24a21}
+.review-card .meta{color:#664332;gap:.6rem}.review-card .line{margin:0;text-decoration:underline;text-underline-offset:.26em}
+.ticket .line{min-height:44px}.ticket .tag{letter-spacing:.12em}
+.conversation{display:flex;gap:0 1.35rem;align-items:center;flex-wrap:wrap;margin-top:auto}
+.conversation button{margin-top:0}.share-status{overflow-wrap:anywhere;user-select:all;color:var(--muted)}.share-status:empty{display:none}
+#depois-dos-creditos{scroll-margin-top:3rem}
+@media(prefers-reduced-motion:no-preference){.ticket{transition:transform .18s,background .18s,box-shadow .18s}.ticket:hover{transform:translateY(-3px)}.ticket:active{transform:none}}

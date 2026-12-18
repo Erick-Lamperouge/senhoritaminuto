@@ -58,19 +58,22 @@ export function cover(lang,all,index){
  const t=say(lang),posts=forLanguage(all,lang),other=t('en','pt-BR');
  const title=t('Resenhas dos filmes da Marvel','Marvel movie reviews');
  const desc=t('Resenhas independentes dos filmes da Marvel por Erick Lamperouge. Uma leitura sem spoilers e um espaço para imaginar outros desfechos.','Independent Marvel movie reviews by Erick Lamperouge. Start with a spoiler-free take, then explore other ways the story might have ended.');
+ const stub=(label='ORIF')=>`<div class="stub" aria-hidden="true">${reel}<span>${label}</span><i></i></div>`;
  const cards=posts.map(r=>{
    const v=r.edicoes[lang];
-   return `<article class="review-card" data-review><span class="tag">${escape(v.filme)} · ${r.ano}</span>
-    <h3><a href="${pathFor(lang,r)}">${escape(v.titulo)}</a></h3><p>${escape(v.chamada)}</p>
-    <div class="meta">${date(r.data,lang)}<span aria-hidden="true">↗</span></div></article>`;
+   return `<article class="review-card ticket" data-review>
+   <div><span class="tag">${escape(v.filme)} · ${r.ano}</span>
+    <h3><a class="ticket-link" href="${pathFor(lang,r)}">${escape(v.titulo)}</a></h3><p>${escape(v.chamada)}</p>
+    <div class="meta">${date(r.data,lang)}<span class="line">${t('Ler resenha','Read review')} <span aria-hidden="true">→</span></span></div></div>
+    ${stub(r.ano)}</article>`;
  }).join('');
  const listing=posts.length?`${posts.length>1?`<div hidden id="lookup"><label for="search">${t('Buscar por filme ou título','Search films and reviews')}</label><input id="search" type="search" autocomplete="off"><p id="empty" role="status" hidden>${t('Nenhuma resenha encontrada.','No reviews found.')}</p></div>`:''}<div class="reviews">${cards}</div>`:
  `<div class="ticket">
  <div><span class="tag">${t('Em breve','Coming soon')}</span>
  <h3>${t('A primeira sessão','Opening night')}</h3>
  <p>${t('A primeira resenha ainda não saiu. Quer sugerir um filme da Marvel para a estreia?','The first review is still to come. Which Marvel movie would you like to see here first?')}</p>
- <a class="line" href="${about(lang)}#contato">${t('Sugerir um filme','Suggest a movie')} <span aria-hidden="true">↗</span></a></div>
- <div class="stub" aria-hidden="true">${reel}<span>ORIF</span><i></i></div></div>`;
+ <a class="line ticket-link" href="${about(lang)}#contato">${t('Sugerir um filme','Suggest a movie')} <span aria-hidden="true">↗</span></a></div>
+ ${stub()}</div>`;
  const content=`<section class="hero">
   <div class="intro"><div class="tag intro-tag">${t('Cinema','Cinema')} <span>✦</span> Marvel</div>
   <h1>${t('O filme acaba.<br><em>O “e se?” fica.</em>','The movie ends.<br><em>What if…?</em>')}</h1>
@@ -80,10 +83,12 @@ export function cover(lang,all,index){
  </section>
  <div class="programme">
   <section id="resenhas"><h2>${t('Resenhas','Reviews')}</h2>${listing}</section>
-  <section class="extra"><h2>${t('Depois dos créditos','After the credits')}</h2>
+  <section class="extra" id="depois-dos-creditos"><h2>${t('Depois dos créditos','After the credits')}</h2>
    <div class="what"><span class="tag">${t('Para conversar','Conversation starter')}</span>
    <p id="prompt" aria-live="polite" aria-atomic="true">${t('E se o vilão contasse a história, quem seria o herói?','If the villain told the story, who would be the hero?')}</p>
-   <button id="another" hidden type="button" class="line"><span aria-hidden="true">↻</span> ${t('Outra pergunta','Another question')}</button></div>
+   <div class="conversation"><button id="another" hidden type="button" class="line"><span aria-hidden="true">↻</span> ${t('Outra pergunta','Another question')}</button>
+   <button type="button" class="line" id="share-question" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M7 10l8-4M7 14l8 4"/></svg>${t('Compartilhar','Share')}</button></div>
+   <small class="share-status" role="status" id="share-status"></small></div>
   </section>
  </div>`;
  return shell({lang,kind:'home',url:home(lang),alternate:home(other),title,desc,content,index:index&&posts.length>0});

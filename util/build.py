@@ -7,8 +7,13 @@ src=Path(__file__).resolve().parent
 root=src.parent
 dist=root/'dist'
 out=dist/'util'
-if out.exists():raise RuntimeError('Build Minuto Útil into a clean dist directory')
-shutil.copytree(src/'assets',out)
+# The two entrances use the same Astro shell and shared mascots as the portfolio.
+expected={'index.html','en/index.html'}
+if {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}!=expected:
+    raise RuntimeError('Run the clean Astro build before the utility build')
+for p in expected:
+    if 'data-utility-language=' not in (out/p).read_text():raise RuntimeError('Unexpected portal at '+p)
+shutil.copytree(src/'assets',out,dirs_exist_ok=True)
 support=json.loads((root/'.blog-core-source/v2/config/futebolando-support.json').read_text())['methods']
 assert {s['id'] for s in support}=={'pix','btc','eth','xrp'}
 assert all(s['recipient']=='Erick Lamperouge' and s['confirmedAt'] for s in support)
@@ -44,7 +49,7 @@ def page(k,content,title,desc):
     lang=t('pt-BR','en')
     public=policy['indexing'] and k!='apoie'
     name=title+' · Minuto Útil'
-    data={'@context':'https://schema.org','@type':'WebApplication' if k not in ('home','apoie') else 'CollectionPage' if k=='home' else 'WebPage','name':name,'url':origin+link,'description':desc,'inLanguage':lang,'author':{'@type':'Person','name':'Erick Lamperouge','url':'https://github.com/Erick-Lamperouge'}}
+    data={'@context':'https://schema.org','@type':'WebApplication' if k!='apoie' else 'WebPage','name':name,'url':origin+link,'description':desc,'inLanguage':lang,'author':{'@type':'Person','name':'Erick Lamperouge','url':'https://github.com/Erick-Lamperouge'}}
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
     scripts=['site']+(['calc',k] if calculators else ['formats','documents','convert'] if k=='converter' else [])
     path.write_text(f'''<!doctype html>
@@ -100,10 +105,6 @@ def currency():
 def heading(k,h,d):
     return f'''<div class="sub"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a>
     <h1>{h}</h1><p>{d}</p></div>'''
-def card(k,x,big):
-    name,desc,cta,*_=x
-    return f'''<a class="card {'major' if big else 'minor'} {k}" href="{url(k)}"><img src="/util/art/{k}.svg" class="art" alt="" draggable="false">
-    <div class="card-copy"><h2>{name}</h2><p>{desc}</p><span class="{'primary' if big else 'line-link'}">{cta}</span></div></a>'''
 def tool(k,form,guide):
     name,desc,cta,title,lead,meta=tools[k]
     split=k=='conta'
@@ -213,10 +214,6 @@ for en in (0,1):
     'precos':t(['Comparar preços','Descubra qual embalagem sai mais em conta.','Comparar','Qual embalagem compensa?','Compare pelo preço por quilo, litro ou unidade.','Comparador de preços por kg, litro ou unidade'],['Compare prices','Find out which pack is better value.','Compare','Which pack costs less?','Compare prices per kilogram, liter or item.','Compare prices by weight, volume or unit']),
     'energia':t(['Gasto de energia','Veja quanto um aparelho custa na conta de luz.','Calcular gasto','Quanto o aparelho gasta?','Use a etiqueta do aparelho e o preço do kWh da sua conta de luz.','Calculadora de consumo de energia elétrica em kWh'],['Energy cost','Estimate the electricity cost of an appliance.','Estimate cost','What does my appliance cost?','Use the appliance label and your electricity rate per kWh.','Appliance electricity usage and cost calculator']),
     'conta':t(['Dividir a conta','Divida o valor entre as pessoas, com ou sem gorjeta.','Dividir conta','Quanto cada pessoa paga?','Digite o total e o número de pessoas. O resultado aparece na hora.','Dividir conta com gorjeta e valores diferentes'],['Split the bill','Share a bill equally or by different amounts.','Split bill','How much does each person pay?','Enter the total and the number of people for an instant result.','Split a bill with tips or weighted shares'])}
-    intro=f'''<div class="welcome"><h1>{t("O que você quer","What would you like to")} <span>{t("fazer?","do?")}<svg viewBox="0 0 165 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12Q73 -4 161 7Q89 4 4 14Z" fill="#f1a831"/></svg></span></h1><p>{t("Ferramentas simples e gratuitas para o dia a dia.","Simple, free tools for everyday tasks.")}</p></div>
-    <nav aria-label="{t('Ferramentas','Tools')}" class="cards">{''.join(card(k,v,i<2) for i,(k,v) in enumerate(tools.items()))}</nav>
-    <section class="byline home-credit"><img width="104" height="76" src="/util/art/trena.svg" alt="{t('Trena, mascote do Minuto Útil','Trena, our toolbox mascot')}"><div><h2>{t('Feito por Erick Lamperouge','Made by Erick Lamperouge')}</h2><p>{t('A Trena cuida das ferramentas da Senhorita Minuto. Você pode ajudar a manter o projeto.','Trena looks after the tools at Senhorita Minuto. You can help keep the project going.')}</p></div>{linksupport(t('Apoiar o projeto','Support this project'))}</section>'''
-    page('home',intro,t('Ferramentas gratuitas para o dia a dia','Free everyday tools'),t('Calcule viagens e consumo de energia, converta arquivos, compare preços e divida a conta.','Plan trips, convert files, compare prices, estimate energy costs and split bills.'))
     source=t('Cidades brasileiras','Brazilian cities')+' · <a href="https://github.com/kelvins/municipios-brasileiros" rel="noreferrer">Kelvin S. do Prado</a>. '+t('Outras cidades','Other cities')+' · <a href="https://github.com/datasets/world-cities" rel="noreferrer">GeoNames / DataHub</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '+t('Nomes e regiões normalizados para pesquisa.','Names and regions adapted for search.')
     if roads:
         source+=' '+t('Distâncias rodoviárias de maio de 2024, arredondadas a 200 m. A base usa a mesma estimativa na ida e na volta. Verifique o percurso atual.','May 2024 road estimates, rounded to 200 m. The source uses the same distance in both directions. Check the current route.')+' <a href="https://doi.org/10.5281/zenodo.11400243">Raphael Saldanha</a> · <a href="https://rfsaldanha.github.io/data-projects/brazil_road_distances.html">' + t('Método','Method') + '</a> · OSRM · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.'

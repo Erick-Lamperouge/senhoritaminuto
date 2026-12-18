@@ -1,6 +1,6 @@
 # Minuto Útil
 
-O portal é a publicação oficial. O cartão e a Trena pertencem ao Astro. O diretório /util/ tem páginas estáticas em português e inglês. O catálogo e as ferramentas podem ser indexados. O apoio usa noindex,follow e fica fora do sitemap.
+O portal é a publicação oficial. As entradas /util/ e /util/en/ usam o layout Astro do portal com a Trena e a Senhorita Minuto. As ferramentas e as páginas de apoio são independentes, sem mascotes. O diretório /util/ tem páginas estáticas em português e inglês. O catálogo e as ferramentas podem ser indexados. O apoio usa noindex,follow e fica fora do sitemap.
 
 ## Construção e testes
 

@@ -25,16 +25,20 @@ import '../styles/project-mascot.css';
 </script>
 <style>
 .workshop{display:flex;align-items:center;justify-content:flex-end;padding-right:3%;min-width:0}
-:global(#portfolio-projects .project-card-link[hidden])+.workshop{display:none}
-#trena-mascot{width:44%;max-width:178px;height:162px}
+#trena-mascot{width:46%;max-width:195px;height:170px}
 #trena-character{height:auto}
 #trena-character img{width:100%;height:auto;display:block;image-rendering:pixelated;transform-origin:50% 96%}
-#trena-speech{top:21%;right:98%;width:min(188px,50vw);font-size:.85rem}
+#trena-speech{top:21%;right:100%;width:min(188px,50vw);font-size:.88rem}
 @media(prefers-reduced-motion:no-preference){
   [data-pose="check"] img{animation:inspect 1.8s ease-in-out}
   [data-pose="lift"] img{animation:hoist 1.3s ease-in-out}
 }
 @keyframes inspect{25%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
 @keyframes hoist{20%{transform:scaleY(.92)}42%{transform:translateY(-13px)}65%{transform:translateY(0) scaleY(.95)}}
-@media(max-width:900px){#trena-speech{width:min(166px,47vw)}}
+@media(min-width:751px) and (max-width:1050px){#trena-speech{width:148px;right:98%}}
+@media(max-width:750px){
+ .workshop{padding-right:0}
+ #trena-mascot{height:143px;width:41%;max-width:155px}
+ #trena-speech{width:min(166px,48vw);right:101%;font-size:.80rem;top:16%}
+}
 </style>

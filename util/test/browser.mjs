@@ -30,12 +30,22 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.locator('#project-search').fill('minuto util');
    const toolLink=p.locator('#portfolio-projects a[href="/util/"]');
    assert.equal(await toolLink.isVisible(),true);
+   assert.equal(await p.locator('#mascotButton').count(),1);
+   assert.equal(await p.locator('#trena-character,[data-sm-project-mascot]').count(),0);
+   await toolLink.locator('.project-card-cta span').first().hover();
+   assert.equal(await toolLink.locator('.project-card-cta').evaluate(n=>getComputedStyle(n).textDecorationLine),'none');
+   assert.equal(await toolLink.locator('.project-card-cta span').first().evaluate(n=>getComputedStyle(n).textDecorationLine),'underline');
+   await shot('portfolio-hover');
+   await toolLink.click();await p.waitForURL('**/util/');
    await p.locator('#trena-character').scrollIntoViewIfNeeded();
    await p.locator('#trena-character').click();
    await p.locator('#trena-speech').waitFor({state:'visible'});
    assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
    await shot('portal');
-   await toolLink.click();await p.waitForURL('**/util/');
+   await p.fill('#tool-filter','gasolina');assert.equal(await p.locator('.tool-shelf a:visible').count(),1);
+   await p.fill('#tool-filter','pdf');assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/converter/');
+   await p.click('#languageTrigger');await p.click('[data-language="en"]');await p.waitForURL('**/util/en/');
+   assert.equal(await p.getAttribute('.tool-shelf a:first-child','href'),'/util/en/trip/');
  }
  const map=await (await p.request.get(origin+'/util/sitemap.xml')).text();
  assert.equal((map.match(/<loc>/g)||[]).length,12);
@@ -47,7 +57,13 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
       assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://senhoritaminuto.com.br/util/'+(english?en:pt)[i]);
       assert.equal(await p.locator('[data-util-ad]').count(),i===6?0:1);
       assert.equal(await p.locator('[data-util-ad]:visible').count(),0);
-      assert.equal(await p.locator('iframe,#mascotButton').count(),0);
+      assert.equal(await p.locator('iframe').count(),0);
+      assert.equal(await p.locator('#mascotButton').count(),i===0?1:0);
+      assert.equal(await p.locator('#trena-character').count(),i===0?1:0);
+      if(i===0){
+        assert.equal(await p.locator('.tool-shelf a').count(),5);
+        for(let n=1;n<=5;n++)assert.equal(await p.locator('.tool-shelf a').nth(n-1).getAttribute('href'),'/util/'+(english?en:pt)[n]);
+      }
       if(i===6){
         assert.equal(await p.locator('[data-support-qr]').count(),3);assert.equal(await p.locator('[data-copy]').count(),4);
         for(const k of ['btc','xrp','eth'])await p.locator('#pay-'+k).evaluate(n=>n.closest('details').open=true);
@@ -58,7 +74,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
       }
       await checkWidth();
       if(!english&&width!==390&&[0,1,2,5,6].includes(i))await shot(i+'-'+width);
-      if(!english&&width===360){await p.click('#more');await checkWidth();await p.click('#less')}
+      if(i!==0&&!english&&width===360){await p.click('#more');await checkWidth();await p.click('#less')}
    }
  }
  await p.setViewportSize({width:1300,height:900});

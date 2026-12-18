@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Mascot from './Mascot.astro';
+import ToolboxMascot from './ToolboxMascot.astro';
+import policy from '../../blog-engine.lock.json';
+import '../styles/blog-catalog.css';
+const en = Astro.props.english === true;
+const t = (pt:string, english:string) => en ? english : pt;
+const lang = t('pt-BR','en');
+const base = t('/util/','/util/en/');
+const site = 'https://senhoritaminuto.com.br';
+const canonical = site + base;
+const title = t('Minuto Útil — ferramentas gratuitas para o dia a dia','Minuto Útil — free everyday tools');
+const description=t('Calcule viagens e consumo de energia, compare preços, converta arquivos e divida a conta. Ferramentas gratuitas da Senhorita Minuto.','Estimate travel and energy costs, compare prices, convert files and split bills. Free tools by Senhorita Minuto.');
+const entries=[
+ ['viagem','trip',t('Custo da viagem','Trip cost'),t('Calcule combustível, pedágios e o valor por pessoa.','Estimate fuel, tolls and the cost per person.'),t('Calcular viagem','Plan a trip'),'gasolina álcool etanol km litro rota carro fuel mileage driving'],
+ ['converter','convert',t('Converter arquivos','Convert files'),t('Junte ou reduza PDFs e converta fotos e documentos no seu aparelho.','Merge or shrink PDFs and convert images and documents on your device.'),t('Converter arquivo','Convert a file'),'compressão diminuir foto imagem word docx pdf png jpg jpeg webp compress shrink image'],
+ ['precos','prices',t('Comparar preços','Compare prices'),t('Descubra qual embalagem sai mais em conta.','See which package is the better deal.'),t('Comparar','Compare'),'mercado desconto oferta pacote kg litro grocery shopping'],
+ ['energia','energy',t('Gasto de energia','Energy cost'),t('Veja quanto um aparelho custa na conta de luz.','Estimate how much an appliance costs to run.'),t('Calcular gasto','Estimate cost'),'eletricidade watts kwh consumo power electricity'],
+ ['conta','split',t('Dividir a conta','Split the bill'),t('Divida o valor com ou sem gorjeta.','Share the total with or without a tip.'),t('Dividir conta','Split the bill'),'restaurante pessoas pagamento tip restaurant dinner']
+];
+const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,inLanguage:lang,author:{'@type':'Person',name:'Erick Lamperouge'},mainEntity:{'@type':'ItemList',itemListElement:entries.map((item,i)=>({'@type':'ListItem',position:i+1,name:item[2],url:canonical+item[en?1:0]+'/'}))}};
+---
+<BaseLayout {title} {description} {lang}>
+  <Fragment slot="head">
+    <meta name="author" content="Erick Lamperouge"/>
+    <meta name="robots" content={policy.policy.indexing?'index,follow':'noindex,follow'}/>
+    <link rel="canonical" href={canonical}/>
+    <link rel="alternate" hreflang="pt-BR" href={site+'/util/'}/>
+    <link rel="alternate" hreflang="en" href={site+'/util/en/'}/>
+    <link rel="alternate" hreflang="x-default" href={site+'/util/'}/>
+    <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)}></script>
+  </Fragment>
+  <Header/>
+  <main id="content" class="project-page utility-hall" data-utility-language={en?'en':'pt'}>
+    <a class="back-link time-back-link" href="/" data-i18n="common.backTime">{t('← Voltar no Tempo (Início)','← Back in Time (Home)')}</a>
+    <section class="arrival">
+      <div>
+        <span class="eyebrow">{t('UTILITÁRIOS / DIA A DIA','TOOLS / EVERYDAY LIFE')}</span>
+        <h1>Minuto <span>Útil.</span></h1>
+        <p class="project-lead">{t('Cinco ferramentas gratuitas para resolver pequenas tarefas do dia a dia. Sem cadastro.','Five free tools for everyday tasks. No sign-up required.')}</p>
+      </div>
+      <aside aria-label={t('Trena, a mascote das ferramentas','Trena, the toolbox mascot')}><ToolboxMascot/></aside>
+    </section>
+    <div class="browse">
+      <h2>{t('O que você quer fazer?','What would you like to do?')}</h2>
+      <div class="portfolio-search" id="tools-search" hidden>
+        <label for="tool-filter">{t('Buscar ferramenta','Find a tool')}</label>
+        <input type="search" autocomplete="off" id="tool-filter" placeholder={t('Ex. gasolina, PDF, gorjeta','Try fuel, PDF, tip')}/>
+      </div>
+    </div>
+    <p hidden role="status" id="tool-none">{t('Não encontrei essa ferramenta. Tente outra palavra.','No matching tool. Try another word.')}</p>
+    <nav class="tool-shelf" aria-label={t('Ferramentas','Tools')}>
+      {entries.map((item,i)=><a class="tool" data-search={item[5]} href={base+item[en?1:0]+'/'}>
+        <img src={'/util/art/'+item[0]+'.svg'} alt="" width="110" height="82"/>
+        <div>
+          <h3>{item[2]}</h3><p>{item[3]}</p>
+          <span class="action-name"><span>{item[4]}</span><span aria-hidden="true">→</span></span>
+        </div>
+      </a>)}
+    </nav>
+    <section class="contribute">
+      <div><h2>{t('Um projeto de','A project by')} Erick Lamperouge</h2>
+      <p>{t('Os cálculos e as conversões são feitos no seu aparelho. O apoio é voluntário.','Calculations and file conversions run on your device. Support is voluntary.')}</p></div>
+      <a class="button primary" href={base+t('apoie/','support/')}><span aria-hidden="true">♡</span> {t('Apoiar o projeto','Support the project')}</a>
+    </section>
+    <aside hidden data-util-ad="after-guide" aria-label={t('Publicidade','Advertising')}><span>{t('Publicidade','Advertising')}</span><div class="ad-space"></div></aside>
+  </main>
+  <Mascot/>
+</BaseLayout>
+<script>
+  import {mountSearch} from '../scripts/portfolio-search.mjs';
+  mountSearch({controls:document.querySelector('#tools-search'),input:document.querySelector('#tool-filter'),empty:document.querySelector('#tool-none'),cards:[...document.querySelectorAll('.tool-shelf .tool')]});
+</script>
+<style>
+.utility-hall [hidden]{display:none!important}
+.arrival,.browse,.contribute{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.arrival{padding:14px 0 38px}
+.arrival aside{flex:0 0 min(36%,410px);min-width:0}
+.arrival h1 span{color:var(--amber-soft)}
+.arrival p{max-width:48ch;margin:0}
+.browse{border-top:1px solid var(--line);padding:26px 0 18px;align-items:end}
+.browse h2,.contribute h2{font:400 clamp(1.9rem,3vw,2.5rem)/1.14 Georgia,serif;letter-spacing:-.04em;margin:0}
+.browse .portfolio-search{width:min(288px,40%)}
+#tool-filter::placeholder{color:var(--muted);opacity:.82}
+.tool-shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 36px}
+.tool{display:flex;flex-direction:column;gap:18px;grid-column:span 2;min-width:0;padding:24px 0 28px;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.tool img{width:86px;height:70px;object-fit:contain;object-position:left center}
+.tool:nth-child(-n+2){flex-direction:row-reverse;grid-column:span 3;align-items:center}
+.tool:nth-child(-n+2) img{width:34%;height:auto;max-height:146px;object-position:center}
+.tool>div{display:flex;flex:1;align-items:flex-start;flex-direction:column;min-width:0}
+.tool h3{font:400 clamp(1.56rem,2.6vw,2rem)/1.15 Georgia,serif;letter-spacing:-.038em;margin:0}
+.tool p,.contribute p{color:var(--muted);font-size:.94rem;line-height:1.6;margin:.68rem 0 1rem;max-width:52ch}
+.action-name{display:flex;gap:1rem;align-items:center;min-height:42px;margin-top:auto;font-weight:700;font-size:.9rem;color:var(--amber-soft)}
+.tool:is(:hover,:focus-visible){border-color:var(--amber)}
+.tool:is(:hover,:focus-visible) h3{color:var(--amber-soft)}
+.tool:is(:hover,:focus-visible) .action-name span:first-child{text-decoration:underline;text-underline-offset:.28em}
+.contribute{padding:32px 0;border-top:1px solid var(--line)}
+.contribute h2{font-size:1.5rem}.contribute p{margin-bottom:0;max-width:64ch}
+.contribute a{gap:.5rem;white-space:nowrap}.ad-space{height:110px}
+@media(max-width:950px){.tool-shelf{gap:0 22px}.arrival aside{flex-basis:40%}.tool:nth-child(-n+2) img{width:29%}}
+@media(max-width:750px){
+  .arrival{display:block;padding:0 0 10px}.arrival aside{max-width:380px;margin-left:auto}
+  .browse,.contribute{align-items:flex-start;flex-direction:column;gap:1.2rem}
+  .browse .portfolio-search{width:100%}.tool-shelf{display:block}
+  .tool,.tool:nth-child(-n+2){display:flex;flex-direction:row-reverse;align-items:flex-start;padding:22px 0 17px;gap:14px}
+  .tool img,.tool:nth-child(-n+2) img{width:24%;max-width:100px;height:82px;object-position:center top}
+  .tool p{margin-bottom:.5rem}.action-name{font-size:.86rem}
+}
+</style>

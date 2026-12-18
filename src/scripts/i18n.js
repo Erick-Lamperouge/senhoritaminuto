@@ -304,12 +304,14 @@ const translations={
 };
 
 function normalizeLanguage(lang){return lang==='en'?'en':'pt';}
-function getLanguage(){try{return normalizeLanguage(localStorage.getItem(STORAGE_KEY)||'pt');}catch{return 'pt';}}
+function getLanguage(){const edition=document.querySelector('[data-utility-language]')?.dataset.utilityLanguage;if(edition)return normalizeLanguage(edition);try{return normalizeLanguage(localStorage.getItem(STORAGE_KEY)||'pt');}catch{return 'pt';}}
 function t(key,fallback=''){const lang=getLanguage();return translations[lang]?.[key]??translations.pt[key]??fallback??key;}
 
 function applyLanguage(lang){
   const next=normalizeLanguage(lang);
+  const edition=document.querySelector('[data-utility-language]')?.dataset.utilityLanguage;
   try{localStorage.setItem(STORAGE_KEY,next);}catch{}
+  if(edition&&edition!==next){window.location.assign(next==='en'?'/util/en/':'/util/');return;}
   document.documentElement.lang=next==='en'?'en':'pt-BR';
   document.querySelectorAll('[data-i18n]').forEach((node)=>{
     if(!(node instanceof HTMLElement))return;
