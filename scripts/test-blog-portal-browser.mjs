@@ -86,6 +86,14 @@ try{
     assert.ok((await p.locator('body').evaluate(b=>getComputedStyle(b,'::before').backgroundImage)).includes(asset),path);
     assert.equal(await p.locator('header a.brand[href="/"]').count(),1);
     if(id)assert.equal(await p.locator('#'+id+',#mascotButton').count(),2,path);
+    if(id==='trena-character'){
+      const clear=await p.evaluate(()=>{
+        const art=getComputedStyle(document.body,'::before');
+        const labels=document.querySelectorAll('.utility-hall .browse h2, .utility-hall label[for="tool-filter"]');
+        return labels.length===2 && [...labels].every(el=>el.getBoundingClientRect().top>=parseFloat(art.height));
+      });
+      assert.ok(clear,'Sky over tool directory at '+path+' '+width);
+    }
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' '+width);
     if(i<5)await p.screenshot({path:'review-shots/portal-'+path.split('/').pop()+'-'+width+'.png',animations:'disabled'});
   }

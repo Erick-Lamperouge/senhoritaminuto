@@ -57,8 +57,9 @@
   .editorial-portal[data-sm-space="portal"]::before { height: 715px; }
 }
 /* The tool directory starts just below the short introduction. Keep its search label clear. */
-@media (min-width: 751px) {
-  .editorial-portal[data-sm-space="portal"]:has(.utility-hall)::before { height: 430px; }
+.editorial-portal[data-sm-space="portal"]:has(.utility-hall)::before { height: 430px; }
+@media (max-width: 750px) {
+  .editorial-portal[data-sm-space="portal"]:has(.utility-hall)::before { height: 536px; }
 }
 @media (max-width: 720px) {
   .editorial-portal[data-sm-space="portal"] {
