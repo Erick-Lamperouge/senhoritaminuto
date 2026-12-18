@@ -2,21 +2,14 @@
 const el=id=>document.getElementById(id),page=document.body.dataset.page,en=document.documentElement.lang==='en';
 const t=(pt,eng)=>en?eng:pt,locale=t('pt-BR','en-US');
 const info=el('info');
-function show(title,ps){
- el('infoTitle').textContent=title;
- el('infoBody').replaceChildren(...ps.map(line=>node('p','',line)));info.showModal()
+for(const id of ['help','privacy']){
+ const source=el(id+'-content');
+ el(id).onclick=()=>{
+   el('infoTitle').textContent=source.dataset.title;
+   el('infoBody').replaceChildren(source.content.cloneNode(true));
+   info.showModal();
+ };
 }
-el('help').onclick=()=>show(t('Como usar','How to use'),[
- t('Escolha uma ferramenta. Use A+ e A− para ajustar o texto. O link EN abre esta página em inglês.','Pick a tool. Use A+ or A− to adjust text size. PT opens this page in Portuguese.'),
- t('Para testar uma calculadora, toque em “Usar exemplo”. Altere os números ou toque em “Limpar”. A moeda escolhida identifica os valores, sem fazer câmbio. Use vírgula para decimais.','Try an example, change the numbers or tap Clear. Currency labels set the unit without converting exchange rates. Use a decimal point.'),
- t('No conversor, escolha os arquivos antes de selecionar o formato. O arquivo original fica intacto.','In the converter, choose files first, then the output. The original stays intact.'),
- t('O apoio ao projeto é opcional. Você pode usar tudo sem contribuir.','Support is optional. All tools work without a contribution.')
-]);
-el('privacy').onclick=()=>show(t('Seus dados e arquivos','Your data and files'),[
- t('O navegador faz as contas e converte seus arquivos. As ferramentas não enviam os arquivos ou valores digitados ao servidor.','Your browser runs the calculations and converts files. The tools do not upload your files or the numbers you type.'),
- t('As sugestões de cidades usam listas do próprio site. Quando há estimativa rodoviária, o navegador pode baixar um grupo de rotas brasileiras do site. Abrir o link do Maps compartilha os lugares com o Google.','Suggestions come from city lists on this site. Distance estimates can load a group of Brazilian routes from this site. Opening Maps shares your chosen places with Google.'),
- t('Lembramos suas preferências de exibição e moeda no navegador. A hospedagem pode manter registros técnicos de acesso. O botão Limpar não apaga as cópias que você baixou.','The browser remembers display and currency preferences. Hosting may keep technical access logs. Clear does not delete copies you downloaded.')
-]);
 info.addEventListener('click',e=>{if(e.target===info){
   const b=info.getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)info.close()
 }});

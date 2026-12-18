@@ -2,13 +2,13 @@
 import {readFileSync,readdirSync,lstatSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
-const forbiddenPath=/(?:^|\/)(?:\.git|\.env(?:\.[^/]*)?|\.venv|__pycache__|node_modules|(?:id_rsa|id_ed25519)(?:\.pub)?|[^/]+\.(?:pem|p12|pfx|key|sqlite|db|bak|map))$/i;
+const forbiddenPath=/(?:^|\/)(?:\.git|\.env(?:\.[^/]*)?|\.venv|\.npmrc|\.netrc|\.pypirc|__pycache__|node_modules|(?:id_rsa|id_ed25519)(?:\.pub)?|[^/]+\.(?:pem|p12|pfx|key|ppk|keystore|jks|sqlite3?|db|bak|map))$/i;
 const checks=[
  ['private-key',/-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/],
  ['github-token',/\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/],
  ['cloud-api-key',/\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{30,}|sk_live_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{35}|AKIA[A-Z0-9]{16})\b/]
 ];
-const textFile=/\.(?:mjs|cjs|js|ts|astro|css|html|json|ya?ml|md|txt|svg|xml)$/i;
+const textFile=/\.(?:mjs|cjs|js|ts|py|sh|astro|css|html|json|jsonc|ya?ml|md|txt|svg|xml)$/i;
 const findings=[];let scanned=0;
 function inspect(full,label,{publicBuild=false}={}){
   if(!existsSync(full))return;

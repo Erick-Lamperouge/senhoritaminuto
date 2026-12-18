@@ -38,3 +38,37 @@ test('tools avoid trackers and remote processing',()=>{
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
  }
 });
+
+test('conversion actions, output previews and file extensions stay in sync',()=>{
+ const code=file('convert.js');
+ const choices=runInNewContext(code.slice(code.indexOf('function choices('),code.indexOf('let outputs='))+';choices',{t:pt=>pt});
+ for(const source of ['image','pdf']){
+   const options=choices(source,false);
+   for(const type of ['png','jpg']){
+     assert.ok(options[type].label.includes('Converter')&&options[type].label.endsWith(type.toUpperCase()));
+     assert.equal(options[type].action,'Converter para '+type.toUpperCase());
+     assert.equal(options[type].ext,type);
+   }
+ }
+ assert.deepEqual(Object.keys(choices('pdf',true)),['merge']);
+ assert.deepEqual(Object.keys(choices('image',true)),['pdf']);
+ assert.equal(choices('image',false).small.ext,'jpg');
+ assert.equal(choices('docx',false).pdf.ext,'pdf');
+ assert.equal(choices('pdf',false).extract.ext,'pdf');
+});
+test('page sharing does not read files, form inputs, or contact other services',()=>{
+ const js=readFileSync('public/compartilhar.js','utf8');
+ assert.doesNotMatch(js,/\.files\b|\.elements\b|new FormData|XMLHttpRequest|fetch\(|sendBeacon|window\.open\(|localStorage/);
+});
+
+test('published tool names, actions and paths are unique and complete in each language',()=>{
+ const tools=Object.values(JSON.parse(readFileSync('util/catalog.json','utf8')));
+ for(const lang of ['pt-BR','en']){
+  const entries=tools.map(tool=>tool[lang]);
+  assert.equal(new Set(entries.map(entry=>entry.slug)).size,entries.length);
+  for(const item of entries){
+   assert.match(item.slug,/^[a-z0-9-]+$/);
+   for(const key of ['name','description','action','lead','title','searchTitle'])assert.ok(item[key].trim());
+  }
+ }
+});

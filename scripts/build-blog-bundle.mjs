@@ -38,13 +38,23 @@ npm(v2,['test']);
 npm(v2,['run','build']);
 execFileSync(process.execPath,['scripts/verify-seo-preview.mjs'],{cwd:v2,stdio:'inherit'});
 const source=path.join(v2,'dist'), target=path.join(root,'dist');
+// Add the same local sharing control only to the integrated copy of blog HTML.
+function withPageShare(html){
+  const assets='<link rel="stylesheet" href="/compartilhar.css"><script defer src="/compartilhar.js"></script>';
+  const share='<div data-share-page="football"></div>';
+  assert.ok(html.includes('</head>') && html.includes('</main>'));
+  return html.replace('</head>',assets+'</head>').replace('</main>',share+'</main>');
+}
 function copyTree(from,to){
   assert.ok(!lstatSync(from).isSymbolicLink(),from);
   if(lstatSync(from).isDirectory()){
     mkdirSync(to,{recursive:true});for(const name of readdirSync(from))copyTree(path.join(from,name),path.join(to,name));return;
   }
   if(existsSync(to)){assert.deepEqual(readFileSync(from),readFileSync(to),'Collision: '+to);return;}
-  mkdirSync(path.dirname(to),{recursive:true});copyFileSync(from,to);
+  mkdirSync(path.dirname(to),{recursive:true});
+  if(from.endsWith('.html') && from.startsWith(path.join(source,'futebolando')+path.sep)){
+    writeFileSync(to,withPageShare(readFileSync(from,'utf8')));
+  }else copyFileSync(from,to);
 }
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));
 execFileSync('python3',['-B','util/build.py'],{cwd:root,stdio:'inherit'});

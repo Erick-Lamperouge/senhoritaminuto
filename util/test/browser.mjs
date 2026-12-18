@@ -80,6 +80,66 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
       if(i!==0&&!english&&width===360){await p.click('#more');await checkWidth();await p.click('#less')}
    }
  }
+ // Help, privacy and page sharing are common controls with page-specific content.
+ for (const eng of [false,true]){
+   for(let i=0;i<pt.length;i++){
+     await open(i,eng);
+     assert.equal(await p.locator('[data-share-page] .sm-share:visible').count(),1,p.url());
+     if(!i)continue;
+     for(const trigger of ['help','privacy']){
+       await p.click('#'+trigger);
+       const body=await p.innerText('#infoBody');
+       assert.ok(body.trim().length>65);
+       if(i!==1)assert.doesNotMatch(body,/Google Maps|rotas brasileiras|Brazilian routes/);
+       if(i!==2)assert.doesNotMatch(body,/PNG|PDF|DOCX/);
+       if(i===2)assert.doesNotMatch(body,/moeda|currency|calculadora|calculator|cidades|cities/i);
+       if(i===1&&trigger==='privacy')assert.match(body,/Google Maps/);
+       if(i===2&&trigger==='help')assert.match(body,/PNG/);
+       await p.keyboard.press('Escape');
+     }
+   }
+ }
+ await p.setViewportSize({width:320,height:850});
+ await p.goto(origin+'/util/converter/?ignore=private#private');
+ await p.setInputFiles('#files',sample);
+ await p.selectOption('#format','png');
+ assert.equal(await p.innerText('#format option:checked'),'Converter página em PNG');
+ assert.match(await p.innerText('#conversion'),/PDF\s*→\s*PNG/);
+ assert.equal(await p.innerText('#go'),'Converter para PNG');
+ await checkWidth();
+ const shareButton=p.locator('[data-share-page] .sm-share');
+ await p.evaluate(()=>{
+   Object.defineProperties(navigator,{
+     canShare:{configurable:true,value:()=>true},
+     share:{configurable:true,value:async data=>{window.received=data}},
+     clipboard:{configurable:true,value:{writeText:async text=>{window.copiedLink=text}}}
+   });
+ });
+ const url='https://senhoritaminuto.com.br/util/converter/';
+ await shareButton.click();
+ assert.deepEqual(await p.evaluate(()=>window.received),{url,title:await p.title()});
+ await p.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Cancelled','AbortError')}}));
+ await shareButton.click();
+ assert.equal(await p.evaluate(()=>window.copiedLink),undefined);
+ await p.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:undefined}));
+ await shareButton.click();
+ await p.waitForFunction(()=>window.copiedLink);
+ assert.equal(await p.evaluate(()=>window.copiedLink),url);
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined}));
+ await shareButton.click();
+ assert.equal(await p.inputValue('[data-share-page] input[readonly]'),url);
+ await checkWidth();
+ assert.equal(await p.inputValue('#format'),'png');
+ await p.click('#more');await checkWidth();
+ await p.click('#less');
+ await p.setViewportSize({width:390,height:870});
+ await open(2);
+ await p.setInputFiles('#files',sample);
+ await p.selectOption('#format','png');
+ await shot('converter-png');
+ await p.click('#privacy');await shot('privacy-converter');await p.click('#info .primary');
+ await open(2,true);await p.setInputFiles('#files',sample);await p.selectOption('#format','png');
+ assert.equal(await p.innerText('#go'),'Convert to PNG');
  await p.setViewportSize({width:1300,height:900});
  await open(5);
  await p.fill('#amount','100,00');await p.fill('#people','3');
@@ -134,6 +194,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await set([sample,sample]);const merged=await convert('merge');
  assert.equal((await PDFLib.PDFDocument.load(merged)).getPageCount(),4);
  await set(sample);const single=await convert('extract');assert.equal((await PDFLib.PDFDocument.load(single)).getPageCount(),1);
+ const pngPage=await convert('png');assert.equal(pngPage.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  const jpg=await convert('jpg');assert.equal(jpg[0],255);
  const docx=await convert('docx');assert.equal(docx.readUInt32LE(0),0x04034b50);
  await set({name:'texto.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:docx});

@@ -8,3 +8,26 @@ dist/
 review-shots/
 
 maintenance-reports/
+
+# Development and local credentials
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.npmrc
+.netrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+*.keystore
+*.jks
+id_rsa
+id_ed25519
+*.sqlite
+*.sqlite3
+*.db
