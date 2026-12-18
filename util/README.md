@@ -26,6 +26,7 @@ O botão de apoio é opcional e não condiciona o acesso. O convite ao baixar é
 
 ## Manutenção das telas
 
+- O arquivo `util/catalog.json` define os nomes, endereços, botões e textos de cada ferramenta nos dois idiomas. A vitrine, as páginas, os dados estruturados, o mapa do site e o monitor de publicação usam esse catálogo. Os testes de navegador mantêm uma lista independente dos endereços já publicados para detectar quebras de links.
 - Edite a navegação, o título e os formulários comuns em `util/build.py`. O cartão de resultado é compartilhado. Os estilos da apresentação ficam em `util/assets/portal.css`.
 - As orientações em `util/instructions.py` são selecionadas na construção. Cada página recebe somente a ajuda e a privacidade da sua ferramenta e do seu idioma. `site.js` só exibe o conteúdo. As calculadoras usam `calc.js` mais o módulo de cada cálculo.
 - Cada operação de `choices` em `util/assets/convert.js` define o texto do menu, o botão de ação e a extensão do arquivo. Mantenha essa definição alinhada com as operações de `documents.js` e `formats.js`.

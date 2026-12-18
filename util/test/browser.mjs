@@ -194,6 +194,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await set([sample,sample]);const merged=await convert('merge');
  assert.equal((await PDFLib.PDFDocument.load(merged)).getPageCount(),4);
  await set(sample);const single=await convert('extract');assert.equal((await PDFLib.PDFDocument.load(single)).getPageCount(),1);
+ const pngPage=await convert('png');assert.equal(pngPage.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  const jpg=await convert('jpg');assert.equal(jpg[0],255);
  const docx=await convert('docx');assert.equal(docx.readUInt32LE(0),0x04034b50);
  await set({name:'texto.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:docx});

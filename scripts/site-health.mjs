@@ -2,6 +2,12 @@
 import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import catalog from '../util/catalog.json' with {type:'json'};
+
+const utilityRoutes = ['pt-BR','en'].map(lang=>({
+  lang, prefix:lang==='en'?'en/':'', support:lang==='en'?'support/':'apoie/',
+  tools:Object.values(catalog).map(item=>item[lang].slug+'/')
+}));
 
 export const SITE_ORIGIN = 'https://senhoritaminuto.com.br';
 export const ADSENSE_PUBLISHER = 'pub-8963434395358915';
@@ -71,8 +77,16 @@ export function defaultChecks(policy) {
     { path: '/site-build.json', kind: 'build' },
     { path: '/__site_health_missing_page__/', kind: 'missing', status: 404 },
   ];
-  for (const [lang,base,pages] of [['pt-BR','/util/',['','viagem/','converter/','precos/','energia/','conta/','apoie/']],['en','/util/en/',['','trip/','convert/','prices/','energy/','split/','support/']]]){
-    for (const name of pages) checks.push({path:base+name,kind:'html',language:lang,markers:['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"',...(name===''?['trena-character','mascotButton','data-utility-language']:[]),...(name==='apoie/'||name==='support/'?['data-support-qr="xrp"','data-copy="pix"']:['data-util-ad'])]});
+  for (const {lang,prefix,tools,support} of utilityRoutes){
+    const base='/util/'+prefix;
+    for(const name of ['',...tools,support]){
+      const markers=['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"','data-share-page','/compartilhar.js'];
+      if(!name) markers.push('trena-character','mascotButton','data-utility-language');
+      else markers.push('id="help-content"','id="privacy-content"');
+      if(name===support) markers.push('data-support-qr="xrp"','data-copy="pix"');
+      else markers.push('data-util-ad');
+      checks.push({path:base+name,kind:'html',language:lang,markers});
+    }
   }
   for(const [language,base,pages] of [['pt-BR','/orif/',['','sobre/','apoie/']],['en','/orif/en/',['','about/','support/']]]){
     for(const sub of pages)checks.push({path:base+sub,kind:'html',language,publisherMeta:true,markers:['Orif','Erick Lamperouge','href="'+SITE_ORIGIN+base+sub+'"',...(!sub?['data-orif-ad','id="resenhas"']:sub==='apoie/'||sub==='support/'?['data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"','data-copy="pix"']:['/privacidade/'])]});
@@ -121,7 +135,8 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
     return problems;
   }
   if (spec.kind==='utilities-map') {
-    for(const path of ['','viagem/','converter/','precos/','energia/','conta/','en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/']){
+    for(const {prefix,tools} of utilityRoutes)for(const name of ['',...tools]){
+      const path=prefix+name;
       if(!response.text.includes('<loc>'+SITE_ORIGIN+'/util/'+path+'</loc>'))problems.push('Sitemap do Minuto Útil incompleto');
     }
     return problems;

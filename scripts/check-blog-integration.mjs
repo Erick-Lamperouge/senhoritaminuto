@@ -24,7 +24,7 @@ check('portal source protection',()=>{
   "orif/README.md", "orif/build.mjs", "orif/views.mjs", "orif/editorial.mjs", "orif/resenhas.json", "orif/assets/estreia.svg",
   "orif/assets/tema.css", "orif/assets/leitura.js", "orif/browser.mjs", "test/orif.test.mjs",
   "src/pages/util/index.astro", "src/pages/util/en/index.astro", "src/components/UtilityPortal.astro",
-  "public/compartilhar.js", "public/compartilhar.css", "util/instructions.py",
+  "public/compartilhar.js", "public/compartilhar.css", "util/instructions.py", "util/catalog.json",
   "util/README.md",
   "util/assets/art/conta.svg",
   "util/assets/art/converter.svg",

@@ -60,3 +60,15 @@ test('page sharing does not read files, form inputs, or contact other services',
  const js=readFileSync('public/compartilhar.js','utf8');
  assert.doesNotMatch(js,/\.files\b|\.elements\b|new FormData|XMLHttpRequest|fetch\(|sendBeacon|window\.open\(|localStorage/);
 });
+
+test('published tool names, actions and paths are unique and complete in each language',()=>{
+ const tools=Object.values(JSON.parse(readFileSync('util/catalog.json','utf8')));
+ for(const lang of ['pt-BR','en']){
+  const entries=tools.map(tool=>tool[lang]);
+  assert.equal(new Set(entries.map(entry=>entry.slug)).size,entries.length);
+  for(const item of entries){
+   assert.match(item.slug,/^[a-z0-9-]+$/);
+   for(const key of ['name','description','action','lead','title','searchTitle'])assert.ok(item[key].trim());
+  }
+ }
+});

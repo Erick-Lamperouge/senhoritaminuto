@@ -25,11 +25,20 @@ policy=json.loads((root/'blog-engine.lock.json').read_text())['policy']
 assert not policy['monetization']
 roads=os.environ.get('GITHUB_ACTIONS')=='true' and index_roads(out)
 origin='https://senhoritaminuto.com.br'
-paths={'home':['','en/'],'viagem':['viagem/','en/trip/'],'converter':['converter/','en/convert/'],'precos':['precos/','en/prices/'],'energia':['energia/','en/energy/'],'conta':['conta/','en/split/'],'apoie':['apoie/','en/support/']}
+catalog=json.loads((src/'catalog.json').read_text(encoding='utf-8'))
+paths={'home':['','en/']}
+for key,entry in catalog.items():
+    slugs=[entry[lang]['slug'] for lang in ('pt-BR','en')]
+    if not all(re.fullmatch(r'[a-z0-9-]+',slug) for slug in slugs):
+        raise ValueError('Invalid utility route')
+    paths[key]=[slugs[0]+'/', 'en/'+slugs[1]+'/']
+paths['apoie']=['apoie/', 'en/support/']
+if len({path for pair in paths.values() for path in pair})!=2*len(paths):
+    raise ValueError('Duplicate utility route')
 def url(k,locale=None):return '/util/'+paths[k][en if locale is None else locale]
 def t(pt,english):return english if en else pt
 icons={
-    'converter':'<path d="M4 5h14l-3-3m3 3-3 3M20 19H6l3-3m-3 3 3 3M5 10v4m-2-2h4m10-1 3 3m0-3-3 3"/>',
+    'converter':'<path d="M17 9V7l-5-5H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h11a1 1 0 0 0 1-1M12 2v6h5M8 15h14m-4-4 4 4-4 4"/>',
     'energia':'<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
     'precos':'<path d="M3 4h10l9 9-9 9-10-10z"/><circle cx="8" cy="9" r="1.5"/>',
     'viagem':'<path d="M7 20h10a4 4 0 0 0 0-8H7a4 4 0 0 1 0-8h8"/><circle cx="18" cy="4" r="2.5"/><circle cx="5" cy="20" r="2.5"/>',
@@ -50,7 +59,7 @@ def adspace():
 def page(k,content,title,desc):
     path=out/paths[k][en]/'index.html'
     path.parent.mkdir(exist_ok=True,parents=True)
-    calculators=k in ['viagem','conta','energia','precos']
+    calculators=k in catalog and k!='converter'
     link=url(k)
     lang=t('pt-BR','en')
     public=policy['indexing'] and k!='apoie'
@@ -118,7 +127,8 @@ def heading(k,h,d):
     <div data-share-page></div></div>
     <div class="tool-intro"><div><h1>{h}</h1><p>{d}</p></div><span class="tool-mark" aria-hidden="true">{mark}</span></div></div>'''
 def tool(k,form,guide):
-    name,desc,cta,title,lead,meta=tools[k]
+    info=catalog[k][t('pt-BR','en')]
+    name,cta,title,lead=(esc(info[field]) for field in ('name','action','title','lead'))
     split=k=='conta'
     conv=k=='converter'
     actions=f'''<div class="action">{'' if split else '<button class="primary" id="go" type="submit">'+cta+'</button>'}<button class="clear" type="reset">{t("Limpar","Clear")}</button></div>'''
@@ -135,7 +145,7 @@ def tool(k,form,guide):
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
     <section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
-    page(k,content,meta,lead+' '+desc)
+    page(k,content,info['searchTitle'],info['lead']+' '+info['description'])
 
 def trip():
     system=select('system',t('Medidas','Units'),{'km':'km · km/L','l100':'km · L/100 km','mi':'mi · mpg (US)','uk':'mi · mpg (UK)'})
@@ -221,12 +231,6 @@ def donate():
             <p>{note}</p><code id="pay-{k}">{esc(s['copyValue'])}</code><button type="button" class="outline" data-copy="{k}">{icon('copy')}{label}</button><small role="status"></small></div></div></details>''')
     page('apoie',heading('apoie',title,lead)+f'''<div class="payment"><h2>Pix</h2>{parts[0]}<h2>{t("Criptomoedas","Cryptocurrencies")}</h2><p>{t("Confira a rede e o endereço na carteira. Cada QR Code contém só o endereço público. Nenhuma das opções pede senha ou chave privada.","Check the network and address in your wallet. Each QR code contains only the public address. No option requires your password or private key.")}</p>{''.join(parts[1:])}</div>''',title,lead)
 for en in (0,1):
-    tools={
-    'viagem':t(['Custo da viagem','Calcule o gasto com combustível e pedágios.','Calcular viagem','Quanto vou gastar na viagem?','Use a distância de ida ou consulte um trajeto entre cidades.','Calculadora de combustível e custo de viagem'],['Trip cost','Estimate fuel costs and tolls.','Plan trip','How much will my trip cost?','Enter a one-way distance or look up a route between cities.','Fuel and road trip cost calculator']),
-    'converter':t(['Converter arquivos','Junte ou reduza PDFs e converta fotos e documentos.','Converter arquivo','Converter arquivos','Escolha um arquivo, defina o formato de saída e baixe a nova cópia.','Conversor de PDF, Word e imagens no navegador'],['Convert files','Merge or compress PDFs and convert images and documents.','Convert files','Convert files','Choose a file, select the output format and download your new copy.','PDF, Word and image converter in your browser']),
-    'precos':t(['Comparar preços','Descubra qual embalagem sai mais em conta.','Comparar','Qual embalagem compensa?','Compare pelo preço por quilo, litro ou unidade.','Comparador de preços por kg, litro ou unidade'],['Compare prices','Find out which pack is better value.','Compare','Which pack costs less?','Compare prices per kilogram, liter or item.','Compare prices by weight, volume or unit']),
-    'energia':t(['Gasto de energia','Veja quanto um aparelho custa na conta de luz.','Calcular gasto','Quanto o aparelho gasta?','Use a etiqueta do aparelho e o preço do kWh da sua conta de luz.','Calculadora de consumo de energia elétrica em kWh'],['Energy cost','Estimate the electricity cost of an appliance.','Estimate cost','What does my appliance cost?','Use the appliance label and your electricity rate per kWh.','Appliance electricity usage and cost calculator']),
-    'conta':t(['Dividir a conta','Divida o valor entre as pessoas, com ou sem gorjeta.','Dividir conta','Quanto cada pessoa paga?','Digite o total e o número de pessoas. O resultado aparece na hora.','Dividir conta com gorjeta e valores diferentes'],['Split the bill','Share a bill equally or by different amounts.','Split bill','How much does each person pay?','Enter the total and the number of people for an instant result.','Split a bill with tips or weighted shares'])}
     source=t('Cidades brasileiras','Brazilian cities')+' · <a href="https://github.com/kelvins/municipios-brasileiros" rel="noreferrer">Kelvin S. do Prado</a>. '+t('Outras cidades','Other cities')+' · <a href="https://github.com/datasets/world-cities" rel="noreferrer">GeoNames / DataHub</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '+t('Nomes e regiões normalizados para pesquisa.','Names and regions adapted for search.')
     if roads:
         source+=' '+t('Distâncias rodoviárias de maio de 2024, arredondadas a 200 m. A base usa a mesma estimativa na ida e na volta. Verifique o percurso atual.','May 2024 road estimates, rounded to 200 m. The source uses the same distance in both directions. Check the current route.')+' <a href="https://doi.org/10.5281/zenodo.11400243">Raphael Saldanha</a> · <a href="https://rfsaldanha.github.io/data-projects/brazil_road_distances.html">' + t('Método','Method') + '</a> · OSRM · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.'
@@ -239,6 +243,9 @@ for en in (0,1):
     tool('energia',energy(),t(['Volts, watts e consumo','V mede a tensão e W mede a potência. Um aparelho que consome 1.500 W por 20 minutos por dia usa 15 kWh em 30 dias, tanto em 127 V quanto em 220 V, se mantiver a mesma potência.','A potência pode variar no uso. Para uma geladeira ou ar-condicionado, prefira o consumo medido no período. O custo é o total de kWh multiplicado pela tarifa, sem cobranças fixas.'],['Volts, watts and energy','Volts measure voltage. Watts measure power. Using 1,500 W for 20 minutes a day for 30 days uses 15 kWh at either 120 or 230 V if the actual power stays the same.','Appliances may cycle on and off. For air conditioners or refrigerators, measured consumption is more reliable. Costs use your rate per kWh and exclude fixed charges.']))
     tool('conta',split(),t(['Como ficam os centavos?','Ao dividir R$ 100 entre três pessoas, uma paga R$ 33,34 e as outras pagam R$ 33,33 cada. A soma bate com a conta.','Para dividir por participação, use pesos. Em uma conta de R$ 80 com pesos 2, 1 e 1, as três pessoas pagam R$ 40, R$ 20 e R$ 20.'],['What about leftover cents?','For $100 split three ways, one person pays $33.34 and the other two pay $33.33 each. The shares always add up to the total.','For unequal shares on an $80 bill, weights of 2, 1 and 1 result in payments of $40, $20 and $20.']))
     donate()
+    for key in catalog:
+        if not (out/paths[key][en]/'index.html').is_file():
+            raise RuntimeError('Missing utility page for '+key)
 if policy['indexing']:
     (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{origin}{url(k,i)}</loc></url>\n' for k in paths if k!='apoie' for i in (0,1))+'</urlset>\n')
-print('Minuto Util | 14 pages | PT + EN | optional road data',roads)
+print(f'Minuto Util | {len(paths)*2} pages | PT + EN | optional road data',roads)

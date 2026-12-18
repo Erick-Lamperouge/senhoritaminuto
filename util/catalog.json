@@ -1,0 +1,107 @@
+{
+  "viagem": {
+    "keywords": "gasolina álcool etanol km litro rota carro fuel mileage driving",
+    "pt-BR": {
+      "slug": "viagem",
+      "name": "Custo da viagem",
+      "description": "Calcule combustível, pedágios e o valor por pessoa.",
+      "action": "Calcular viagem",
+      "title": "Quanto vou gastar na viagem?",
+      "lead": "Use a distância de ida ou consulte um trajeto entre cidades.",
+      "searchTitle": "Calculadora de combustível e custo de viagem"
+    },
+    "en": {
+      "slug": "trip",
+      "name": "Trip cost",
+      "description": "Estimate fuel, tolls and the cost per person.",
+      "action": "Plan a trip",
+      "title": "How much will my trip cost?",
+      "lead": "Enter a one-way distance or look up a route between cities.",
+      "searchTitle": "Fuel and road trip cost calculator"
+    }
+  },
+  "converter": {
+    "keywords": "compressão diminuir foto imagem word docx pdf png jpg jpeg webp compress shrink image",
+    "pt-BR": {
+      "slug": "converter",
+      "name": "Converter arquivos",
+      "description": "Junte ou reduza PDFs e converta fotos e documentos no seu aparelho.",
+      "action": "Converter arquivo",
+      "title": "Converter arquivos",
+      "lead": "Escolha um arquivo, defina o formato de saída e baixe a nova cópia.",
+      "searchTitle": "Conversor de PDF, Word e imagens no navegador"
+    },
+    "en": {
+      "slug": "convert",
+      "name": "Convert files",
+      "description": "Merge or shrink PDFs and convert images and documents on your device.",
+      "action": "Convert a file",
+      "title": "Convert files",
+      "lead": "Choose a file, select the output format and download your new copy.",
+      "searchTitle": "PDF, Word and image converter in your browser"
+    }
+  },
+  "precos": {
+    "keywords": "mercado desconto oferta pacote kg litro grocery shopping",
+    "pt-BR": {
+      "slug": "precos",
+      "name": "Comparar preços",
+      "description": "Descubra qual embalagem sai mais em conta.",
+      "action": "Comparar",
+      "title": "Qual embalagem compensa?",
+      "lead": "Compare pelo preço por quilo, litro ou unidade.",
+      "searchTitle": "Comparador de preços por kg, litro ou unidade"
+    },
+    "en": {
+      "slug": "prices",
+      "name": "Compare prices",
+      "description": "See which package is the better deal.",
+      "action": "Compare",
+      "title": "Which pack costs less?",
+      "lead": "Compare prices per kilogram, liter or item.",
+      "searchTitle": "Compare prices by weight, volume or unit"
+    }
+  },
+  "energia": {
+    "keywords": "eletricidade watts kwh consumo power electricity",
+    "pt-BR": {
+      "slug": "energia",
+      "name": "Gasto de energia",
+      "description": "Veja quanto um aparelho custa na conta de luz.",
+      "action": "Calcular gasto",
+      "title": "Quanto o aparelho gasta?",
+      "lead": "Use a etiqueta do aparelho e o preço do kWh da sua conta de luz.",
+      "searchTitle": "Calculadora de consumo de energia elétrica em kWh"
+    },
+    "en": {
+      "slug": "energy",
+      "name": "Energy cost",
+      "description": "Estimate how much an appliance costs to run.",
+      "action": "Estimate cost",
+      "title": "What does my appliance cost?",
+      "lead": "Use the appliance label and your electricity rate per kWh.",
+      "searchTitle": "Appliance electricity usage and cost calculator"
+    }
+  },
+  "conta": {
+    "keywords": "restaurante pessoas pagamento tip restaurant dinner",
+    "pt-BR": {
+      "slug": "conta",
+      "name": "Dividir a conta",
+      "description": "Divida o valor com ou sem gorjeta.",
+      "action": "Dividir conta",
+      "title": "Quanto cada pessoa paga?",
+      "lead": "Digite o total e o número de pessoas. O resultado aparece na hora.",
+      "searchTitle": "Dividir conta com gorjeta e valores diferentes"
+    },
+    "en": {
+      "slug": "split",
+      "name": "Split the bill",
+      "description": "Share the total with or without a tip.",
+      "action": "Split the bill",
+      "title": "How much does each person pay?",
+      "lead": "Enter the total and the number of people for an instant result.",
+      "searchTitle": "Split a bill with tips or weighted shares"
+    }
+  }
+}

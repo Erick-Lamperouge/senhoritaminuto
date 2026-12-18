@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Mascot from './Mascot.astro';
 import ToolboxMascot from './ToolboxMascot.astro';
+import catalog from '../../util/catalog.json';
 import policy from '../../blog-engine.lock.json';
 import '../styles/blog-catalog.css';
 const en = Astro.props.english === true;
@@ -13,14 +14,10 @@ const site = 'https://senhoritaminuto.com.br';
 const canonical = site + base;
 const title = t('Minuto Útil — ferramentas gratuitas para o dia a dia','Minuto Útil — free everyday tools');
 const description=t('Calcule viagens e consumo de energia, compare preços, converta arquivos e divida a conta. Ferramentas gratuitas da Senhorita Minuto.','Estimate travel and energy costs, compare prices, convert files and split bills. Free tools by Senhorita Minuto.');
-const entries=[
- ['viagem','trip',t('Custo da viagem','Trip cost'),t('Calcule combustível, pedágios e o valor por pessoa.','Estimate fuel, tolls and the cost per person.'),t('Calcular viagem','Plan a trip'),'gasolina álcool etanol km litro rota carro fuel mileage driving'],
- ['converter','convert',t('Converter arquivos','Convert files'),t('Junte ou reduza PDFs e converta fotos e documentos no seu aparelho.','Merge or shrink PDFs and convert images and documents on your device.'),t('Converter arquivo','Convert a file'),'compressão diminuir foto imagem word docx pdf png jpg jpeg webp compress shrink image'],
- ['precos','prices',t('Comparar preços','Compare prices'),t('Descubra qual embalagem sai mais em conta.','See which package is the better deal.'),t('Comparar','Compare'),'mercado desconto oferta pacote kg litro grocery shopping'],
- ['energia','energy',t('Gasto de energia','Energy cost'),t('Veja quanto um aparelho custa na conta de luz.','Estimate how much an appliance costs to run.'),t('Calcular gasto','Estimate cost'),'eletricidade watts kwh consumo power electricity'],
- ['conta','split',t('Dividir a conta','Split the bill'),t('Divida o valor com ou sem gorjeta.','Share the total with or without a tip.'),t('Dividir conta','Split the bill'),'restaurante pessoas pagamento tip restaurant dinner']
-];
-const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,inLanguage:lang,author:{'@type':'Person',name:'Erick Lamperouge'},mainEntity:{'@type':'ItemList',itemListElement:entries.map((item,i)=>({'@type':'ListItem',position:i+1,name:item[2],url:canonical+item[en?1:0]+'/'}))}};
+const entries=Object.entries(catalog).map(([key,entry])=>({
+  key,keywords:entry.keywords,...entry[en?'en':'pt-BR']
+}));
+const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,inLanguage:lang,author:{'@type':'Person',name:'Erick Lamperouge'},mainEntity:{'@type':'ItemList',itemListElement:entries.map((item,i)=>({'@type':'ListItem',position:i+1,name:item.name,url:canonical+item.slug+'/'}))}};
 ---
 <BaseLayout {title} {description} {lang}>
   <Fragment slot="head">
@@ -53,11 +50,11 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
     </div>
     <p hidden role="status" id="tool-none">{t('Não encontrei essa ferramenta. Tente outra palavra.','No matching tool. Try another word.')}</p>
     <nav class="tool-shelf" aria-label={t('Ferramentas','Tools')}>
-      {entries.map((item,i)=><a class="tool" data-search={item[5]} href={base+item[en?1:0]+'/'}>
-        <img src={'/util/art/'+item[0]+'.svg'} alt="" width="110" height="82"/>
+      {entries.map(item=><a class="tool" data-search={item.keywords} href={base+item.slug+'/'}>
+        <img src={'/util/art/'+item.key+'.svg'} alt="" width="110" height="82"/>
         <div>
-          <h3>{item[2]}</h3><p>{item[3]}</p>
-          <span class="action-name"><span>{item[4]}</span><span aria-hidden="true">→</span></span>
+          <h3>{item.name}</h3><p>{item.description}</p>
+          <span class="action-name"><span>{item.action}</span><span aria-hidden="true">→</span></span>
         </div>
       </a>)}
     </nav>
