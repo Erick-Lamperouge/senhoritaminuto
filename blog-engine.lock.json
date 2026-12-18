@@ -3,12 +3,12 @@
   "stage": "publication",
   "core": {
     "repository": "Erick-Lamperouge/estrutura-dos-blogs",
-    "commit": "c0a8e5ed202897ef06ba99c19713dd1c5a2707da",
-    "ci": 50158289655
+    "commit": "7d8666c93f1ba9578ab29c50f0063a0de2c332a1",
+    "ci": 50281997593
   },
   "editorial": {
     "repository": "Erick-Lamperouge/futebolando",
-    "commit": "87c333e504d638fa06101192682920bd923f826e"
+    "commit": "4f1c40c0850dc7357eed7485977f66a38409bbc3"
   },
   "portalBaseline": "8276ed61ccac18fa62a703e47ad64de6b8f9d622",
   "policy": {
