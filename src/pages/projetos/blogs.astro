@@ -28,13 +28,13 @@ import '../../styles/blog-catalog.css';
         <p id="blog-search-empty" role="status" data-i18n="blogs.empty" hidden>Nenhum blog corresponde à pesquisa.</p>
       </div>
       <div class="catalog-grid">
-        {availableBlogs.map(entry=><article class="catalog-card" data-blog-entry data-search={entry.search}>
-          <div class="catalog-art" aria-hidden="true"><svg viewBox="0 0 600 220" fill="none"><rect x="30" y="20" width="540" height="180" rx="4" stroke="#70a98b" stroke-width="2"/><path d="M300 20v180M30 67h76v86H30m540-86h-76v86h76" stroke="#70a98b" stroke-width="2"/><circle cx="300" cy="110" r="40" stroke="#70a98b" stroke-width="2"/><path d="M90 159 205 88 350 143 481 54" stroke="#22c55e" stroke-width="4" stroke-dasharray="9 8"/>{[[90,159],[205,88],[350,143],[481,54]].map(([x,y])=><circle cx={x} cy={y} r="9" fill="#eaf5ea"/>)}</svg></div>
+        {availableBlogs.map(entry=><article class="catalog-card" data-blog-entry data-blog-id={entry.id} data-search={entry.search}>
+          <div class="catalog-art" aria-hidden="true">{entry.id==='orif'?<img src="/orif/estreia.svg" width="600" height="220" alt="" loading="lazy"/>:<svg viewBox="0 0 600 220" fill="none"><rect x="30" y="20" width="540" height="180" rx="4" stroke="#70a98b" stroke-width="2"/><path d="M300 20v180M30 67h76v86H30m540-86h-76v86h76" stroke="#70a98b" stroke-width="2"/><circle cx="300" cy="110" r="40" stroke="#70a98b" stroke-width="2"/><path d="M90 159 205 88 350 143 481 54" stroke="#22c55e" stroke-width="4" stroke-dasharray="9 8"/>{[[90,159],[205,88],[350,143],[481,54]].map(([x,y])=><circle cx={x} cy={y} r="9" fill="#eaf5ea"/>)}</svg>}</div>
           <div class="catalog-card-copy">
-            <span class="eyebrow" data-i18n={entry.topicKey}>{entry.topic}</span><span class="catalog-status" data-i18n={entry.status==='published'?'blogs.published':'blogs.status'}>{entry.status==='published'?'PUBLICADO':'PRÉVIA EDITORIAL'}</span>
+            <span class="eyebrow" data-i18n={entry.topicKey}>{entry.topic}</span><span class="catalog-status" data-i18n={entry.badgeKey??(entry.status==='published'?'blogs.published':'blogs.status')}>{entry.badge??(entry.status==='published'?'PUBLICADO':'PRÉVIA EDITORIAL')}</span>
             <h3>{entry.name}<span>.</span></h3>
             <p data-i18n={entry.descriptionKey}>{entry.description}</p>
-            <div class="catalog-actions"><a class="button primary" href={entry.href} data-i18n="blogs.open">Conhecer o Futebolando</a><a class="button secondary" href={entry.englishHref} data-i18n="blogs.english">Edição em inglês</a></div>
+            <div class="catalog-actions"><a class="button primary" href={entry.href} data-i18n={entry.openKey??'blogs.open'}>{entry.open??'Conhecer o Futebolando'}</a><a class="button secondary" href={entry.englishHref} data-i18n="blogs.english">Edição em inglês</a></div>
           </div>
         </article>)}
       </div>

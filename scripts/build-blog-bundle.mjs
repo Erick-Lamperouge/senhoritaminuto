@@ -48,6 +48,7 @@ function copyTree(from,to){
 }
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));
 execFileSync('python3',['-B','util/build.py'],{cwd:root,stdio:'inherit'});
+execFileSync(process.execPath,['orif/build.mjs'],{cwd:root,stdio:'inherit'});
 const robots=path.join(target,'robots.txt');
 assert.equal(readFileSync(robots,'utf8').replaceAll('\r','').trim(),crawlerRules(false));
 if(lock.policy.indexing){
