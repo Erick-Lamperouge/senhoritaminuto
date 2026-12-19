@@ -68,7 +68,7 @@ test('published tool names, actions and paths are unique and complete in each la
   assert.equal(new Set(entries.map(entry=>entry.slug)).size,entries.length);
   for(const item of entries){
    assert.match(item.slug,/^[a-z0-9-]+$/);
-   for(const key of ['name','description','action','lead','title','searchTitle'])assert.ok(item[key].trim());
+   for(const key of ['name','description','action','lead','title','searchTitle','searchDescription'])assert.ok(item[key].trim());
   }
  }
 });

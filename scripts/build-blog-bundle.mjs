@@ -3,6 +3,7 @@ import {readFileSync,readdirSync,existsSync,mkdirSync,copyFileSync,lstatSync,wri
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {portalSitemap} from '../src/config/portal-seo.mjs';
 import {crawlerRules} from './site-health.mjs';
 const root=process.cwd(), core=path.join(root,'.blog-core-source'), editorial=path.join(root,'.blog-editorial-source');
 const lock=JSON.parse(readFileSync('blog-engine.lock.json','utf8'));
@@ -65,6 +66,7 @@ const robots=path.join(target,'robots.txt');
 assert.equal(readFileSync(robots,'utf8').replaceAll('\r','').trim(),crawlerRules(false));
 if(lock.policy.indexing){
   assert.ok(existsSync(path.join(target,'futebolando/sitemap.xml')));
+  writeFileSync(path.join(target,'sitemap.xml'),portalSitemap());
   writeFileSync(robots,crawlerRules(true)+'\n');
 }
 assert.ok(!existsSync(path.join(target,'culinaria-demo')));

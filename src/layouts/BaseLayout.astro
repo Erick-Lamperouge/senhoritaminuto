@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { portalCanonical, SITE_ORIGIN } from '../config/portal-seo.mjs';
 import PortalSky from '../components/PortalSky.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
@@ -11,9 +12,12 @@ interface Props {
 
 const {
   lang = 'pt-BR',
-  title = 'Senhorita Minuto',
-  description = 'Projetos, experiências e ferramentas que misturam criatividade, tecnologia e curiosidade.'
+  title = 'Senhorita Minuto | Ferramentas gratuitas, jogos e blogs',
+  description = 'Converta Word em PDF, calcule o custo de uma viagem e compare preços no Minuto Útil. Conheça também os jogos e os guias de futebol da Senhorita Minuto.'
 } = Astro.props;
+const canonical = portalCanonical(Astro.url.pathname);
+const website = { '@context': 'https://schema.org', '@type': 'WebSite',
+  name: 'Senhorita Minuto', url: SITE_ORIGIN + '/', inLanguage: 'pt-BR' };
 ---
 <!doctype html>
 <html lang={lang}>
@@ -25,6 +29,8 @@ const {
     <meta name="google-adsense-account" content="ca-pub-8963434395358915" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    {Astro.url.pathname === '/' && <script type="application/ld+json" is:inline set:html={JSON.stringify(website)}></script>}
     <link rel="stylesheet" href="/compartilhar.css" />
     <script is:inline src="/compartilhar.js" defer></script>
     <PortalSky />

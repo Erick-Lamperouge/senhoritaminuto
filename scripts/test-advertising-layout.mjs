@@ -18,7 +18,15 @@ try{
  const inventory=JSON.parse(readFileSync('.blog-core-source/v2/review-shots/seo-inventory.json','utf8'));
  const article=inventory.pages.find(page=>page.kind==='article'&&page.locale==='pt-BR');
  assert.ok(article?.path?.startsWith('/futebolando/artigos/'),'Need a visible guide for placement tests');
+ const english=inventory.pages.find(page=>page.kind==='article'&&page.locale==='en');
+ assert.ok(english?.path?.startsWith('/futebolando/en/articles/'));
  const cases=[
+  ['english-article',english.path,1920,1080,2],
+  ['english-article-mobile',english.path,390,844,0],
+  ['football-article-mobile',article.path,390,844,0],
+  ['word-download-excluded','/util/converter/',1920,1080,0],
+  ['word-download-mobile','/util/en/convert/',390,844,0],
+  ['english-support-excluded','/futebolando/en/support/',1920,1080,0],
   ['football-wide','/futebolando/',1920,1080,2],
   ['football-article',article.path,1920,1080,2],
   ['football-english','/futebolando/en/',1920,1080,2],
@@ -45,7 +53,7 @@ try{
   await p.addInitScript(()=>{if(window.top!==window)return;try{localStorage.setItem('senhorita-minuto-welcome-v6','1');}catch{}});
   await p.goto(origin+route,{waitUntil:'networkidle'});
   assert.equal(await p.locator('[data-ad-preview],.adsbygoogle,[data-ad-slot]').count(),0,'No mock or real ad may exist in production HTML');
-  const main=p.locator('main#content');
+  const main=p.locator(route.startsWith('/util/')?'main#principal':'main#content');
   const rect=await main.boundingBox();
   assert.ok(rect,name+' content missing');
   const initial=await p.evaluate(()=>document.documentElement.scrollWidth);
