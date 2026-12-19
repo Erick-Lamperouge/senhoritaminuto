@@ -1,18 +1,25 @@
 # Monetização do Futebolando
 
-## Verificação em 17/12/2026
+## Verificação em 19/12/2026
 
 Em Sites, o domínio `senhoritaminuto.com.br` passou a **Preparando** após a solicitação de revisão. A tela do domínio confirmou a conclusão das etapas iniciais. A entrada antiga de `github.io` tem estado independente. Se o painel abrir nela, selecionar o domínio próprio. Durante a análise, conservar o cadastro e aguardar a decisão. A Central de políticas e a aprovação do site têm funções diferentes.
 
-O painel ainda informava **Não encontrado** para ads.txt no momento da consulta. A linha da raiz coincide com o identificador fornecido pelo AdSense. Os testes de produção consultam o arquivo em HTTPS, conferem a entrada HTTP, a regra de rastreamento em robots.txt e a metatag nas três páginas iniciais. Um redirecionamento HTTP só vale se apontar diretamente para a cópia HTTPS verificada. A regra de rastreamento não altera o `noindex` editorial. Os testes públicos não consultam a conta. A data em `account.checkedAt` indica a última leitura do painel. Atualizar esse registro só com evidência nova do AdSense.
+Em 19/12 o painel mostrou **Autorizado** para ads.txt. Em 17/12 aparecia **Não encontrado**. O domínio segue **Preparando**, com análise solicitada em 17/12. A linha da raiz coincide com o identificador fornecido pelo AdSense. Os testes de produção consultam o arquivo em HTTPS, conferem a entrada HTTP, a regra de rastreamento em robots.txt e a metatag nas três páginas iniciais. Um redirecionamento HTTP só vale se apontar diretamente para a cópia HTTPS verificada. Cada seção mantém sua política de indexação. Os testes públicos não consultam a conta. A data em `account.checkedAt` indica a última leitura do painel. Atualizar esse registro só com evidência nova do AdSense.
 
 As unidades responsivas de display existentes `left_slots` e `right_slots` foram identificadas para as laterais do Futebolando. O gerador do AdSense confirmou o mesmo publisher em ambas. Os IDs públicos ficam na configuração interna do projeto, fora das páginas. Anúncios automáticos desativados. O simulador geométrico continua sem requisições de publicidade. O relatório da compilação separa as pendências do Futebolando dos testes que só serão necessários se o portal também receber anúncios.
 
-Para retomar, consultar Sites, selecionar o domínio próprio e, se o botão estiver disponível, conferir atualizações do ads.txt. Revisar os itens aplicáveis da lista abaixo antes de incorporar o código aos modelos. Evitar novas unidades duplicadas. Não enviar dados pessoais ou fiscais ao repositório.
+Para retomar, consultar Sites e selecionar o domínio próprio. Conservar o arquivo autorizado. Revisar os itens aplicáveis da lista abaixo antes de incorporar o código aos modelos. Evitar novas unidades duplicadas. Não enviar dados pessoais ou fiscais ao repositório.
 
 - [Como o Google rastreia o arquivo ads.txt](https://support.google.com/adsense/answer/7679060?hl=pt-BR)
 - [Como verificar atualizações do ads.txt](https://support.google.com/adsense/answer/12171612?hl=pt-BR)
 - [Dimensionamento de unidades responsivas](https://support.google.com/adsense/answer/9183363?hl=pt-BR)
+
+## Revisão de publicação
+
+- O aviso de privacidade atual descreve o site sem anúncios. Antes de ativar um fornecedor, atualizar o aviso e a transparência nas duas línguas. Explicar o uso de cookies, identificadores e endereço IP, os destinatários e como revisar uma escolha.
+- Definir como coletar e respeitar as escolhas em cada região atendida, incluindo o requisito de CMP certificada pelo Google onde aplicável. Até concluir a revisão, manter o carregador ausente. Em testes, inspecionar também a navegação antes de uma escolha, após recusa e após revogação.
+- Conferir os termos do GitHub Pages quanto à finalidade da hospedagem antes de habilitar monetização. O estado do painel de anúncios não resolve essa análise.
+- O ensaio cobre as duas línguas, a capa, artigos, páginas de apoio e o conversor. Manter downloads, contribuições e telas pequenas livres de anúncios. Os testes usam caixas inertes e verificam se houve tentativa de requisição a redes de publicidade.
 
 ## Histórico da preparação em 11/12/2026
 

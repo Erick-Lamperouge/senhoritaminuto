@@ -2,6 +2,7 @@
 import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { SITE_ORIGIN, PORTAL_PATHS, portalSitemap, portalCanonical } from '../src/config/portal-seo.mjs';
 import catalog from '../util/catalog.json' with {type:'json'};
 
 const utilityRoutes = ['pt-BR','en'].map(lang=>({
@@ -9,13 +10,13 @@ const utilityRoutes = ['pt-BR','en'].map(lang=>({
   tools:Object.values(catalog).map(item=>item[lang].slug+'/')
 }));
 
-export const SITE_ORIGIN = 'https://senhoritaminuto.com.br';
+export { SITE_ORIGIN };
 export const ADSENSE_PUBLISHER = 'pub-8963434395358915';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 export function crawlerRules(indexing) {
   const base='User-agent: *\nAllow: /ads.txt';
-  return indexing ? base+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml\nSitemap: '+SITE_ORIGIN+'/util/sitemap.xml' : base;
+  return indexing ? base+'\n\nSitemap: '+SITE_ORIGIN+'/futebolando/sitemap.xml\nSitemap: '+SITE_ORIGIN+'/util/sitemap.xml\nSitemap: '+SITE_ORIGIN+'/sitemap.xml' : base;
 }
 
 // Parse only the exact, locally generated RSS item links. Never visit arbitrary feed URLs.
@@ -66,7 +67,7 @@ export function defaultChecks(policy) {
   const project=['data-sm-clock','data-sm-space="portal"'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
   const checks = [
-    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','/util/','data-sm-clock','data-sm-space="home"'] },
+    { path: '/', kind: 'html', publisherMeta: true, markers: ['Senhorita Minuto','href="/util/converter/"','application/ld+json','/util/','data-sm-clock','data-sm-space="home"'] },
     ...[['scratch','scratchCat'],['fernando','fernandoInline'],['jack-up','jack-character']].map(([slug,mascot])=>({
       path:'/projetos/'+slug+'/',kind:'html',markers:[...project,'id="'+mascot+'"','id="mascotButton"']
     })),
@@ -90,6 +91,8 @@ export function defaultChecks(policy) {
       const markers=['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"','data-share-page','/compartilhar.js'];
       if(!name) markers.push(...project,'trena-character','mascotButton','data-utility-language');
       else markers.push('id="help-content"','id="privacy-content"');
+      if(name==='converter/') markers.push('Converter Word em PDF e juntar PDFs | Senhorita Minuto','Como converter Word em PDF');
+      if(name==='convert/') markers.push('Convert Word to PDF and merge PDFs | Senhorita Minuto','How to convert Word to PDF');
       if(name===support) markers.push('data-support-qr="xrp"','data-copy="pix"');
       else markers.push('data-util-ad');
       checks.push({path:base+name,kind:'html',language:lang,markers});
@@ -99,6 +102,7 @@ export function defaultChecks(policy) {
     for(const sub of pages)checks.push({path:base+sub,kind:'html',language,publisherMeta:true,markers:['Orif','Erick Lamperouge','href="'+SITE_ORIGIN+base+sub+'"',...(!sub?['data-orif-ad','id="resenhas"']:sub==='apoie/'||sub==='support/'?['data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"','data-copy="pix"']:['/privacidade/'])]});
   }
   if (policy.indexing) checks.push(
+    { path: '/sitemap.xml', kind:'portal-map' },
     { path: '/util/sitemap.xml', kind:'utilities-map' },
     { path: '/futebolando/sitemap.xml', kind: 'sitemap' },
     { path: '/futebolando/feed.xml', kind: 'rss', language:'pt-BR' },
@@ -154,6 +158,10 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
     }
     return problems;
   }
+  if (spec.kind === 'portal-map') {
+    if (response.text.trim() !== portalSitemap().trim()) problems.push('Mapa do portal divergente');
+    return problems;
+  }
   if (spec.kind === 'sitemap') {
     if (!/<urlset\b/i.test(response.text) || !response.text.includes(`${SITE_ORIGIN}/futebolando/`)) problems.push('Sitemap ausente ou inesperado');
     return problems;
@@ -169,9 +177,12 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
   }
   for (const marker of spec.markers ?? []) if (!response.text.includes(marker)) problems.push(`Conteúdo esperado ausente: ${marker}`);
   if (spec.language && attribute(response.text.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang') !== spec.language) problems.push('Idioma da página incorreto');
+  if (spec.blog || portalCanonical(spec.path) || spec.path.startsWith('/util/')) {
+    const links = (response.text.match(/<link\b[^>]*>/gi) ?? []).filter(tag => attribute(tag, 'rel') === 'canonical');
+    if (links.length !== 1 || attribute(links[0], 'href') !== SITE_ORIGIN + spec.path) problems.push('URL canonical incorreta');
+    if (policy.indexing && PORTAL_PATHS.includes(spec.path) && /<meta\b[^>]*\bnoindex\b/i.test(response.text)) problems.push('Portal com noindex');
+  }
   if (spec.blog) {
-    const canonical = (response.text.match(/<link\b[^>]*>/gi) ?? []).find(tag => attribute(tag, 'rel') === 'canonical');
-    if (attribute(canonical ?? '', 'href') !== `${SITE_ORIGIN}${spec.path}`) problems.push('URL canonical incorreta');
     const robots = (response.text.match(/<meta\b[^>]*>/gi) ?? []).find(tag => attribute(tag, 'name')?.toLowerCase() === 'robots');
     const noindex = /(?:^|[\s,])noindex(?:$|[\s,])/i.test(attribute(robots ?? '', 'content') ?? '');
     if (!policy.indexing && !noindex) problems.push('noindex ausente na fase sem indexação');
@@ -246,7 +257,7 @@ export async function selfTest() {
       response.writeHead(200, { 'content-type': 'application/json' });
       response.end(request.url === '/invalid-build.json' ? '<html>Erro</html>' : JSON.stringify(request.url === '/stale-build.json' ? { ...build, coreCommit: '4'.repeat(40) } : build)); return;
     }
-    response.writeHead(200, { 'content-type': 'text/html' }); response.end('<html lang="pt-BR">Senhorita Minuto</html>');
+    response.writeHead(200, { 'content-type': 'text/html' }); response.end('<html lang="pt-BR"><head><link rel="canonical" href="https://senhoritaminuto.com.br/"></head>Senhorita Minuto</html>');
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -282,6 +293,10 @@ export async function selfTest() {
     for(const location of [null,'https://example.org/ads.txt',SITE_ORIGIN+'/',httpAds.path]){
       assert.ok(inspect(httpAds,{status:301,location},options).length);
     }
+    const rootMap = {path:'/sitemap.xml',kind:'portal-map'};
+    const xml = {status:200,url:SITE_ORIGIN+rootMap.path,text:portalSitemap()};
+    assert.deepEqual(inspect(rootMap,xml,options),[]);
+    assert.ok(inspect(rootMap,{...xml,text:xml.text.replace('/projetos/scratch/','/orif/')},options).length);
     const google = defaultChecks(options.policy).find(item => item.kind === 'search-console');
     const verification = {status:200,url:SITE_ORIGIN+google.path,text:'google-site-verification: '+google.path.slice(1)};
     assert.deepEqual(inspect(google,verification,options),[]);
@@ -310,6 +325,19 @@ async function main() {
   if (expectedCommit && !/^[a-f0-9]{40}$/i.test(expectedCommit)) throw new Error('--expected-commit exige o SHA completo de 40 caracteres');
   const expectedBuild = { coreCommit: lock.core.commit, editorialCommit: lock.editorial.commit, ...(expectedCommit ? { portalCommit: expectedCommit } : {}) };
   const report = await runHealth({ origin: valueAfter('--base-url') ?? SITE_ORIGIN, policy: lock.policy, expectedBuild });
+  // Observe alternate addresses, without following redirects or treating a 200 as HTTPS enforcement.
+  if (report.origin === SITE_ORIGIN) {
+    report.converterEntries = [];
+    const preferred=SITE_ORIGIN+'/util/converter/';
+    for (const url of [preferred.replace('https:', 'http:'), preferred.slice(0,-1)]) {
+      try {
+        const r=await fetchText(url,{redirect:'manual'});
+        const destination=r.location ? new URL(r.location,url).href : null;
+        report.converterEntries.push({url,status:r.status,redirectsToPreferred:destination===preferred && [301,302,307,308].includes(r.status)});
+      } catch { report.converterEntries.push({url,status:null,redirectsToPreferred:false}); }
+    }
+    console.log('Converter entry checks',JSON.stringify(report.converterEntries));
+  }
   const directory = path.resolve(valueAfter('--out-dir') ?? 'maintenance-reports');
   await mkdir(directory, { recursive: true });
   await writeFile(path.join(directory, 'site-health.json'), JSON.stringify(report, null, 2) + '\n');

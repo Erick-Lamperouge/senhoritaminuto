@@ -8,7 +8,8 @@
       "action": "Calcular viagem",
       "title": "Quanto vou gastar na viagem?",
       "lead": "Use a distância de ida ou consulte um trajeto entre cidades.",
-      "searchTitle": "Calculadora de combustível e custo de viagem"
+      "searchTitle": "Calculadora de combustível e custo de viagem",
+      "searchDescription": "Calcule o gasto com gasolina ou etanol, inclua os pedágios e divida a viagem por pessoa. Use a distância em km ou escolha a origem e o destino."
     },
     "en": {
       "slug": "trip",
@@ -17,7 +18,8 @@
       "action": "Plan a trip",
       "title": "How much will my trip cost?",
       "lead": "Enter a one-way distance or look up a route between cities.",
-      "searchTitle": "Fuel and road trip cost calculator"
+      "searchTitle": "Fuel and road trip cost calculator",
+      "searchDescription": "Estimate fuel cost, add tolls and split your trip cost per person. Enter a distance or choose a start and end point."
     }
   },
   "converter": {
@@ -28,8 +30,9 @@
       "description": "Junte ou reduza PDFs e converta fotos e documentos no seu aparelho.",
       "action": "Converter arquivo",
       "title": "Converter arquivos",
-      "lead": "Escolha um arquivo, defina o formato de saída e baixe a nova cópia.",
-      "searchTitle": "Conversor de PDF, Word e imagens no navegador"
+      "lead": "De Word (.docx) para PDF, a conversão preserva só o texto, sem imagens nem formatação.",
+      "searchTitle": "Converter Word em PDF e juntar PDFs",
+      "searchDescription": "Converta o texto de um Word (.docx) em PDF, junte ou reduza PDFs e converta imagens no navegador. Os arquivos ficam no seu aparelho."
     },
     "en": {
       "slug": "convert",
@@ -37,8 +40,9 @@
       "description": "Merge or shrink PDFs and convert images and documents on your device.",
       "action": "Convert a file",
       "title": "Convert files",
-      "lead": "Choose a file, select the output format and download your new copy.",
-      "searchTitle": "PDF, Word and image converter in your browser"
+      "lead": "Word (.docx) to PDF keeps the text only. Images and formatting are omitted.",
+      "searchTitle": "Convert Word to PDF and merge PDFs",
+      "searchDescription": "Convert the text of a Word file (.docx) to PDF, merge or compress PDFs and convert images in your browser. Files stay on your device."
     }
   },
   "precos": {
@@ -50,7 +54,8 @@
       "action": "Comparar",
       "title": "Qual embalagem compensa?",
       "lead": "Compare pelo preço por quilo, litro ou unidade.",
-      "searchTitle": "Comparador de preços por kg, litro ou unidade"
+      "searchTitle": "Comparador de preços por kg, litro ou unidade",
+      "searchDescription": "Descubra qual embalagem vale mais a pena. Compare o preço por quilo, litro ou unidade e inclua descontos e promoções."
     },
     "en": {
       "slug": "prices",
@@ -59,7 +64,8 @@
       "action": "Compare",
       "title": "Which pack costs less?",
       "lead": "Compare prices per kilogram, liter or item.",
-      "searchTitle": "Compare prices by weight, volume or unit"
+      "searchTitle": "Compare prices by weight, volume or unit",
+      "searchDescription": "Compare package prices per unit, by weight or by volume. Factor in discounts and multi-buy offers to find the lowest unit price."
     }
   },
   "energia": {
@@ -71,7 +77,8 @@
       "action": "Calcular gasto",
       "title": "Quanto o aparelho gasta?",
       "lead": "Use a etiqueta do aparelho e o preço do kWh da sua conta de luz.",
-      "searchTitle": "Calculadora de consumo de energia elétrica em kWh"
+      "searchTitle": "Calculadora de consumo de energia elétrica em kWh",
+      "searchDescription": "Calcule quantos kWh um aparelho consome e estime o custo mensal na conta de luz com a potência em watts, o tempo de uso e a tarifa."
     },
     "en": {
       "slug": "energy",
@@ -80,7 +87,8 @@
       "action": "Estimate cost",
       "title": "What does my appliance cost?",
       "lead": "Use the appliance label and your electricity rate per kWh.",
-      "searchTitle": "Appliance electricity usage and cost calculator"
+      "searchTitle": "Appliance electricity usage and cost calculator",
+      "searchDescription": "Use appliance wattage, hours of use and your electricity rate to estimate monthly power consumption in kWh and the cost on your bill."
     }
   },
   "conta": {
@@ -92,7 +100,8 @@
       "action": "Dividir conta",
       "title": "Quanto cada pessoa paga?",
       "lead": "Digite o total e o número de pessoas. O resultado aparece na hora.",
-      "searchTitle": "Dividir conta com gorjeta e valores diferentes"
+      "searchTitle": "Dividir conta com gorjeta e valores diferentes",
+      "searchDescription": "Divida a conta com gorjeta ou taxa de serviço. Calcule partes iguais ou valores diferentes por pessoa sem perder centavos no arredondamento."
     },
     "en": {
       "slug": "split",
@@ -101,7 +110,8 @@
       "action": "Split the bill",
       "title": "How much does each person pay?",
       "lead": "Enter the total and the number of people for an instant result.",
-      "searchTitle": "Split a bill with tips or weighted shares"
+      "searchTitle": "Split a bill with tips or weighted shares",
+      "searchDescription": "Split a bill equally or by individual shares. Add the tip and see how much each person owes, with rounding that keeps the total exact."
     }
   }
 }

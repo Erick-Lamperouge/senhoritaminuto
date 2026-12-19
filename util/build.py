@@ -63,7 +63,7 @@ def page(k,content,title,desc):
     link=url(k)
     lang=t('pt-BR','en')
     public=policy['indexing'] and k!='apoie'
-    name=title+' · Minuto Útil'
+    name=title+(' | Senhorita Minuto' if k=='converter' else ' · Minuto Útil')
     data={'@context':'https://schema.org','@type':'WebApplication' if k!='apoie' else 'WebPage','name':name,'url':origin+link,'description':desc,'inLanguage':lang,'author':{'@type':'Person','name':'Erick Lamperouge','url':'https://github.com/Erick-Lamperouge'}}
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
     scripts=['site']+(['calc',k] if calculators else ['formats','documents','convert'] if k=='converter' else [])
@@ -126,6 +126,19 @@ def heading(k,h,d):
     <div class="tool-nav"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a>
     <div data-share-page></div></div>
     <div class="tool-intro"><div><h1>{h}</h1><p>{d}</p></div><span class="tool-mark" aria-hidden="true">{mark}</span></div></div>'''
+def word_guide():
+    heading=t("Como converter Word em PDF","How to convert Word to PDF")
+    steps=t([
+        'Clique em <strong>Escolher arquivos</strong> e selecione um documento .docx. Se tiver um .doc antigo, salve uma cópia como .docx no Word antes de começar.',
+        'Confira a opção <strong>Converter em PDF (só texto)</strong> e clique em <strong>Converter para PDF</strong>.',
+        'Clique em <strong>Baixar PDF</strong> e confira o texto. Guarde o original para manter imagens, tabelas e paginação.'
+    ],[
+        'Select <strong>Choose files</strong> and pick one .docx document. For an older .doc file, first save a copy as .docx in Word.',
+        'Check that <strong>Convert to PDF (text only)</strong> is selected and click <strong>Convert to PDF</strong>.',
+        'Click <strong>Download PDF</strong> and check the text. Keep the original for images, tables and page layout.'
+    ])
+    return f'<section class="guide" id="word-pdf"><h2>{heading}</h2><ol>'+''.join('<li>'+step+'</li>' for step in steps)+'</ol></section>'
+
 def tool(k,form,guide):
     info=catalog[k][t('pt-BR','en')]
     name,cta,title,lead=(esc(info[field]) for field in ('name','action','title','lead'))
@@ -144,8 +157,9 @@ def tool(k,form,guide):
     {top}{form}{actions}</form>{answer}</div>
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
+    {word_guide() if conv else ''}
     <section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
-    page(k,content,info['searchTitle'],info['lead']+' '+info['description'])
+    page(k,content,info['searchTitle'],info['searchDescription'])
 
 def trip():
     system=select('system',t('Medidas','Units'),{'km':'km · km/L','l100':'km · L/100 km','mi':'mi · mpg (US)','uk':'mi · mpg (UK)'})

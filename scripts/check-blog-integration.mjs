@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {publicationPlan} from '../.blog-core-source/v2/src/lib/publication-plan.mjs';
 import {articleListing} from '../.blog-core-source/v2/src/lib/articles.mjs';
 import {rankHighlights} from '../.blog-core-source/v2/src/lib/highlights.mjs';
+import {PORTAL_PATHS,portalSitemap,portalCanonical} from '../src/config/portal-seo.mjs';
 import {sportsView} from '../.blog-core-source/v2/src/lib/sports-centre.mjs';
 const read=p=>readFileSync(p), text=p=>readFileSync(p,'utf8');
 const lock=JSON.parse(text('blog-engine.lock.json'));
@@ -19,6 +20,7 @@ const check=(name,fn)=>{fn();console.log('PASS '+name)};
 check('portal source protection',()=>{
  const changes=execFileSync('git',['diff','--name-only',lock.portalBaseline,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
  const allow=new Set(['scripts/topic-interest.mjs','test/topic-interest.test.mjs','docs/OPERACAO-20261217.md','.gitignore','package.json','blog-engine.lock.json','scripts/check-blog-integration.mjs','scripts/build-blog-bundle.mjs','scripts/test-blog-portal-browser.mjs','.github/workflows/blog-integration-ci.yml','.github/workflows/deploy.yml','docs/BLOG-INTEGRATION.md','src/pages/index.astro','src/pages/projetos/blogs.astro','src/components/ArchiveMascot.astro','src/scripts/i18n.js','src/styles/blog-catalog.css','src/components/BlogSelector.astro','src/components/CatalogIcon.astro','src/config/blog-catalog.mjs','src/scripts/blog-selector.mjs','src/scripts/mascot.js','src/scripts/mascot/portals.js','test/portfolio.test.mjs','docs/PORTFOLIO-AUDIT.md','README.md','TESTE-REGRESSAO.md','src/components/JackMascot.astro','src/pages/projetos/jack-up.astro','src/styles/project-mascot.css','src/scripts/mascot/project-dialogue.js','src/scripts/mascot/timers.js','test/mascot.test.mjs','scripts/check-public-surface.mjs','docs/SECURITY.md','src/scripts/mascot/speech.js','src/components/ScratchCat.astro','src/components/FernandoInline.astro','src/components/FernandoTribute.astro','src/pages/projetos/scratch.astro','src/scripts/mascot/progress.js','src/scripts/mascot/audio.js','src/config/portfolio.mjs','src/scripts/portfolio-search.mjs','src/components/ProjectEmbed.astro','src/scripts/mascot/project-scenes.js','docs/MASCOT-SCENES.md','src/layouts/BaseLayout.astro','src/components/Header.astro','src/components/ProjectCard.astro','src/components/SiteFooter.astro','src/components/ExternalArrow.astro','src/styles/editorial-layout.css','src/pages/projetos/fernando.astro','docs/EDITORIAL-DESIGN.md','src/styles/mascot.css','src/scripts/mascot/flight.js','test/mascot-motion.test.mjs','scripts/test-mascot-transitions.mjs','public/ads.txt','scripts/read-blog-pins.mjs','scripts/prepare-blog-sources.mjs','scripts/site-health.mjs','scripts/editorial-watch.mjs','config/editorial-sources.json','.github/workflows/site-maintenance.yml','docs/OPERACAO-FUTEBOLANDO.md','docs/FECHAMENTO-20261210.md','wrangler.jsonc','src/pages/404.astro','package-lock.json','src/scripts/mascot/interaction.js','test/mascot-interaction.test.mjs','docs/MASCOT-AUDIT-20261211.md','public/assets/props/scratch-portal.png','public/assets/props/scratch-wand.png','config/advertising-readiness.json','scripts/advertising-readiness.mjs','scripts/test-advertising-layout.mjs','test/advertising-readiness.test.mjs','src/pages/privacidade.astro','docs/ADSENSE-READINESS.md']);
+ allow.add('src/config/portal-seo.mjs');
  allow.add('public/robots.txt');
  allow.add('public/googleb2ff2a35af2be8d3.html');
  for (const file of [
@@ -70,6 +72,24 @@ check('portal source protection',()=>{
   "test/util.test.mjs"
 ]) allow.add(file);
  assert.ok(changes.every(p=>allow.has(p)),'Unexpected paths: '+changes.filter(p=>!allow.has(p)).join(', '));
+});
+check('each public portal page and converter has one canonical URL',()=>{
+ assert.equal(existsSync('dist/sitemap.xml'),lock.policy.indexing);
+ if(lock.policy.indexing)assert.equal(text('dist/sitemap.xml'),portalSitemap());
+ const home=text('dist/index.html');
+ assert.ok(home.includes('href="/util/converter/"')&&home.includes('"@type":"WebSite"'));
+ for(const route of [...PORTAL_PATHS,'/privacidade/','/util/','/util/en/','/util/converter/','/util/en/convert/']){
+  const html=text(path.join('dist',route,'index.html'));
+  const links=(html.match(/<link\b[^>]*>/gi)??[]).filter(link=>link.includes('rel="canonical"'));
+  assert.equal(links.length,1,route);
+  assert.ok(links[0].includes('href="'+(portalCanonical(route)??'https://senhoritaminuto.com.br'+route)+'"'),route);
+  if(route.endsWith('/converter/')||route.endsWith('/convert/')){
+   const en=route.startsWith('/util/en/');
+   assert.ok(html.includes(en?'How to convert Word to PDF':'Como converter Word em PDF'));
+   assert.ok(html.includes((en?'Convert Word to PDF and merge PDFs':'Converter Word em PDF e juntar PDFs')+' | Senhorita Minuto</title>'));
+   assert.ok(html.indexOf(en?'text only':'só o texto')>=0&&html.indexOf(en?'text only':'só o texto')<html.indexOf('id="files"'));
+  }
+ }
 });
 check('original routes and mascot preserved',()=>{for(const p of ['dist/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html','dist/projetos/jack-up/index.html']){const s=text(p);assert.ok(s.includes('id="mascotButton"'),p);assert.ok(!s.includes('class="blog"'),p);}});
 check('project mascots stay in their own halls',()=>{
@@ -127,7 +147,7 @@ check('domain and original public assets',()=>{
   const rel=path.relative('public',f);
   const original=read(f);
   const expected=rel==='robots.txt'&&lock.policy.indexing
-   ? Buffer.concat([original,Buffer.from('\nSitemap: https://senhoritaminuto.com.br/futebolando/sitemap.xml\nSitemap: https://senhoritaminuto.com.br/util/sitemap.xml\n')])
+   ? Buffer.concat([original,Buffer.from('\nSitemap: https://senhoritaminuto.com.br/futebolando/sitemap.xml\nSitemap: https://senhoritaminuto.com.br/util/sitemap.xml\nSitemap: https://senhoritaminuto.com.br/sitemap.xml\n')])
    : original;
   assert.deepEqual(read(path.join('dist',rel)),expected,rel);
  }
