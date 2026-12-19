@@ -78,6 +78,7 @@ export function defaultChecks(policy) {
     { path: '/futebolando/en/transparency/', markers: contact, kind: 'html', blog: true, language: 'en' },
     { path: '/futebolando/apoie/', markers: support, kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/support/', markers: support, kind: 'html', blog: true, language: 'en' },
+    { path: '/googleb2ff2a35af2be8d3.html', kind: 'search-console' },
     { path: '/ads.txt', kind: 'ads' },
     { path: '/robots.txt', kind: 'robots' },
     { path: '/site-build.json', kind: 'build' },
@@ -116,6 +117,12 @@ function inspect(spec, response, { origin, policy, publisher, expectedBuild = {}
   const expectedOrigin = spec.httpEntry ? new URL(spec.path).origin : origin;
   if (new URL(response.url).origin !== expectedOrigin) problems.push('Redirecionamento para outro domínio');
   if (spec.kind === 'missing') return problems;
+  if (spec.kind === 'search-console') {
+    if (response.url !== origin + spec.path || response.text.trim() !== 'google-site-verification: ' + spec.path.slice(1)) {
+      problems.push('Arquivo de verificação do Search Console ausente, redirecionado ou inválido');
+    }
+    return problems;
+  }
   if (spec.kind === 'robots') {
     if (response.text.replaceAll('\r','').trim() !== crawlerRules(policy.indexing)) problems.push('Revisar acesso a /ads.txt e indicação do sitemap em robots.txt');
     if (!/text\/plain/i.test(response.contentType)) problems.push('robots.txt sem Content-Type text/plain');
@@ -275,6 +282,11 @@ export async function selfTest() {
     for(const location of [null,'https://example.org/ads.txt',SITE_ORIGIN+'/',httpAds.path]){
       assert.ok(inspect(httpAds,{status:301,location},options).length);
     }
+    const google = defaultChecks(options.policy).find(item => item.kind === 'search-console');
+    const verification = {status:200,url:SITE_ORIGIN+google.path,text:'google-site-verification: '+google.path.slice(1)};
+    assert.deepEqual(inspect(google,verification,options),[]);
+    assert.ok(inspect(google,{...verification,text:'<html>not found</html>'},options).length);
+    assert.ok(inspect(google,{...verification,url:SITE_ORIGIN+'/'},options).length);
     const rules={path:'/robots.txt',kind:'robots'};
     const robots={...direct,url:SITE_ORIGIN+rules.path,text:'User-agent: *\r\nAllow: /ads.txt\r\n'};
     assert.deepEqual(inspect(rules,robots,options),[]);
