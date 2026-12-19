@@ -62,7 +62,7 @@ function attribute(tag, name) {
 
 export function defaultChecks(policy) {
   const network=['data-network-home','data-network-catalog','data-street="football"'];
-  const cover=[...network,'data-cover-article','class="street-scene"','class="street-menu"'];
+  const cover=[...network,'data-season-result="2026"','datetime="2026-12-02"','Flamengo','Chapecoense','data-cover-article','class="street-scene"','class="street-menu"'];
   const contact=['mailto:geymison.erick@ufpe.br','Erick Lamperouge',...network];
   const project=['data-sm-clock','data-sm-space="portal"'];
   const support=['data-financial-support','geymison.erick@ufpe.br','data-xrp-tag="none"','data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"'];
@@ -73,8 +73,8 @@ export function defaultChecks(policy) {
     })),
     { path: '/projetos/blogs/', kind: 'html', markers: [...project,'id="archive-character"','/futebolando/','/orif/','/orif/en/'] },
     { path: '/privacidade/', kind: 'html', markers: [...project,'data-portal-privacy','name="google-adsense-account"'] },
-    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, markers:[...cover,'Outras leituras'], language: 'pt-BR' },
-    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, markers:[...cover,'More to read'], language: 'en' },
+    { path: '/futebolando/', kind: 'html', blog: true, publisherMeta: true, markers:[...cover,'Outras leituras','Classificação final','Ver os 20 clubes'], language: 'pt-BR' },
+    { path: '/futebolando/en/', kind: 'html', blog: true, publisherMeta: true, markers:[...cover,'More to read','Final standings','See all 20 teams'], language: 'en' },
     { path: '/futebolando/transparencia/', markers: contact, kind: 'html', blog: true, language: 'pt-BR' },
     { path: '/futebolando/en/transparency/', markers: contact, kind: 'html', blog: true, language: 'en' },
     { path: '/futebolando/apoie/', markers: support, kind: 'html', blog: true, language: 'pt-BR' },
@@ -341,7 +341,10 @@ async function main() {
   const directory = path.resolve(valueAfter('--out-dir') ?? 'maintenance-reports');
   await mkdir(directory, { recursive: true });
   await writeFile(path.join(directory, 'site-health.json'), JSON.stringify(report, null, 2) + '\n');
-  const summary = renderHealth(report);
+  const summary = renderHealth(report) + (report.converterEntries?.length ?
+    '\n## Entradas alternativas do conversor\n\n'+report.converterEntries.map(r=>
+      '- '+md(r.url)+' · HTTP '+(r.status??'indisponível')+' · '+(r.redirectsToPreferred?'Redireciona para o endereço HTTPS canônico':'Sem redirecionamento direto confirmado')
+    ).join('\n')+'\n':'');
   await writeFile(path.join(directory, 'site-health.md'), summary);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
   console.log(`${report.ok ? 'PASS' : 'FAIL'} site-health: ${report.results.filter(result => result.ok).length}/${report.results.length} verificações. Relatório: ${directory}`);

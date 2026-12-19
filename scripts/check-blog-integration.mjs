@@ -6,6 +6,7 @@ import {publicationPlan} from '../.blog-core-source/v2/src/lib/publication-plan.
 import {articleListing} from '../.blog-core-source/v2/src/lib/articles.mjs';
 import {rankHighlights} from '../.blog-core-source/v2/src/lib/highlights.mjs';
 import {PORTAL_PATHS,portalSitemap,portalCanonical} from '../src/config/portal-seo.mjs';
+import {withSeasonResult} from '../.blog-core-source/v2/src/lib/brasileirao-2026.mjs';
 import {sportsView} from '../.blog-core-source/v2/src/lib/sports-centre.mjs';
 const read=p=>readFileSync(p), text=p=>readFileSync(p,'utf8');
 const lock=JSON.parse(text('blog-engine.lock.json'));
@@ -199,6 +200,22 @@ check('sports snapshots and highlights are clearly labelled and isolated',()=>{
   assert.deepEqual([...panels.keys()],competitions.map(c=>c.id),p+' competitions');
   for(const c of competitions){
    const panel=panels.get(c.id);
+   const display=withSeasonResult(c,asOf);
+   if(display.seasonResult){
+    assert.equal(c.id,'brasileirao');
+    assert.ok(panel.includes('data-season-result="2026"') && panel.includes('datetime="2026-12-02"'));
+    assert.ok(panel.includes('href="'+display.resultsSource+'"'));
+    assert.equal(panel.match(/<p\b[^>]*\bdata-sports-status\b[^>]*>([\s\S]*?)<\/p>/)?.[1],en?'Final standings':'Classificação final');
+    assert.ok(!panel.includes('261/380')&&!panel.includes('data-fixture-date')&&!panel.includes('data-sports-expiry'));
+    const body=panel.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/)?.[1]??'';
+    const rows=Array.from(body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g),row=>
+      Array.from(row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g),cell=>cell[1].replace(/<[^>]+>/g,'').trim()));
+    assert.equal(rows.length,20);
+    assert.deepEqual(rows,display.tables[0].rows.map(r=>[r.rank,r.name,r.p,r.w,r.d,r.l,r.gd,r.pts].map(String)));
+    assert.equal(rows[0][1],'Flamengo');
+    assert.equal(rows[0][7],'82');
+    continue;
+   }
    const status=c.fresh?(en?'Calculated table':'Tabela calculada'):c.mode==='archive'?(c.complete?(c.kind==='national'?(en?'Complete group-stage archive':'Arquivo completo da fase de grupos'):(en?'Historical data':'Dados históricos')):(en?'Partial archive — not the current league table':'Arquivo parcial — não é a classificação atual')):(en?'The current snapshot has expired. Consult the official source.':'A atualização venceu. Consulte a fonte oficial.');
    assert.equal(panel.match(/<p\b[^>]*\bdata-sports-status\b[^>]*>([\s\S]*?)<\/p>/)?.[1],status,p+': '+c.id+' status');
    assert.ok(panel.includes('datetime="'+c.coverageThrough+'"')&&panel.includes(c.source.license),p+': '+c.id+' coverage/license');

@@ -3,8 +3,8 @@
   "stage": "publication",
   "core": {
     "repository": "Erick-Lamperouge/estrutura-dos-blogs",
-    "commit": "ec536e0caccc31b8f66cdd8540f8c1c254d91bf5",
-    "ci": 50294352061
+    "commit": "0a1832e78236cf58790f03465faf6f7d7bd4a724",
+    "ci": 50555829789
   },
   "editorial": {
     "repository": "Erick-Lamperouge/futebolando",
