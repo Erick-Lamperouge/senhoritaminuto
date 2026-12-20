@@ -32,7 +32,7 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
 });
 test('tools avoid trackers and remote processing',()=>{
- for(const name of ['site','viagem','conta','precos','energia','calc','formats','word','documents','convert']){
+ for(const name of ['site','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert']){
   const js=file(name+'.js');
   assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
@@ -57,6 +57,10 @@ test('conversion actions, output previews and file extensions stay in sync',()=>
  assert.equal(choices('pdf',false).extract.ext,'pdf');
  assert.equal(choices('docx',false).txt.ext,'txt');
  assert.equal(choices('pdf',false).webp.ext,'webp');
+ for(const src of ['xlsx','csv','pdf']){
+   for(const ext of ['xlsx','csv','pdf'])if(src!==ext)assert.equal(choices(src,false)[ext].ext,ext);
+ }
+ for(const type of ['jpgzip','pngzip'])assert.equal(choices('pdf',false)[type].ext,'zip');
  assert.deepEqual(Object.keys(choices('txt',false)),['pdf','docx']);
 });
 test('page sharing does not read files, form inputs, or contact other services',()=>{
@@ -80,4 +84,22 @@ test('TXT accepts UTF-8, handles BOM and line breaks, rejects binary and oversiz
  const formats=runInNewContext(file('formats.js')+'\nFormats;', {TextDecoder,Blob});
  assert.equal(await formats.plainText(new Blob(['\ufeffPão\r\nAção'])), 'Pão\nAção');
  for(const b of [new Uint8Array([255,0,5]),'a\0b',' ','x'.repeat(180001),'a\n'.repeat(4501)])await assert.rejects(formats.plainText(new Blob([b])));
+});
+
+test('CSV preserves escaped quotes, line breaks and identifiers and rejects oversized inputs',async()=>{
+ const {parseCSV,exportRows}=runInNewContext(file('sheets.js')+'\nSheetsLocal;',{t:pt=>pt,Blob});
+ const rows=parseCSV('\ufeffNome;Obs;Código\r\nJosé;"a;\n""b""";005\r\n');
+ assert.deepEqual(JSON.parse(JSON.stringify(rows)),[['Nome','Obs','Código'],['José','a;\n"b"','005']]);
+ assert.equal(parseCSV('a,b\nc,d')[1][1],'d');
+ assert.equal(parseCSV('a\tb\nc\td')[0][1],'b');
+ assert.equal(parseCSV('a;b,c','comma')[0][0],'a;b');
+ for(const text of ['"open','a;"foo"x',', '.repeat(65),'x\n'.repeat(5001),'a\0b',''])assert.throws(()=>parseCSV(text));
+ const safe=await exportRows([['=1+2','-4,2',' @X','+A1','"a"']], 'csv').text();
+ assert.equal(safe,'"\'=1+2";"-4,2";"\' @X";"\'+A1";"""a"""\r\n');
+});
+test('PDF tables align separate text runs and sparse rows without dropping the empty middle cell',()=>{
+ const {pdfRows}=runInNewContext(file('sheets.js')+'\nSheetsLocal;',{t:pt=>pt});
+ const word=(x,y,str)=>({str,height:10,width:14,transform:[1,0,0,1,x,y]});
+ const items=[word(50,10,'B'),word(10,10,'A'),word(100,10,'C'),word(100,50,'Sim'),word(10,50,'São'),word(27,50,'José')];
+ assert.deepEqual(JSON.parse(JSON.stringify(pdfRows(items,{convertToViewportPoint:(x,y)=>[x,y]}))),[['A','B','C'],['São José','','Sim']]);
 });

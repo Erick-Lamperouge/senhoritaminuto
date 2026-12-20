@@ -1,13 +1,19 @@
 /* A quiet work area. The surrounding art can change independently. */
-body[data-page="converter"]{--stage:#edf6ee;--title:#123f36;--accent:#0b624e;--panel-line:#d3e1d8;--hero-copy:#34584f;background:#fffefb}
+body[data-page="converter"]{--stage:#fce1b6;--title:#3d2b20;--accent:#075f55;--panel-line:#d3e1d8;--hero-copy:#503729;background:#fffefb}
 body[data-page="converter"] .bar{min-height:70px}
 #principal{width:100%;min-width:0}
 .convert-stage{
-  background:radial-gradient(ellipse at 12% 100%,#fbefd4 0,transparent 58%),
-             radial-gradient(ellipse at 83% 0,#d8f2e8,transparent 55%),var(--stage);
+  isolation:isolate;position:relative;background:var(--stage);
+  min-height:min(100svh - 70px,70vw);
   border-bottom:1px solid var(--panel-line);
   padding:1.25rem 0 clamp(3rem,6vw,5.25rem)
 }
+.convert-stage::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 auto;
+  height:100%;max-height:max(66vw,800px);
+  background:url("/util/art/origami.webp") center top /100% 100% no-repeat;
+}
+.convert-stage:has(.has-files)::before{mask-image:linear-gradient(#000 77%,transparent)}
 .convert-stage .tool-nav{width:min(1120px,92%);margin:0 auto .35rem}
 .convert-stage .tool-nav .all,.convert-stage .tool-nav .sm-share{
   min-height:44px;background:#fff;color:#164d42;border:1px solid #194d402b;
@@ -16,15 +22,28 @@ body[data-page="converter"] .bar{min-height:70px}
 .tool-nav .all:hover,.tool-nav .sm-share:hover{background:#f1faf5;color:#123e32}
 .convert-title{width:min(94%,60rem);margin:0 auto clamp(1.25rem,2vw,1.75rem);text-align:center}
 .convert-title h1{color:var(--title);font-size:clamp(2.3rem,4.75vw,3.95rem);line-height:1.1;letter-spacing:-.052em}
-.convert-title p{margin:.6rem auto 0;color:var(--hero-copy);font-size:1.08rem;text-wrap:balance}
+.convert-title p{margin:.6rem auto 0;color:var(--hero-copy);font-size:1.06rem;font-weight:700;text-wrap:balance}
 .convert-stage .workspace{display:block;width:min(92%,47.5rem);margin:0 auto}
-.convert-stage #work,.convert-stage #answer{background:#fff;border:1px solid #173c301a;box-shadow:0 12px 34px #082c2010,0 3px 6px #082c2008;border-radius:1.55rem;padding:1.25rem 1.6rem}
+.convert-stage #work,.convert-stage #answer{background:#fff;border:1px solid #173c301a;box-shadow:0 14px 40px #50351b23,0 3px 6px #5939180d;border-radius:1.55rem;padding:1.25rem 1.6rem}
 .convert-stage #work{gap:1rem}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;border-bottom:1px solid var(--panel-line);padding-bottom:.95rem}
-.modes button{color:#415a54;padding:.46rem .5rem;font-size:.96rem;letter-spacing:-.02em;line-height:1.18;border-radius:.8rem}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.18fr;gap:.28rem;border-bottom:1px solid var(--panel-line);padding-bottom:.95rem}
+.modes button{color:#164d42;background:#f2f8f4;padding:.46rem .25rem;font-size:.91rem;gap:.3rem;letter-spacing:-.02em;line-height:1.18;border-radius:.8rem}
 .modes button[aria-pressed="true"]{color:#094d3d;background:#dcf2e9}
 .modes button[aria-pressed="true"]::before{content:"";flex:none;width:.46rem;height:.46rem;background:#117858;border-radius:50%}
-.modes button:hover{background:#eef6f0}
+.modes button[data-mode="more"]{background:#fff4dd;color:#69420d}
+.modes button[data-mode="more"]::after{content:"";width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-.2rem 0 0 .15rem}
+.modes button[data-mode="more"][aria-pressed="true"]::before{content:none}
+.modes button[data-mode="more"][aria-pressed="true"]::after{transform:rotate(225deg);margin-top:.2rem}
+.modes button:hover,.modes button[aria-pressed="true"]{background:#d7f0e5;color:#064739}
+#other-formats{min-width:0;font-weight:700}
+#route{margin-top:.4rem;min-width:0;font-weight:400}
+#work.has-files #other-formats{display:none}
+#work select{min-width:0;text-overflow:ellipsis}
+@media(min-width:961px) and (max-width:1260px){
+  .convert-stage .workspace{width:clamp(655px,60vw,47.5rem)}
+  .convert-stage #work{padding-inline:1rem}
+  .modes button{font-size:.86rem}
+}
 #prompt{text-align:center;text-wrap:balance}
 #file-tip{font-size:.99rem;font-weight:700}
 #file-limit{font-size:.9rem;color:var(--secondary);margin:.18rem auto 0}
@@ -51,6 +70,14 @@ body[data-page="converter"] .bar{min-height:70px}
 .under-drop .ico{width:1.16rem;height:1.16rem;color:var(--accent)}
 #sample,.preview-toggle,.pager button{color:var(--green);font-size:.95rem;text-decoration:underline;text-underline-offset:4px}
 #answer{margin-top:1.2rem}
+.sheet-preview{margin-top:.8rem}
+.sheet-preview summary::after{content:"+";font-size:1.35rem}
+.sheet-preview[open] summary::after{content:"−"}
+.sheet-scroll{overflow:auto;max-height:22rem;max-width:100%}
+.sheet-scroll table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:left}
+.sheet-scroll caption{text-align:left;margin-bottom:.45rem}
+.sheet-scroll td{padding:.5rem .65rem;white-space:pre-wrap;min-width:6rem;max-width:18rem;border:1px solid var(--panel-line)}
+.sheet-scroll tr:nth-child(odd){background:#edf7f0}
 #output{overflow-wrap:anywhere}
 #output .image-warning{color:#824212;font-weight:700}
 .preview-toggle{margin-top:.5rem}
@@ -67,8 +94,11 @@ body[data-page="converter"] .bar{min-height:70px}
 .guide details p{margin:0 0 1rem}
 .guide summary .ico{flex:none}
 @media(min-width:800px){.convert-stage{padding-top:1.5rem}.convert-stage #work{padding-bottom:.75rem}}
-@media(max-width:800px){
-  .convert-title{margin-top:1.5rem}
+@media(max-width:960px){
+  .convert-stage::before{height:clamp(242px,48vw,356px);mask-image:linear-gradient(#000 75%,transparent)}
+  .convert-title{margin:1.5rem auto 1.25rem;max-width:57%}
+  .convert-title p{font-size:.96rem}
+  .modes [data-mode="more"]{grid-column:1/-1}
   .modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.18rem}
   .convert-stage #work{padding:1rem;gap:.9rem}
   .convert-stage #answer{padding:1.1rem}
@@ -77,9 +107,10 @@ body[data-page="converter"] .bar{min-height:70px}
   .convert-stage{padding:1rem 0 2rem}
   .convert-stage .tool-nav{gap:.32rem}
   .convert-stage .tool-nav .all,.convert-stage .tool-nav .sm-share{padding:.55rem .6rem;font-size:.86rem}
-  .convert-title{margin:1.35rem auto 1.15rem}
-  .convert-title h1{font-size:clamp(1.9rem,8.7vw,2.65rem);line-height:1.06}
-  .convert-title p{font-size:1rem;line-height:1.4}
+  .convert-title{margin:1.35rem auto 1.15rem;max-width:59%}
+  .convert-title h1{font-size:clamp(1.8rem,8vw,2.5rem);line-height:1.01;text-wrap:balance}
+  .convert-title p{font-size:.86rem;line-height:1.34}
+  .convert-stage::before{height:clamp(255px,68vw,300px)}
   .convert-stage #work{padding:.8rem;gap:.8rem;border-radius:1.2rem}
   .modes{padding-bottom:.7rem}
   .modes button{font-size:.88rem;padding:.35rem;gap:.35rem}
@@ -117,4 +148,18 @@ body[data-page="converter"] .bar{min-height:70px}
   #pick img{width:4.5rem}
   .under-drop{gap:0 .5rem}
   .convert-stage .tool-nav{width:92%}
+}
+
+@media(max-width:960px) and (min-width:740px){
+  .convert-stage .workspace{max-width:660px}
+  .convert-title{margin-block:2rem 2.5rem}
+  .modes{grid-template-columns:repeat(4,minmax(0,1fr)) 1.18fr}
+  .modes [data-mode="more"]{grid-column:auto}
+  .modes button{font-size:.86rem}
+}
+@media(max-width:555px) and (max-height:750px){
+  #work:not(.has-files) #pick img{width:3.4rem}
+  #work #pick{padding-block:.25rem .65rem}
+  .convert-stage #work{gap:.52rem}
+  #prompt #file-tip{font-size:.87rem}
 }

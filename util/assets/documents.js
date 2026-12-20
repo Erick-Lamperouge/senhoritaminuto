@@ -25,17 +25,22 @@ const FilesLocal=(()=>{
     '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
     'word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+text.split('\n').map(s=>'<w:p><w:r><w:t xml:space="preserve">'+xml(s)+'</w:t></w:r></w:p>').join('')+'<w:sectPr/></w:body></w:document>'
   };
+  return archive(files,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+ }
+ // Entry names are chosen by the converter. No original filenames or paths.
+ function archive(files,type){
+  const count=Object.keys(files).length;
   const head=[],directory=[],encoder=new TextEncoder();let start=0,size=0;
   function zip(size){const arr=new Uint8Array(size),dv=new DataView(arr.buffer);return [arr,(i,n)=>dv.setUint16(i,n,true),(i,n)=>dv.setUint32(i,n,true)]}
   for(const [key,val] of Object.entries(files)){
-    const name=encoder.encode(key),data=encoder.encode('<?xml version="1.0" encoding="UTF-8"?>'+val);
+    const name=encoder.encode(key),data=typeof val==='string'?encoder.encode('<?xml version="1.0" encoding="UTF-8"?>'+val):val;
     const [h,sh,lh]=zip(30);lh(0,0x04034b50);sh(4,20);sh(12,33);lh(14,Formats.crc32(data));lh(18,data.length);lh(22,data.length);sh(26,name.length);
     head.push(h,name,data);
     const [d,sd,ld]=zip(46);ld(0,0x02014b50);sd(4,20);d.set(h.subarray(4),6);ld(42,start);directory.push(d,name);
     size+=d.length+name.length;start+=h.length+name.length+data.length;
   }
-  const [last,short,long]=zip(22);long(0,0x06054b50);short(8,3);short(10,3);long(12,size);long(16,start);
-  return new Blob([...head,...directory,last],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const [last,short,long]=zip(22);long(0,0x06054b50);short(8,count);short(10,count);long(12,size);long(16,start);
+  return new Blob([...head,...directory,last],{type});
  }
  async function pdfBytes(file){
     const bytes=new Uint8Array(await file.arrayBuffer());
@@ -66,47 +71,61 @@ const FilesLocal=(()=>{
     const loading=pdfjs.getDocument({data:await pdfBytes(file),isEvalSupported:false,useSystemFonts:true,useWasm:false,enableXfa:false,maxImageSize:32000000,stopAtErrors:true});
     try{
       const doc=await loading.promise;
+      const images=target==='jpgzip'||target==='pngzip',tables=target==='xlsx'||target==='csv';
+      const pages={},rows=[];
       const photo=['png','jpg','webp'].includes(target),compact=target==='reduce';
       if(photo&&(!/^[1-9]\d*$/.test(opts.page)||Number(opts.page)>doc.numPages))error('Escolha uma página entre 1 e '+doc.numPages+'.','Choose a page between 1 and '+doc.numPages+'.');
-      if(!photo&&doc.numPages>(compact?50:200))error('Para este arquivo, extraia um intervalo menor de páginas antes de converter.','Extract a smaller range of pages before converting this file.');
+      if(!photo&&doc.numPages>(compact||images||tables?50:200))error('Para este arquivo, extraia um intervalo menor de páginas antes de converter.','Extract a smaller range of pages before converting this file.');
       const result=compact?await (await engine()).PDFDocument.create():null;
       const first=photo?Number(opts.page):1,last=photo?Number(opts.page):doc.numPages;
       let data='',pendingSize=0;
       for(let i=first;i<=last;i++){
         if(!alive())throw Error('cancel');
         const page=await doc.getPage(i);
-        if(!compact&&!photo){
+        if(!compact&&!photo&&!images){
           const content=await page.getTextContent();
           for(const x of content.items)if('str' in x){
             data+=x.str+(x.hasEOL?'\n':' ');
             if(data.length>140000)error('Extraia menos páginas para converter este texto.','Extract fewer pages to convert this text.');
           }
+          if(tables){
+            const lineItems=SheetsLocal.pdfRows(content.items,page.getViewport({scale:1}));
+            if(lineItems.length)rows.push(...lineItems);
+            else opts.blankPage?.(i);
+          }
           data+='\n';page.cleanup();continue;
         }
         const box=page.getViewport({scale:1}),edge=Math.max(box.width,box.height);
         if(!Number.isFinite(edge)||edge<=0)error('Dimensões de página inválidas.','Invalid page size.');
-        const scale=Math.min((compact?opts.edge:3200)/edge,compact?1.7:2.5);
+        const scale=Math.min((compact?opts.edge:images?2000:3200)/edge,compact?1.7:2.5);
         const view=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);
         const ctx=canvas.getContext('2d');
         try{
            await page.render({canvasContext:ctx,viewport:view,annotationMode:pdfjs.AnnotationMode.DISABLE}).promise;
-           const mime=target==='webp'?'image/webp':target==='png'?'image/png':'image/jpeg';
+           const mime=target==='webp'?'image/webp':target.startsWith('png')?'image/png':'image/jpeg';
            const blob=await new Promise(r=>canvas.toBlob(r,mime,compact?opts.quality:.94));
            if(blob&&blob.type!==mime)error('Escolha PNG ou JPG neste navegador.','Choose PNG or JPG in this browser.');
            if(!blob)error('Não foi possível gerar a página.','The page could not be rendered.');
            if(photo)return blob;
            pendingSize+=blob.size;
            if(pendingSize>45e6)error('O resultado ficaria muito grande. Escolha um intervalo menor.','The output is too large. Select fewer pages.');
+           if(images){
+             const ext=target.slice(0,3);
+             pages['page-'+String(i).padStart(3,'0')+'.'+ext]=new Uint8Array(await blob.arrayBuffer());
+             continue;
+           }
            const image=await result.embedJpg(await blob.arrayBuffer());
            const sheet=result.addPage([box.width,box.height]);sheet.drawImage(image,{x:0,y:0,width:box.width,height:box.height});
         }finally{canvas.width=1;canvas.height=1;page.cleanup()}
       }
+      if(images)return archive(pages,'application/zip');
       if(compact){
         const blob=new Blob([await result.save()],{type:'application/pdf'});
         if(blob.size>=file.size)error('O original já é menor que esta cópia. Tente a redução maior ou mantenha o original.','Your original is already smaller. Try stronger compression or keep the original.');
         return blob;
       }
       if(!data.trim())error('Não encontrei texto selecionável. Digitalizações precisam de reconhecimento de texto.','No selectable text found. Scanned pages need text recognition.');
+      if(tables)return SheetsLocal.exportRows(rows,target,archive,opts.tablePreview);
       return target==='docx'?docx(data.trim()):new Blob([data.trim()],{type:'text/plain;charset=UTF-8'});
     }finally{await loading.destroy().catch(()=>{})}
  }
@@ -115,6 +134,7 @@ const FilesLocal=(()=>{
    if(target==='merge'||target==='extract')return assemble(files,opts.range||'',alive);
    if(/\.pdf$/i.test(f.name))return fromPDF(f,target,opts,alive);
    if(target==='pdf')await engine();
+   if(/\.(xlsx|csv)$/i.test(f.name))return SheetsLocal.convert(f,target,opts,archive,alive);
    if(/\.txt$/i.test(f.name)){
      const text=await Formats.plainText(f);
      return target==='docx'?docx(text):WordPDF.render(text);

@@ -67,8 +67,8 @@ def page(k,content,title,desc):
     data={'@context':'https://schema.org','@type':'WebApplication' if k!='apoie' else 'WebPage','name':name,'url':origin+link,'description':desc,'inLanguage':lang,'author':{'@type':'Person','name':'Erick Lamperouge','url':'https://github.com/Erick-Lamperouge'}}
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
     if k=='converter':
-        data.update(featureList=t(['Word em PDF', 'PDF em Word', 'Juntar PDFs', 'Imagens em PDF', 'TXT em PDF'], ['Word to PDF', 'PDF to Word', 'Merge PDFs', 'Images to PDF', 'TXT to PDF']))
-    scripts=['site']+(['calc',k] if calculators else ['formats','word','documents','convert'] if k=='converter' else [])
+        data.update(featureList=t(['Word em PDF', 'PDF em Word', 'Juntar PDFs', 'Imagens em PDF', 'TXT em PDF', 'PDF em Excel e CSV', 'Excel em PDF e CSV', 'CSV em Excel e PDF', 'PDF em JPG e PNG'], ['Word to PDF', 'PDF to Word', 'Merge PDFs', 'Images to PDF', 'TXT to PDF', 'PDF to Excel and CSV', 'Excel to PDF and CSV', 'CSV to Excel and PDF', 'PDF to JPG and PNG']))
+    scripts=['site']+(['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [])
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -142,17 +142,23 @@ def word_guide():
     ])
     questions=t([
         ('O PDF mantém a formatação do Word?', 'O conversor reconhece títulos, negrito, itálico, sublinhado, alinhamento central e à direita, quebras manuais de página e imagens JPG e PNG incorporadas. Ele reorganiza o texto em A4 com uma fonte padrão. Tabelas viram parágrafos. Cabeçalhos e rodapés ficam de fora. Se o documento precisa ficar idêntico, exporte o PDF no editor original.'),
+        ('Como converter PDF em Excel ou CSV?', 'Escolha um PDF com texto selecionável e até 50 páginas. Selecione Excel para baixar um XLSX ou CSV para importar os dados em outro programa. O conversor estima as colunas pelo espaço entre os textos. Use Conferir tabela para revisar as primeiras linhas. Digitalizações precisam de OCR.'),
+        ('Como converter Excel em PDF?', 'Abra o XLSX, escolha PDF e indique o número da aba entre as abas visíveis. O PDF usa A4 e repete a primeira linha como cabeçalho. Confira a prévia. A ferramenta lê valores salvos e ignora gráficos, estilos, linhas e colunas ocultas. Para arquivos XLS antigos, salve uma cópia como XLSX.'),
+        ('Como converter CSV em Excel?', 'Escolha um CSV em UTF-8 e confirme o separador. O padrão é automático. As células do XLSX são salvas como texto para preservar códigos com zeros à esquerda. Também é possível converter XLSX em CSV ou criar um PDF a partir do CSV.'),
         ('Como converter pelo celular?', 'No seletor de arquivos, escolha o DOCX na pasta onde você o salvou. Se aparecer a galeria de fotos, procure a opção de abrir arquivos. Depois de converter, toque em Baixar PDF e confira a pasta de downloads ou o app Arquivos.'),
         ('Por que meu arquivo .doc não abre?', 'O formato antigo .doc precisa ser convertido pelo editor de texto. Abra o documento, escolha Salvar como e selecione Documento do Word (.docx). Mudar apenas a extensão do nome não converte o arquivo.'),
-        ('Como converter PDF em Word ou em imagem?', 'Escolha um PDF. Para editar o texto, selecione Word (.docx). Essa opção extrai só o texto selecionável, sem a diagramação. Fotos de texto e digitalizações precisam de reconhecimento de caracteres (OCR). Para salvar uma página como JPG, PNG ou WebP, escolha o formato e digite o número da página.'),
+        ('Como converter PDF em Word ou em imagem?', 'Escolha um PDF. Para editar o texto, selecione Word (.docx). Essa opção extrai só o texto selecionável, sem a diagramação. Fotos de texto e digitalizações precisam de reconhecimento de caracteres (OCR). Para salvar uma página como JPG, PNG ou WebP, escolha o formato e digite o número da página. Para salvar todas de uma vez, escolha JPG ou PNG em ZIP.'),
         ('Posso juntar fotos ou PDFs?', 'Sim. Escolha até dez fotos ou até dez PDFs, com 25 MB no total. Use Subir para ajustar a ordem. Cada foto ocupa uma página. Ao juntar PDFs, links e anotações ficam de fora. Para documentos assinados ou com formulários, guarde o original.'),
         ('Quais outros formatos estão disponíveis?', 'Um TXT em UTF-8 pode virar PDF ou Word. Para fazer o caminho inverso, abra o DOCX ou PDF e escolha TXT. Para imagens, você pode alternar entre JPG, PNG e WebP. Ao reduzir um PDF, a cópia vira imagem e perde o texto pesquisável.'),
         ('Onde ficam os arquivos?', 'A conversão acontece neste aparelho. O conteúdo e o nome dos arquivos ficam no navegador durante o uso. Limpar remove a seleção e o resultado da página. As cópias baixadas continuam com você. Use arquivos de origem conhecida, pois a ferramenta não verifica vírus.')
     ],[
         ('Does the PDF preserve Word formatting?', 'The converter recognizes headings, bold, italics, underline, center and right alignment, manual page breaks and embedded JPG and PNG images. Text flows onto A4 pages in a standard font. Tables become paragraphs. Headers and footers are omitted. For an exact copy, export from the original editor.'),
+        ('How do I convert PDF to Excel or CSV?', 'Choose a PDF with selectable text and up to 50 pages. Select Excel to save an XLSX file or CSV for imports. Spacing between text determines the columns. Select Check table to review the first rows. Scans need OCR.'),
+        ('How do I convert Excel to PDF?', 'Open an XLSX, select PDF and enter the sheet number among visible tabs. The A4 PDF repeats the first row as a header. Check the preview. The tool uses saved values and omits charts, styles and hidden rows or columns. Save older XLS files as XLSX first.'),
+        ('How do I convert CSV to Excel?', 'Choose a UTF-8 CSV file and check the separator. Automatic detection is the default. XLSX cells use text to preserve leading zeroes. You can also export XLSX to CSV or convert CSV to PDF.'),
         ('How do I convert a file on my phone?', 'In the file picker, open the folder where you saved the DOCX. If the photo library opens, look for the option to browse files. After converting, tap Download PDF and check your Downloads folder or Files app.'),
         ('Why won’t a .doc file open?', 'Open the older .doc file in your editor, use Save As and select Word Document (.docx). Renaming the file extension alone will not convert it.'),
-        ('How do I convert a PDF to Word or an image?', 'Choose a PDF. Select Word (.docx) to edit its text. This extracts selectable text only, without layout. Scanned pages need optical character recognition (OCR). To save a page as JPG, PNG or WebP, select the format and enter the page number.'),
+        ('How do I convert a PDF to Word or an image?', 'Choose a PDF. Select Word (.docx) to edit its text. This extracts selectable text only, without layout. Scanned pages need optical character recognition (OCR). To save a page as JPG, PNG or WebP, select the format and enter the page number. To save all pages, select JPG or PNG in a ZIP file.'),
         ('Can I combine photos or merge PDFs?', 'Yes. Select up to ten photos or ten PDFs, up to 25 MB in total. Use Move up to change the order. Each photo fills one page. Merging omits links and annotations. Keep originals of forms and signed documents.'),
         ('Which other formats can I use?', 'Convert UTF-8 TXT to PDF or Word, or save text from a DOCX or PDF as TXT. Convert images between JPG, PNG and WebP. Compressing a PDF turns pages into images and removes searchable text.'),
         ('Where are my files stored?', 'The files and their names stay in your browser during conversion. Clear removes the selection and result from this page. Your downloads stay on your device. Use trusted files as this tool does not check for viruses.')
@@ -251,18 +257,21 @@ def converter():
         ('word',t('Word em PDF','Word to PDF')),
         ('pdf',t('PDF em Word','PDF to Word')),
         ('image',t('Fotos em PDF','Photos to PDF')),
+        ('excel',t('PDF em Excel','PDF to Excel')),
         ('more',t('Mais formatos','More formats'))
     ]
-    buttons=''.join(f'<button type="button" data-mode="{key}" aria-pressed="{str(i==0).lower()}">{name}</button>' for i,(key,name) in enumerate(modes))
+    buttons=''.join(f'<button type="button" data-mode="{key}" aria-pressed="false">{name}</button>' for key,name in modes)
     return f'''<div class="modes" role="group" aria-label="{t('Conversões rápidas','Quick conversions')}">{buttons}</div>
+    <div id="other-formats" hidden><label for="route">{t("Qual conversão você quer fazer?","Which conversion do you need?")}</label>
+    <select id="route"><option value="">{t("Escolher depois de abrir o arquivo","Choose after opening the file")}</option></select></div>
     <div id="prompt" aria-live="polite">
-    <p id="file-tip">{t("Um DOCX de até 25 MB. Mantém negrito, itálico e imagens JPG e PNG.","One DOCX up to 25 MB. Supports bold, italics and embedded JPG and PNG images.")}</p>
-    <p id="file-limit">{t("Tabelas viram texto. A paginação pode mudar. Cabeçalhos e rodapés ficam de fora.","Pagination may change. Tables become text. Headers and footers are omitted.")}</p></div>
+    <p id="file-tip">{t("Escolha um arquivo para começar.","Choose a file to get started.")}</p>
+    <p id="file-limit">{t("Até 25 MB no total. Você pode juntar até dez fotos ou dez PDFs.","Up to 25 MB total. Combine up to ten photos or ten PDFs.")}</p></div>
     <div class="drop" id="drop"><label for="files" id="pick">
     <img src="/util/art/converter.svg" alt="" width="120" height="106">
     <strong>{icon('file')}<span>{t("Escolher arquivos","Choose files")}</span></strong><span>{t("ou arraste e solte aqui","or drag and drop here")}</span>
-    <input type="file" id="files" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp,.docx,.txt,text/plain" multiple aria-describedby="prompt formats"></label></div>
-    <small class="hint" id="formats">{t("DOCX, PDF, TXT, JPG, PNG e WebP","DOCX, PDF, TXT, JPG, PNG and WebP")}</small>
+    <input type="file" id="files" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp,.docx,.txt,text/plain,.csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple aria-describedby="prompt formats"></label></div>
+    <small class="hint" id="formats">{t("PDF, DOCX, XLSX, CSV, TXT, JPG, PNG e WebP","PDF, DOCX, XLSX, CSV, TXT, JPG, PNG and WebP")}</small>
     <div id="selection" aria-live="polite"></div>
     {select('format',t("O que você quer gerar?","What would you like to create?"),{'none':t("Escolha um arquivo primeiro","Choose a file first")},described_by="conversion description")}
     <p id="conversion" role="status" aria-atomic="true" hidden></p>
