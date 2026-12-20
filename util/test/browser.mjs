@@ -50,6 +50,15 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.fill('#tool-filter','pdf');assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/converter/');
    await p.click('#languageTrigger');await p.click('[data-language="en"]');await p.waitForURL('**/util/en/');
    assert.equal(await p.getAttribute('.tool-shelf a:first-child','href'),'/util/en/trip/');
+   await p.setViewportSize({width:320,height:660});
+   for(const reducedMotion of ['no-preference','reduce']){
+     await p.emulateMedia({reducedMotion});
+     await open(0);
+     await p.locator('#trena-mascot[data-motion-preference]').waitFor();
+     const companion=await p.locator('#mascotButton').boundingBox();
+     const toolbox=await p.locator('#trena-character').boundingBox();
+     assert.ok(companion.y+companion.height<toolbox.y,'The two mascots have separate touch targets');
+   }
  }
  const map=await (await p.request.get(origin+'/util/sitemap.xml')).text();
  assert.equal((map.match(/<loc>/g)||[]).length,2*supportIndex);
@@ -61,11 +70,19 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
       assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://senhoritaminuto.com.br/util/'+(english?en:pt)[i]);
       assert.equal(await p.locator('[data-util-ad]').count(),i===supportIndex?0:1);
       assert.equal(await p.locator('[data-util-ad]:visible').count(),0);
+      const invite=p.locator('a[data-portal-invite]');
+      assert.equal(await invite.count(),1);
+      assert.equal(await invite.isVisible(),true);
+      assert.equal(await invite.getAttribute('href'),'/');
+      assert.equal(await invite.getAttribute('target'),'_blank');
+      assert.equal(await invite.getAttribute('rel'),'noopener');
+      assert.match(await invite.innerText(),english?/Explore the site/:/Conhecer o portal/);
       assert.equal(await p.locator('iframe').count(),0);
       assert.equal(await p.locator('#mascotButton').count(),i===0?1:0);
       assert.equal(await p.locator('#trena-character').count(),i===0?1:0);
       if(i===0){
         assert.equal(await p.locator('.tool-shelf a').count(),supportIndex-1);
+        assert.equal(await p.getAttribute('#trena-character img','src'),'/util/art/trena.webp');
         const trena=await p.locator('#trena-character').boundingBox();
         const toolsStart=await p.locator('.browse').boundingBox();
         assert.ok(trena.y+trena.height+8<=toolsStart.y, 'Trena stays clear of the tool search');
@@ -241,6 +258,29 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await p.click('#example');assert.match(await p.innerText('#output'),/5,45/);
  await p.check('#back');await p.click('#go');assert.match(await p.innerText('#output'),/130,00/);
  await open(2);
+ // Check the selection limit without allocating or reading a 100 MB fixture.
+ const selectSizes=async (ext,sizes)=>p.evaluate(({ext,sizes})=>{
+   const picker=document.getElementById('files'),transfer=new DataTransfer();
+   sizes.forEach((bytes,i)=>{
+     const f=new File(['x'],i+'.'+ext);
+     Object.defineProperty(f,'size',{value:bytes});
+     transfer.items.add(f);
+   });
+   picker.files=transfer.files;
+   picker.dispatchEvent(new Event('change'));
+ },{ext,sizes});
+ assert.equal(await p.getAttribute('#file-limit','data-mb'),'100');
+ await selectSizes('pdf',[60e6,40e6]);
+ assert.equal(await p.innerText('#failure'),'');
+ assert.match(await p.innerText('.batch-note'),/100 MB/);
+ await selectSizes('pdf',[1]);
+ assert.match(await p.innerText('#failure'),/100 MB/);
+ assert.equal(await p.locator('#selection .item').count(),2);
+ await p.click('#work .clear');
+ for(const [ext,limit] of [['csv',2e6],['txt',800000]]){
+   await selectSizes(ext,[limit+1]);
+   assert.match(await p.innerText('#failure'),ext==='csv'?/2 MB/:/800 kB/);
+ }
  const set=async files=>{if(await p.isVisible('#work .clear'))await p.click('#work .clear');await p.setInputFiles('#files',files)};
  const convert=async k=>{
   await p.selectOption('#format',k);await p.click('#go');

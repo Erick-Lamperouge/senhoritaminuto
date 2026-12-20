@@ -26,7 +26,9 @@ const WordPDF=(()=>{
         if(match)paths.set(rel.getAttribute('Id'),'word/'+match[1]);
       }
     }
-    let left=18e6,placements=0;
+    // Bound the expanded picture data separately from the file on disk.
+    // Read one picture at a time and retain only the scaled JPEG in the PDF.
+    let left=100e6,placements=0;
     return async drawing=>{
       const blip=drawing.getElementsByTagNameNS('*','blip')[0];
       const id=blip&&Array.from(blip.attributes).find(a=>a.localName==='embed')?.value;
@@ -36,7 +38,7 @@ const WordPDF=(()=>{
         if(cache.size>=40||!left){notice();return}
         cache.set(path,null);
         try{
-          const bytes=await pkg.bytes(path,Math.min(left,8e6));
+          const bytes=await pkg.bytes(path,Math.min(left,32e6));
           if(!bytes){notice();return}
           left-=bytes.length;
           const isPNG=bytes[0]===137&&bytes[1]===80;

@@ -27,6 +27,8 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  const {Formats,FilesLocal}=runInNewContext(file('formats.js')+'\n'+file('documents.js')+'\n;({Formats,FilesLocal})',{TextEncoder,TextDecoder,DecompressionStream,Blob,t:x=>x});
  const doc=FilesLocal.docx('Café <texto> & conteúdo');
  assert.match(await Formats.readBody(doc),/Café &lt;texto&gt; &amp; conteúdo/);
+ const sliced={size:doc.size,slice:doc.slice.bind(doc),arrayBuffer(){throw new Error('Unexpected full document read')}};
+ assert.equal(await Formats.readBody(sliced),await Formats.readBody(doc));
  await assert.rejects(Formats.readBody(new Blob(['invalid'])));
  assert.deepEqual([...FilesLocal.parsePages('2, 4-5',5)],[1,3,4]);
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));

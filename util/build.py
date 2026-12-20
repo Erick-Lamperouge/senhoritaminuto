@@ -103,7 +103,7 @@ def page(k,content,title,desc):
 <a class="switch" hreflang="{t('en','pt-BR')}" href="{url(k,not en)}" aria-label="{t('Read in English','Ler em português')}">{t("EN","PT")}</a>
 {linksupport() if k!='apoie' else ''}</div></div></header>
 <main id="principal" class="container">{content}
-{adspace() if k!='apoie' else ''}
+{adspace() if k!='apoie' else portal_invite()}
 </main>
 <footer><div class="container foot"><span><a href="/"><strong>Senhorita Minuto<span class="dot">.</span></strong></a> · <a href="https://github.com/Erick-Lamperouge" rel="noreferrer">Erick Lamperouge</a></span>
 <button type="button" class="privacy" id="privacy" aria-haspopup="dialog">{icon('shield')}{t("Seus dados","Your data")}</button>
@@ -136,13 +136,22 @@ def introduction(k,title,lead,privacy=''):
     <div data-share-page></div></div>
     <div class="pitch"><h1 id="{marker}">{title}</h1><p class="benefit">{lead}</p>{note}{promise}</div>'''
 
+def portal_invite():
+    return f'''<a id="senhorita-minuto" class="portal-invite" href="/" target="_blank" rel="noopener" data-portal-invite>
+      <img src="/util/art/senhorita-minuto.svg" width="110" height="110" loading="lazy" alt=""/>
+      <span class="portal-copy"><strong>Senhorita Minuto</strong>
+        <span>{t('Sobrou um minuto? Venha jogar, testar simuladores e ler histórias do futebol brasileiro.', 'Got a minute? Play games, try simulators and read stories about Brazilian football.')}</span></span>
+      <span class="portal-cta">{t('Conhecer o portal','Explore the site')} <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></span>
+      <span class="portal-tab">{t('Abre em nova aba','Opens in a new tab')}</span>
+    </a>'''
+
 def reason(k):
     title=t("Como dá para usar de graça?", "How can it be free?")
     body=t("Seu celular ou computador faz o trabalho. Isso reduz o custo de manter o site e deixa você à vontade para usar quantas vezes quiser. Não tem plano pago, cadastro nem compra de créditos.",
            "Your phone or computer does the work. This keeps our costs down. Come back as often as you like. There are no paid plans, accounts or credits to buy.")
     if k=='converter':
-        body+=t(" Cada conversão aceita até 25 MB no total. Alguns formatos têm limites de páginas ou tamanho para caber na memória do aparelho.",
-                " Each conversion accepts up to 25 MB in total. Some formats also have page or size limits to fit your device’s memory.")
+        body+=t(" Você pode usar até 100 MB por vez. Arquivos grandes precisam de mais memória. Se o aparelho ficar lento, tente converter por partes. Veja os limites de cada formato abaixo.",
+                " You can convert up to 100 MB at a time. Large files use more memory. If your device slows down, try smaller batches. See the limits by format below.")
     if k=='viagem':
         body+=t(" Se abrir o Google Maps, você compartilha a origem e o destino com o Google.", " Opening Google Maps shares your starting point and destination with Google.")
     return f'<details class="reason">{option(title)}<p>{body}</p></details>'
@@ -166,7 +175,8 @@ def word_guide():
         ('Como converter pelo celular?', 'No seletor de arquivos, escolha o DOCX na pasta onde você o salvou. Se aparecer a galeria de fotos, procure a opção de abrir arquivos. Depois de converter, toque em Baixar PDF e confira a pasta de downloads ou o app Arquivos.'),
         ('Por que meu arquivo .doc não abre?', 'O formato antigo .doc precisa ser convertido pelo editor de texto. Abra o documento, escolha Salvar como e selecione Documento do Word (.docx). Mudar apenas a extensão do nome não converte o arquivo.'),
         ('Como converter PDF em Word ou em imagem?', 'Escolha um PDF. Para editar o texto, selecione Word (.docx). Essa opção extrai só o texto selecionável, sem a diagramação. Fotos de texto e digitalizações precisam de reconhecimento de caracteres (OCR). Para salvar uma página como JPG, PNG ou WebP, escolha o formato e digite o número da página. Para salvar todas de uma vez, escolha JPG ou PNG em ZIP.'),
-        ('Posso juntar fotos ou PDFs?', 'Sim. Escolha até dez fotos ou até dez PDFs, com 25 MB no total. Use Subir para ajustar a ordem. Cada foto ocupa uma página. Ao juntar PDFs, links e anotações ficam de fora. Para documentos assinados ou com formulários, guarde o original.'),
+        ('Qual o tamanho máximo?', 'PDF, Word (DOCX), Excel (XLSX) e fotos aceitam até 100 MB no total por vez. Para CSV, o limite é 2 MB. Para TXT, são 800 kB e até 180 mil caracteres. As fotos podem ter até 32 megapixels. Dentro do Word, cada imagem pode ter até 32 MB. Textos longos, planilhas grandes e PDFs com muitas páginas podem precisar ser divididos.'),
+        ('Posso juntar fotos ou PDFs?', 'Sim. Escolha até dez fotos ou até dez PDFs, com 100 MB no total. Use Subir para ajustar a ordem. Cada foto ocupa uma página. Ao juntar PDFs, links e anotações ficam de fora. Para documentos assinados ou com formulários, guarde o original.'),
         ('Quais outros formatos estão disponíveis?', 'Um TXT em UTF-8 pode virar PDF ou Word. Para fazer o caminho inverso, abra o DOCX ou PDF e escolha TXT. Para imagens, você pode alternar entre JPG, PNG e WebP. Ao reduzir um PDF, a cópia vira imagem e perde o texto pesquisável.'),
         ('Onde ficam os arquivos?', 'A conversão acontece neste aparelho. O conteúdo e o nome dos arquivos ficam no navegador durante o uso. Limpar remove a seleção e o resultado da página. As cópias baixadas continuam com você. Use arquivos de origem conhecida, pois a ferramenta não verifica vírus.')
     ],[
@@ -177,7 +187,8 @@ def word_guide():
         ('How do I convert a file on my phone?', 'In the file picker, open the folder where you saved the DOCX. If the photo library opens, look for the option to browse files. After converting, tap Download PDF and check your Downloads folder or Files app.'),
         ('Why won’t a .doc file open?', 'Open the older .doc file in your editor, use Save As and select Word Document (.docx). Renaming the file extension alone will not convert it.'),
         ('How do I convert a PDF to Word or an image?', 'Choose a PDF. Select Word (.docx) to edit its text. This extracts selectable text only, without layout. Scanned pages need optical character recognition (OCR). To save a page as JPG, PNG or WebP, select the format and enter the page number. To save all pages, select JPG or PNG in a ZIP file.'),
-        ('Can I combine photos or merge PDFs?', 'Yes. Select up to ten photos or ten PDFs, up to 25 MB in total. Use Move up to change the order. Each photo fills one page. Merging omits links and annotations. Keep originals of forms and signed documents.'),
+        ('How large can my files be?', 'PDFs, Word (DOCX), Excel (XLSX) and photos have a combined limit of 100 MB per conversion. CSV files can be up to 2 MB. TXT files can be up to 800 kB and 180,000 characters. Photos can be up to 32 megapixels. Each picture inside Word can be up to 32 MB. You may need to split long texts, large spreadsheets and PDFs with many pages.'),
+        ('Can I combine photos or merge PDFs?', 'Yes. Select up to ten photos or ten PDFs, up to 100 MB in total. Use Move up to change the order. Each photo fills one page. Merging omits links and annotations. Keep originals of forms and signed documents.'),
         ('Which other formats can I use?', 'Convert UTF-8 TXT to PDF or Word, or save text from a DOCX or PDF as TXT. Convert images between JPG, PNG and WebP. Compressing a PDF turns pages into images and removes searchable text.'),
         ('Where are my files stored?', 'The files and their names stay in your browser during conversion. Clear removes the selection and result from this page. Your downloads stay on your device. Use trusted files as this tool does not check for viruses.')
     ])
@@ -210,7 +221,7 @@ def tool(k,form,guide):
     content=intro+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
     <div class="workspace"><form id="work" novalidate autocomplete="off" class="task">
     {top}{form}{actions}</form>{answer}</div>
-    </section>{reason(k)}{tips}
+    </section>{portal_invite()}{reason(k)}{tips}
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
     '''
@@ -286,7 +297,7 @@ def converter():
     <select id="route"><option value="">{t("Escolher depois de abrir o arquivo","Choose after opening the file")}</option></select></div>
     <div id="prompt" aria-live="polite">
     <p id="file-tip">{t("Escolha um arquivo para começar.","Choose a file to get started.")}</p>
-    <p id="file-limit">{t("Até 25 MB no total. Você pode juntar até dez fotos ou dez PDFs.","Up to 25 MB total. Combine up to ten photos or ten PDFs.")}</p></div>
+    <p id="file-limit" data-mb="100">{t("Até 100 MB por vez. Junte até dez fotos ou dez PDFs.","Up to 100 MB at a time. Combine up to ten photos or ten PDFs.")}</p></div>
     <div class="drop" id="drop"><label for="files" id="pick">
     <img src="/util/art/converter.svg" alt="" width="120" height="106">
     <strong>{icon('file')}<span>{t("Escolher arquivos","Choose files")}</span></strong><span>{t("ou arraste e solte aqui","or drag and drop here")}</span>

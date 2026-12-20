@@ -49,17 +49,20 @@ const route=el('route'),allInputs=picker.accept;
 const labels={pdf:'PDF',xlsx:'Excel (XLSX)',csv:'CSV',docx:'Word (DOCX)',image:t('Fotos','Photos'),txt:'TXT'};
 const accept={pdf:'.pdf,application/pdf',docx:'.docx',image:'.jpg,.jpeg,.webp,.png,image/jpeg,image/png,image/webp',xlsx:'.xlsx',csv:'.csv,text/csv',txt:'.txt,text/plain'};
 const preset={word:'docx:pdf',pdf:'pdf:docx',image:'image:pdf',excel:'pdf:xlsx'};
+const capacity=Number(el('file-limit').dataset.mb)*1e6;
+const byteLimit=type=>type==='txt'?800000:type==='csv'?2e6:capacity;
+const totalBytes=files=>files.reduce((n,file)=>n+file.size,0);
 const general=[el('file-tip').textContent,el('file-limit').textContent];
 const tips={
- 'docx:pdf':[t('Um DOCX de até 25 MB. Mantém negrito, itálico e imagens JPG e PNG.','One DOCX up to 25 MB. Supports bold, italics and JPG and PNG images.'),
+ 'docx:pdf':[t('Um DOCX de até 100 MB. Mantém negrito, itálico e imagens JPG e PNG.','One DOCX up to 100 MB. Supports bold, italics and JPG and PNG images.'),
       t('Tabelas viram texto. A paginação pode mudar. Cabeçalhos e rodapés ficam de fora.','Pagination may change. Tables become text. Headers and footers are omitted.')],
- 'pdf:docx':[t('Um PDF com texto selecionável, até 25 MB e 200 páginas.','One PDF with selectable text, up to 25 MB and 200 pages.'),
+ 'pdf:docx':[t('Um PDF com texto selecionável, até 100 MB e 200 páginas.','One PDF with selectable text, up to 100 MB and 200 pages.'),
       t('O Word recebe apenas texto. Imagens e digitalizações não são transcritas.','Word receives text only. Images and scans are not transcribed.')],
- 'image:pdf':[t('Até dez fotos em JPG, PNG ou WebP, com 25 MB no total.','Up to ten JPG, PNG or WebP photos, 25 MB total.'),
+ 'image:pdf':[t('Até dez fotos em JPG, PNG ou WebP, com 100 MB no total.','Up to ten JPG, PNG or WebP photos, 100 MB total.'),
       t('Cada foto ocupa uma página A4. Você pode mudar a ordem.','Each photo fills one A4 page. You can change the order.')],
- 'pdf:xlsx':[t('Escolha um PDF com tabela e texto selecionável, até 50 páginas e 25 MB.','Choose a PDF with a selectable table, up to 50 pages and 25 MB.'),
+ 'pdf:xlsx':[t('Escolha um PDF com tabela e texto selecionável, até 50 páginas e 100 MB.','Choose a PDF with a selectable table, up to 50 pages and 100 MB.'),
       t('As colunas são estimadas pelo espaçamento. Digitalizações precisam de OCR.','Columns are estimated from spacing. Scanned pages need OCR.')],
- 'pdf:merge':[t('Escolha de dois a dez PDFs, até 25 MB no total.','Select two to ten PDFs, up to 25 MB total.'),hints.merge]
+ 'pdf:merge':[t('Escolha de dois a dez PDFs, até 100 MB no total.','Select two to ten PDFs, up to 100 MB total.'),hints.merge]
 };
 tips['pdf:csv']=tips['pdf:xlsx'];
 for(const [key,label] of Object.entries(labels)){
@@ -81,9 +84,10 @@ function changeMode(key){
  if(key!=='more')route.value='';
  const choice=selection(),[source]=choice.split(':');
  const info=choice?[t('Formato de origem — ','Input format — ')+labels[source],
-       source==='xlsx'?t('Uma aba visível por vez. Usa os valores salvos, sem gráficos.','One visible sheet at a time. Saved values only, without charts.'):
-       source==='csv'?t('Use um CSV em UTF-8 com vírgula, ponto e vírgula ou tabulação.','Use UTF-8 CSV with commas, semicolons or tabs.'):
-       t('Limite de 25 MB por conversão.','Up to 25 MB per conversion.')]:general;
+       source==='xlsx'?t('Até 100 MB. Uma aba visível por vez, sem gráficos.','Up to 100 MB. One visible sheet at a time, without charts.'):
+       source==='csv'?t('CSV em UTF-8 de até 2 MB, com vírgula, ponto e vírgula ou tabulação.','Up to 2 MB of UTF-8 CSV with commas, semicolons or tabs.'):
+       source==='txt'?t('TXT em UTF-8 de até 800 kB e 180 mil caracteres.','Up to 800 kB and 180,000 characters of UTF-8 text.'):
+       t('Limite de 100 MB por conversão.','Up to 100 MB per conversion.')]:general;
  [el('file-tip').textContent,el('file-limit').textContent]=tips[choice]||info;
  picker.accept=accept[source]||allInputs;
  picker.multiple=!source||source==='image'&&choice==='image:pdf'||choice==='pdf:merge';
@@ -179,6 +183,11 @@ function showList(){
   if(i>0)line.append(button(t('Subir','Move up'),()=>{[list[i-1],list[i]]=[list[i],list[i-1]]}));
   line.append(button(t('Retirar','Remove'),()=>list.splice(i,1)));items.append(line)
  });
+ const bytes=totalBytes(list);
+ if(bytes>25e6){
+   const help=t('A conversão pode demorar. Se o aparelho ficar lento, divida em partes.','This may take a while. If your device slows down, try smaller batches.');
+   items.append(node('p','batch-note',size(bytes)+' '+t('de 100 MB. ','of 100 MB. ')+help));
+ }
  const k=kind(list[0]),many=list.length>1;
  work.classList.toggle('has-files',!!k);
  el('answer').hidden=true;
@@ -203,7 +212,12 @@ function choose(input){
  if(!list.length&&dest==='merge'&&next.length<2)return fail(t('Selecione pelo menos dois PDFs juntos.','Select at least two PDFs together.'));
  if(!list.length&&dest&&next.length>1&&!['merge','pdf'].includes(dest))return fail(t('Escolha apenas um arquivo para esta conversão.','Select one file for this conversion.'));
  const all=k===kind(list[0])&&!solo(k)?[...list,...next]:next;
- if(all.length>10||all.reduce((n,f)=>n+f.size,0)>25e6)return fail(t('Escolha até 10 arquivos e 25 MB por vez.','Select up to 10 files and 25 MB per batch.'));
+ if(all.length>10)return fail(t('Junte até 10 fotos ou 10 PDFs por vez.','Combine up to 10 photos or 10 PDFs at a time.'));
+ if(totalBytes(all)>byteLimit(k)){
+   if(k==='txt')return fail(t('Divida o TXT em partes de até 800 kB e 180 mil caracteres.','Split your TXT into parts up to 800 kB and 180,000 characters.'));
+   if(k==='csv')return fail(t('Divida o CSV em arquivos de até 2 MB.','Split the CSV into files of up to 2 MB.'));
+   return fail(t('O total passa de 100 MB. Escolha um arquivo menor ou divida em partes.','The total exceeds 100 MB. Choose a smaller file or split the batch.'));
+ }
  list=all;showList();
 }
 picker.onchange=()=>choose(picker.files);
@@ -247,7 +261,7 @@ work.onsubmit=async e=>{
   const base=source.length>1?t('arquivos','files'):source[0].name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,80)||'file';
   const name=base+t('-convertido.','-converted.')+ext;
   const dl=node('a','primary',t('Baixar ','Download ')+ext.toUpperCase());dl.href=url;dl.download=name;
-  const out=el('output'),input=source.reduce((n,f)=>n+f.size,0);
+  const out=el('output'),input=totalBytes(source);
   out.replaceChildren(node('h2','',t('Arquivo pronto','Your file is ready')),node('p','explain',name),node('p','explain',t('Original ','Original ')+size(input)+t(' · Resultado ',' · Result ')+size(blob.size)),dl);
   if(ext==='pdf'&&['docx','txt','image','xlsx','csv'].includes(kind(source[0])))disposePreview=FilesLocal.preview(out,blob);
   if(table){

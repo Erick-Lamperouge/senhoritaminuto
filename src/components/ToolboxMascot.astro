@@ -4,7 +4,7 @@ import '../styles/project-mascot.css';
 <div class="workshop">
   <div id="trena-mascot" class="project-character-scene" data-sm-project-mascot="trena" data-pose="idle">
     <button id="trena-character" type="button" class="project-character" data-i18n-aria="util.mascot" aria-label="Conversar com a Trena">
-      <img src="/util/art/trena.svg" width="180" height="130" alt="" loading="lazy" />
+      <img src="/util/art/trena.webp" width="600" height="400" alt="" decoding="async" />
     </button>
     <div class="project-speech" id="trena-speech" role="status" aria-live="polite" hidden></div>
   </div>
@@ -16,7 +16,7 @@ import '../styles/project-mascot.css';
     speech:document.querySelector('#trena-speech'),source:'trena',
     poses:{idle:0,check:1800,lift:1300},ambient:['check','lift'],
     entries:[
-      {key:'util.hello',text:'Sou a Trena! Guardo as ferramentas do Minuto Útil.',replyKey:'util.welcome',reply:'E eu cuido para que ninguém perca tempo procurando!',pose:'lift'},
+      {key:'util.hello',text:'Sou a Trena! Minha caixa é de papel. As ferramentas são de verdade!',replyKey:'util.welcome',reply:'E eu ajudo a achar a ferramenta certa!',pose:'lift'},
       {key:'util.split',text:'Sobrou um centavo na divisão? Deixa comigo.',replyKey:'util.change',reply:'Finalmente alguém fez a conta fechar!',pose:'check'},
       {key:'util.files',text:'As suas fotos viram PDF no próprio aparelho.',pose:'lift'},
       {key:'util.fuel',text:'Minuto, qual é o consumo do seu skate?',replyKey:'util.skate',reply:'Três biscoitos por quilômetro!',pose:'check'}
@@ -25,21 +25,21 @@ import '../styles/project-mascot.css';
 </script>
 <style>
 .workshop{display:flex;align-items:center;justify-content:flex-end;padding-right:3%;min-width:0}
-#trena-mascot{width:46%;max-width:195px;height:170px;margin:0;padding:0;justify-content:center}
+#trena-mascot{width:50%;max-width:205px;height:170px;margin:0;padding:0;justify-content:center}
 #trena-character{height:auto}
-#trena-character img{width:100%;height:auto;display:block;image-rendering:pixelated;transform-origin:50% 96%}
-#trena-speech{top:21%;left:auto;transform:none;right:100%;width:min(188px,50vw);font-size:.88rem}
-#trena-speech::after{top:26px;right:-9px;bottom:auto;border-top:3px solid #282c2b;border-bottom:0}
+#trena-character img{width:100%;height:auto;display:block;filter:drop-shadow(0 11px 9px #041c1970);transform-origin:50% 96%}
+#trena-speech{background:#fff7de;border:0;border-radius:1.18rem;box-shadow:0 6px 16px #041c1933;line-height:1.36;padding:14px 16px;top:21%;left:auto;transform:none;right:100%;width:min(188px,50vw);font-size:.88rem}
+#trena-speech::after{top:30px;right:-6px;bottom:auto;border:0;background:#fff7de}
 @media(prefers-reduced-motion:no-preference){
   [data-pose="check"] img{animation:inspect 1.8s ease-in-out}
   [data-pose="lift"] img{animation:hoist 1.3s ease-in-out}
 }
 @keyframes inspect{25%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
 @keyframes hoist{20%{transform:scaleY(.92)}42%{transform:translateY(-13px)}65%{transform:translateY(0) scaleY(.95)}}
-@media(min-width:751px) and (max-width:1050px){#trena-speech{width:148px;right:98%}}
+@media(min-width:751px) and (max-width:1050px){#trena-speech{width:min(155px,17.5vw);right:100%;font-size:.8rem;padding:12px;top:15%}}
 @media(max-width:750px){
  .workshop{padding-right:0}
- #trena-mascot{height:143px;width:41%;max-width:155px}
- #trena-speech{width:min(175px,50vw);right:101%;font-size:.82rem;top:50%;transform:translateY(-50%)}
+ #trena-mascot{height:151px;width:46%;max-width:173px}
+ #trena-speech{width:min(177px,47vw);right:101%;padding:12px;font-size:.82rem;top:50%;transform:translateY(-50%)}
 }
 </style>

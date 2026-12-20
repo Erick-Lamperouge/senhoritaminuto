@@ -150,3 +150,5 @@ body[data-page="converter"] .bar{min-height:70px}
   .convert-stage #work{gap:.52rem}
   #prompt #file-tip{font-size:.87rem}
 }
+
+#selection .batch-note{font-size:.91rem;line-height:1.45;color:#573808;background:#fff4da;padding:.7rem .9rem;border-radius:.8rem;margin:.5rem 0 0}
