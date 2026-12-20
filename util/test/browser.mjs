@@ -50,6 +50,15 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.fill('#tool-filter','pdf');assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/converter/');
    await p.click('#languageTrigger');await p.click('[data-language="en"]');await p.waitForURL('**/util/en/');
    assert.equal(await p.getAttribute('.tool-shelf a:first-child','href'),'/util/en/trip/');
+   await p.setViewportSize({width:320,height:660});
+   for(const reducedMotion of ['no-preference','reduce']){
+     await p.emulateMedia({reducedMotion});
+     await open(0);
+     await p.locator('#trena-mascot[data-motion-preference]').waitFor();
+     const companion=await p.locator('#mascotButton').boundingBox();
+     const toolbox=await p.locator('#trena-character').boundingBox();
+     assert.ok(companion.y+companion.height<toolbox.y,'The two mascots have separate touch targets');
+   }
  }
  const map=await (await p.request.get(origin+'/util/sitemap.xml')).text();
  assert.equal((map.match(/<loc>/g)||[]).length,2*supportIndex);

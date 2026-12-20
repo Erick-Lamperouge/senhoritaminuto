@@ -113,12 +113,12 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
   .arrival{display:block;padding:0 0 10px}.arrival aside{max-width:362px;margin:8px auto 0}
   /* Park the companion next to the back link so Trena and the filter remain tappable.
      The fixed viewport is restored for interactions and animated travel. */
-  .utility-hall ~ :global(.mascot-zone:has(.mascot-traveler[data-mode="walk"]:not(.interacting))){position:absolute}
-  .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting)){
+  .utility-hall ~ :global(.mascot-zone:not(:has(.climb-route.active)):has(.mascot-traveler:is([data-mode="walk"],[data-mode="side-walk"]):not(.interacting))){position:absolute}
+  .utility-hall ~ :global(.mascot-zone:not(:has(.climb-route.active)) .mascot-traveler:is([data-mode="walk"],[data-mode="side-walk"]):not(.interacting)){
     scale:.65;transform-origin:top left;left:calc(100% - 82px)!important;top:138px!important;
   }
-  .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting) .mascot-speech){left:auto;right:8px;font-size:1.2rem;width:268px}
-  .utility-hall ~ :global(.mascot-zone .mascot-traveler[data-mode="walk"]:not(.interacting) .mascot-speech::after){left:auto;right:28px}
+  .utility-hall ~ :global(.mascot-zone:not(:has(.climb-route.active)) .mascot-traveler:is([data-mode="walk"],[data-mode="side-walk"]):not(.interacting) .mascot-speech){left:auto;right:8px;font-size:1.2rem;width:268px}
+  .utility-hall ~ :global(.mascot-zone:not(:has(.climb-route.active)) .mascot-traveler:is([data-mode="walk"],[data-mode="side-walk"]):not(.interacting) .mascot-speech::after){left:auto;right:28px}
   .utility-hall:has(#tool-filter:focus) ~ :global(.mascot-zone){visibility:hidden}
   .contribute>div:first-child{flex-basis:auto}
   .browse,.contribute{align-items:flex-start;flex-direction:column;gap:1.2rem}
