@@ -66,7 +66,9 @@ def page(k,content,title,desc):
     name=title+(' | Senhorita Minuto' if k=='converter' else ' · Minuto Útil')
     data={'@context':'https://schema.org','@type':'WebApplication' if k!='apoie' else 'WebPage','name':name,'url':origin+link,'description':desc,'inLanguage':lang,'author':{'@type':'Person','name':'Erick Lamperouge','url':'https://github.com/Erick-Lamperouge'}}
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
-    scripts=['site']+(['calc',k] if calculators else ['formats','documents','convert'] if k=='converter' else [])
+    if k=='converter':
+        data.update(featureList=t(['Word em PDF', 'PDF em Word', 'Juntar PDFs', 'Imagens em PDF', 'TXT em PDF'], ['Word to PDF', 'PDF to Word', 'Merge PDFs', 'Images to PDF', 'TXT to PDF']))
+    scripts=['site']+(['calc',k] if calculators else ['formats','word','documents','convert'] if k=='converter' else [])
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -85,6 +87,7 @@ def page(k,content,title,desc):
 <meta property="og:title" content="{esc(name)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{origin+link}">
 <meta name="theme-color" content="#fafbf7"><link rel="icon" href="/util/art/minuto.svg">
 <link rel="stylesheet" href="/util/style.css"><link rel="stylesheet" href="/compartilhar.css"><link rel="stylesheet" href="/util/portal.css">
+{'<link rel="stylesheet" href="/util/converter.css">' if k=='converter' else ''}
 <script defer src="/compartilhar.js"></script>
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script>
 {''.join(f'<script defer src="/util/{s}.js"></script>' for s in scripts)}
@@ -129,15 +132,35 @@ def heading(k,h,d):
 def word_guide():
     heading=t("Como converter Word em PDF","How to convert Word to PDF")
     steps=t([
-        'Clique em <strong>Escolher arquivos</strong> e selecione um documento .docx. Se tiver um .doc antigo, salve uma cópia como .docx no Word antes de começar.',
-        'Confira a opção <strong>Converter em PDF (só texto)</strong> e clique em <strong>Converter para PDF</strong>.',
-        'Clique em <strong>Baixar PDF</strong> e confira o texto. Guarde o original para manter imagens, tabelas e paginação.'
+        'Toque em <strong>Escolher arquivos</strong> e abra um documento do Word (.docx). No computador, você também pode arrastá-lo para a área pontilhada.',
+        'Mantenha a opção <strong>Converter para PDF</strong> e use o botão com esse nome. O navegador cria uma cópia em páginas A4.',
+        'Abra <strong>Ver prévia</strong> para conferir as páginas. Depois toque em <strong>Baixar PDF</strong> e guarde o Word original.'
     ],[
-        'Select <strong>Choose files</strong> and pick one .docx document. For an older .doc file, first save a copy as .docx in Word.',
-        'Check that <strong>Convert to PDF (text only)</strong> is selected and click <strong>Convert to PDF</strong>.',
-        'Click <strong>Download PDF</strong> and check the text. Keep the original for images, tables and page layout.'
+        'Select <strong>Choose files</strong> and open one Word document (.docx). On a computer you can also drag it into the dotted area.',
+        'Keep <strong>Convert to PDF</strong> selected and press the button with the same name. Your browser creates an A4 copy.',
+        'Select <strong>Preview</strong> to check the pages. Then choose <strong>Download PDF</strong> and keep the original Word file.'
     ])
-    return f'<section class="guide" id="word-pdf"><h2>{heading}</h2><ol>'+''.join('<li>'+step+'</li>' for step in steps)+'</ol></section>'
+    questions=t([
+        ('O PDF mantém a formatação do Word?', 'O conversor reconhece títulos, negrito, itálico, sublinhado, alinhamento central e à direita, quebras manuais de página e imagens JPG e PNG incorporadas. Ele reorganiza o texto em A4 com uma fonte padrão. Tabelas viram parágrafos. Cabeçalhos e rodapés ficam de fora. Se o documento precisa ficar idêntico, exporte o PDF no editor original.'),
+        ('Como converter pelo celular?', 'No seletor de arquivos, escolha o DOCX na pasta onde você o salvou. Se aparecer a galeria de fotos, procure a opção de abrir arquivos. Depois de converter, toque em Baixar PDF e confira a pasta de downloads ou o app Arquivos.'),
+        ('Por que meu arquivo .doc não abre?', 'O formato antigo .doc precisa ser convertido pelo editor de texto. Abra o documento, escolha Salvar como e selecione Documento do Word (.docx). Mudar apenas a extensão do nome não converte o arquivo.'),
+        ('Como converter PDF em Word ou em imagem?', 'Escolha um PDF. Para editar o texto, selecione Word (.docx). Essa opção extrai só o texto selecionável, sem a diagramação. Fotos de texto e digitalizações precisam de reconhecimento de caracteres (OCR). Para salvar uma página como JPG, PNG ou WebP, escolha o formato e digite o número da página.'),
+        ('Posso juntar fotos ou PDFs?', 'Sim. Escolha até dez fotos ou até dez PDFs, com 25 MB no total. Use Subir para ajustar a ordem. Cada foto ocupa uma página. Ao juntar PDFs, links e anotações ficam de fora. Para documentos assinados ou com formulários, guarde o original.'),
+        ('Quais outros formatos estão disponíveis?', 'Um TXT em UTF-8 pode virar PDF ou Word. Para fazer o caminho inverso, abra o DOCX ou PDF e escolha TXT. Para imagens, você pode alternar entre JPG, PNG e WebP. Ao reduzir um PDF, a cópia vira imagem e perde o texto pesquisável.'),
+        ('Onde ficam os arquivos?', 'A conversão acontece neste aparelho. O conteúdo e o nome dos arquivos ficam no navegador durante o uso. Limpar remove a seleção e o resultado da página. As cópias baixadas continuam com você. Use arquivos de origem conhecida, pois a ferramenta não verifica vírus.')
+    ],[
+        ('Does the PDF preserve Word formatting?', 'The converter recognizes headings, bold, italics, underline, center and right alignment, manual page breaks and embedded JPG and PNG images. Text flows onto A4 pages in a standard font. Tables become paragraphs. Headers and footers are omitted. For an exact copy, export from the original editor.'),
+        ('How do I convert a file on my phone?', 'In the file picker, open the folder where you saved the DOCX. If the photo library opens, look for the option to browse files. After converting, tap Download PDF and check your Downloads folder or Files app.'),
+        ('Why won’t a .doc file open?', 'Open the older .doc file in your editor, use Save As and select Word Document (.docx). Renaming the file extension alone will not convert it.'),
+        ('How do I convert a PDF to Word or an image?', 'Choose a PDF. Select Word (.docx) to edit its text. This extracts selectable text only, without layout. Scanned pages need optical character recognition (OCR). To save a page as JPG, PNG or WebP, select the format and enter the page number.'),
+        ('Can I combine photos or merge PDFs?', 'Yes. Select up to ten photos or ten PDFs, up to 25 MB in total. Use Move up to change the order. Each photo fills one page. Merging omits links and annotations. Keep originals of forms and signed documents.'),
+        ('Which other formats can I use?', 'Convert UTF-8 TXT to PDF or Word, or save text from a DOCX or PDF as TXT. Convert images between JPG, PNG and WebP. Compressing a PDF turns pages into images and removes searchable text.'),
+        ('Where are my files stored?', 'The files and their names stay in your browser during conversion. Clear removes the selection and result from this page. Your downloads stay on your device. Use trusted files as this tool does not check for viruses.')
+    ])
+    return (f'<section class="guide" id="word-pdf"><h2>{heading}</h2><ol>'
+            + ''.join('<li>'+step+'</li>' for step in steps) + '</ol></section>'
+            + '<section class="guide questions"><h2>'+t('Dúvidas sobre a conversão','Conversion questions')+'</h2>'
+            + ''.join(f'<details>{option(q)}<p>{a}</p></details>' for q,a in questions)+'</section>')
 
 def tool(k,form,guide):
     info=catalog[k][t('pt-BR','en')]
@@ -147,18 +170,24 @@ def tool(k,form,guide):
     actions=f'''<div class="action">{'' if split else '<button class="primary" id="go" type="submit">'+cta+'</button>'}<button class="clear" type="reset">{t("Limpar","Clear")}</button></div>'''
     example='' if conv else f'<button class="line-link" type="button" id="example">{t("Usar exemplo","Try example")}</button>'
     top='' if conv else f'<div class="task-head"><h2>{name}</h2>{example}</div>'
-    waiting=t('A cópia convertida vai aparecer aqui para você baixar.','Your converted copy will appear here for download.') if conv else t('Use um exemplo ou preencha os campos para começar.','Try the example or fill in the fields to start.')
-    answer=f'''<section class="answer {k}" aria-label="{t("Resultado","Result")}" tabindex="-1" id="answer">
-    <div id="waiting"><img class="side-art" src="/util/art/{k}.svg" alt=""><h2>{t("Seu arquivo","Your file") if conv else t("Seu resultado","Your result")}</h2><p>{waiting}</p></div>
+    waiting=t('Use um exemplo ou preencha os campos para começar.','Try the example or fill in the fields to start.')
+    placeholder='' if conv else f'<img class="side-art" src="/util/art/{k}.svg" alt=""><h2>{t("Seu resultado","Your result")}</h2><p>{waiting}</p>'
+    answer=f'''<section class="answer {k}" {"hidden" if conv else ""} aria-label="{t("Resultado","Result")}" tabindex="-1" id="answer">
+    <div id="waiting">{placeholder}</div>
     <div id="output" aria-live="polite" aria-atomic="true"></div>
     <button type="button" class="outline" id="copy" hidden>{icon("copy")} {t("Copiar resultado","Copy result")}</button><small id="copied" role="status"></small></section>'''
-    content=heading(k,title,lead)+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
+    intro=(f'''<section class="convert-stage" aria-labelledby="convert-title">
+    <div class="tool-nav"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a><div data-share-page></div></div>
+    <div class="convert-title"><h1 id="convert-title">{title}</h1><p>{lead}</p></div>''' if conv else heading(k,title,lead))
+    content=intro+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
     <div class="workspace"><form id="work" novalidate autocomplete="off" class="task">
     {top}{form}{actions}</form>{answer}</div>
+    {"</section>"+word_guide() if conv else ""}
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
-    {word_guide() if conv else ''}
-    <section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
+    '''
+    if not conv:
+        content+=f'''<section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
     page(k,content,info['searchTitle'],info['searchDescription'])
 
 def trip():
@@ -218,14 +247,28 @@ def split():
     {check('weighted',t('Dividir em partes diferentes','Split by shares'))}
     <div id="weights" hidden><p>{t("Uma parte vale 1. Quem paga o dobro fica com 2. Para meia parte, use 0,5.","Use 1 for a full share, 2 for a double share and 0.5 for half a share.")}</p><div id="parts"></div></div>{currency()}'''
 def converter():
-    return f'''<div class="drop" id="drop"><label for="files" id="pick">{icon('file')}<strong>{t("Escolher arquivos","Choose files")}</strong><span>{t("ou arrastar e soltar aqui","or drag and drop here")}</span>
-    <input type="file" id="files" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp,.docx" multiple aria-describedby="formats"></label></div>
-    <small class="hint" id="formats">{t("PDF, JPG, PNG, WebP ou Word (.docx). Até 10 arquivos e 25 MB por vez, sem limite diário.","PDF, JPG, PNG, WebP or Word (.docx). Up to 10 files and 25 MB per batch, no daily quota.")}</small>
+    modes=[
+        ('word',t('Word em PDF','Word to PDF')),
+        ('pdf',t('PDF em Word','PDF to Word')),
+        ('image',t('Fotos em PDF','Photos to PDF')),
+        ('more',t('Mais formatos','More formats'))
+    ]
+    buttons=''.join(f'<button type="button" data-mode="{key}" aria-pressed="{str(i==0).lower()}">{name}</button>' for i,(key,name) in enumerate(modes))
+    return f'''<div class="modes" role="group" aria-label="{t('Conversões rápidas','Quick conversions')}">{buttons}</div>
+    <div id="prompt" aria-live="polite">
+    <p id="file-tip">{t("Um DOCX de até 25 MB. Mantém negrito, itálico e imagens JPG e PNG.","One DOCX up to 25 MB. Supports bold, italics and embedded JPG and PNG images.")}</p>
+    <p id="file-limit">{t("Tabelas viram texto. A paginação pode mudar. Cabeçalhos e rodapés ficam de fora.","Pagination may change. Tables become text. Headers and footers are omitted.")}</p></div>
+    <div class="drop" id="drop"><label for="files" id="pick">
+    <img src="/util/art/converter.svg" alt="" width="120" height="106">
+    <strong>{icon('file')}<span>{t("Escolher arquivos","Choose files")}</span></strong><span>{t("ou arraste e solte aqui","or drag and drop here")}</span>
+    <input type="file" id="files" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp,.docx,.txt,text/plain" multiple aria-describedby="prompt formats"></label></div>
+    <small class="hint" id="formats">{t("DOCX, PDF, TXT, JPG, PNG e WebP","DOCX, PDF, TXT, JPG, PNG and WebP")}</small>
     <div id="selection" aria-live="polite"></div>
     {select('format',t("O que você quer gerar?","What would you like to create?"),{'none':t("Escolha um arquivo primeiro","Choose a file first")},described_by="conversion description")}
     <p id="conversion" role="status" aria-atomic="true" hidden></p>
     <div id="options"></div><p id="description" class="hint"></p><p id="failure" role="alert" tabindex="-1"></p>
-    <p class="local">{icon("shield")} {t("A conversão acontece neste aparelho.","Files are processed on this device.")}</p>'''
+    <div class="under-drop"><p class="local">{icon("shield")} {t("Sem envio ao servidor","No file uploads")}</p>
+    <button id="sample" type="button">{t("Testar com exemplo","Try a sample")}</button></div>'''
 
 def donate():
     markup=(dist/('futebolando/en/support/' if en else 'futebolando/apoie/')/'index.html').read_text()
@@ -251,8 +294,7 @@ for en in (0,1):
         source+=' <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.' if roads=='cc-by-4.0' else ' <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.'
     tool('viagem',trip(),t(['Como calcular a gasolina de uma viagem','Divida a distância pelo consumo em km/L e multiplique pelo preço do litro. Para 120 km, um carro que faz 12 km/L usa 10 litros. A R$ 6 por litro, são R$ 60, antes dos pedágios.','A velocidade média ajuda a estimar o tempo sem paradas. Para comparar custos, informe o consumo nas duas condições. O trânsito e a carga também podem alterar o gasto.',source],
     ['How to calculate fuel cost','Divide distance by fuel economy, then multiply by price per unit of fuel. A 120-mile trip at 30 mpg uses four gallons. At $4 per gallon, that costs $16 before tolls.','Average speed estimates driving time without stops. Comparing costs requires the fuel economy at both speeds. Traffic and vehicle load can also affect fuel use.',source]))
-    tool('converter',converter(),t(['Como escolher o formato','Para juntar documentos, escolha dois ou mais PDFs e ajuste a ordem. Para enviar fotos em um arquivo só, selecione as imagens e escolha PDF. PNG mantém transparência. JPG costuma funcionar bem para fotografias.','O modo de redução de PDF cria uma cópia visual. Prefira o original para formulários, assinaturas ou texto pesquisável. A conversão entre Word e PDF recupera texto simples, sem reproduzir o layout. Não há reconhecimento de texto em fotos.','A ferramenta não verifica vírus. Use arquivos de origem conhecida, mantenha o navegador atualizado e confira o resultado antes de enviá-lo.'],
-    ['Choosing a format','To merge documents, select multiple PDFs and put them in order. To send photos together, select the images and choose PDF. PNG preserves transparency. JPG often works well for photos.','PDF compression creates a visual copy. Keep the original for forms, signatures or searchable text. Word and PDF conversions are text-only and do not reproduce the original layout. Scanned pictures are not transcribed.','This tool does not scan for viruses. Use trusted files, keep your browser updated and check the result before sharing it.']))
+    tool('converter',converter(),None)
     tool('precos',prices(),t(['Preço por quantidade','Um pacote de 800 g por R$ 14 custa R$ 17,50 por kg. Já 1,2 kg por R$ 19 sai por cerca de R$ 15,83 por kg. Compare a mesma medida e considere quanto você realmente vai usar.','Em uma promoção leve 3 e pague 2, informe o valor que será pago pelos dois e indique três embalagens no kit. Não desconte o benefício duas vezes.'],['Compare like quantities','An 800 g pack at $14 costs $17.50 per kg. A 1.2 kg pack for $19 costs about $15.83 per kg. Consider how much you will actually use.','For a three-for-two offer, enter the price you actually pay for two and set the pack count to three. Apply the offer only once.']))
     tool('energia',energy(),t(['Volts, watts e consumo','V mede a tensão e W mede a potência. Um aparelho que consome 1.500 W por 20 minutos por dia usa 15 kWh em 30 dias, tanto em 127 V quanto em 220 V, se mantiver a mesma potência.','A potência pode variar no uso. Para uma geladeira ou ar-condicionado, prefira o consumo medido no período. O custo é o total de kWh multiplicado pela tarifa, sem cobranças fixas.'],['Volts, watts and energy','Volts measure voltage. Watts measure power. Using 1,500 W for 20 minutes a day for 30 days uses 15 kWh at either 120 or 230 V if the actual power stays the same.','Appliances may cycle on and off. For air conditioners or refrigerators, measured consumption is more reliable. Costs use your rate per kWh and exclude fixed charges.']))
     tool('conta',split(),t(['Como ficam os centavos?','Ao dividir R$ 100 entre três pessoas, uma paga R$ 33,34 e as outras pagam R$ 33,33 cada. A soma bate com a conta.','Para dividir por participação, use pesos. Em uma conta de R$ 80 com pesos 2, 1 e 1, as três pessoas pagam R$ 40, R$ 20 e R$ 20.'],['What about leftover cents?','For $100 split three ways, one person pays $33.34 and the other two pay $33.33 each. The shares always add up to the total.','For unequal shares on an $80 bill, weights of 2, 1 and 1 result in payments of $40, $20 and $20.']))
@@ -261,5 +303,10 @@ for en in (0,1):
         if not (out/paths[key][en]/'index.html').is_file():
             raise RuntimeError('Missing utility page for '+key)
 if policy['indexing']:
-    (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{origin}{url(k,i)}</loc></url>\n' for k in paths if k!='apoie' for i in (0,1))+'</urlset>\n')
+    # Publication date of significant edits, independent of daily builds.
+    changed={'home':'2026-12-20','converter':'2026-12-20'}
+    def entry(k,i):
+        last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
+        return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'
+    (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(entry(k,i) for k in paths if k!='apoie' for i in (0,1))+'</urlset>\n')
 print(f'Minuto Util | {len(paths)*2} pages | PT + EN | optional road data',roads)

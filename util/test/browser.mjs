@@ -182,7 +182,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await p.click('#example');assert.match(await p.innerText('#output'),/5,45/);
  await p.check('#back');await p.click('#go');assert.match(await p.innerText('#output'),/130,00/);
  await open(2);
- const set=async files=>{await p.click('.clear');await p.setInputFiles('#files',files)};
+ const set=async files=>{if(await p.isVisible('#work .clear'))await p.click('#work .clear');await p.setInputFiles('#files',files)};
  const convert=async k=>{
   await p.selectOption('#format',k);await p.click('#go');
   await p.waitForFunction(()=>document.querySelector('#output a[download]')||document.querySelector('#failure').textContent);
@@ -191,17 +191,67 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
   assert.equal(await p.locator('#output .note').count(),1);
   const bytes=readFileSync(await download.path());assert.ok(bytes.length);return bytes;
  };
+ assert.equal(await p.innerText('h1'),'Converter Word em PDF');
+ assert.equal(await p.isVisible('#answer'),false);
+ await p.click('#sample');
+ assert.equal(await p.inputValue('#format'),'pdf');
+ await convert('pdf');
+ await p.click('.preview-toggle');
+ await p.locator('canvas[aria-label="Página 1 / 1"]').waitFor();
+ await p.click('.clear');
+ assert.equal(await p.locator('#output canvas, #output a[download]').count(),0);
+ await p.click('[data-mode="pdf"]');
+ await set(sample);
+ assert.equal(await p.inputValue('#format'),'docx');
+ await p.click('.clear');
+ await p.click('[data-mode="more"]');
  await set([sample,sample]);const merged=await convert('merge');
  assert.equal((await PDFLib.PDFDocument.load(merged)).getPageCount(),4);
  await set(sample);const single=await convert('extract');assert.equal((await PDFLib.PDFDocument.load(single)).getPageCount(),1);
  const pngPage=await convert('png');assert.equal(pngPage.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  const jpg=await convert('jpg');assert.equal(jpg[0],255);
+ // Render two pages with direct formatting, embedded media and a remote
+ // relationship that must be ignored. No external library or visitor fixture.
+ const styled=await p.evaluate(async encoded=>{
+    const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const body=new DOMParser().parseFromString(
+      '<w:body xmlns:w="'+ns+'" xmlns:a="urn:drawing" xmlns:r="urn:relationships">'+
+      '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Primeira</w:t><w:br w:type="page"/></w:r></w:p>'+
+      '<w:p><w:r><w:rPr><w:i/></w:rPr><w:t>Última</w:t><w:drawing><a:blip r:embed="photo"/></w:drawing>'+
+      '<w:drawing><a:blip r:embed="ignored"/></w:drawing></w:r></w:p></w:body>','application/xml').documentElement;
+    const requests=[];let warnings=0;
+    const pkg={
+      xml:async()=>'<Relationships><Relationship Type="attachment/image" Id="photo" Target="media/embedded.jpg"/>'+
+        '<Relationship Type="attachment/image" Id="ignored" TargetMode="External" Target="media/remote.jpg"/></Relationships>',
+      bytes:async path=>{requests.push(path);return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))}
+    };
+    const blob=await WordPDF.render(body,pkg,()=>warnings++);
+    const result=await PDFLib.PDFDocument.load(await blob.arrayBuffer());
+    const names=result.context.enumerateIndirectObjects().map(([,o])=>String(o)).join(' ');
+    return {warnings,requests,count:result.getPageCount(),bold:names.includes('Helvetica-Bold'),
+      italic:names.includes('Helvetica-Oblique'),photo:names.includes('/Subtype /Image')};
+ },jpg.toString('base64'));
+ assert.deepEqual(styled,{warnings:1,requests:['word/media/embedded.jpg'],count:2,bold:true,italic:true,photo:true});
+ const webp=await convert('webp');assert.equal(webp.subarray(8,12).toString(),'WEBP');
  const docx=await convert('docx');assert.equal(docx.readUInt32LE(0),0x04034b50);
  await set({name:'texto.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:docx});
  const word=await convert('pdf');assert.equal((await PDFLib.PDFDocument.load(word)).getPageCount(),1);
+ assert.match((await convert('txt')).toString(),/Serviço e viagem/);
+ const plain='Conversão de texto\nMaçã & ação <ano>';
+ await set({name:'notas.txt',mimeType:'text/plain',buffer:Buffer.from(plain)});
+ const txtPDF=await convert('pdf');assert.equal((await PDFLib.PDFDocument.load(txtPDF)).getPageCount(),1);
+ const txtDoc=await convert('docx');
+ await set({name:'notas.docx',mimeType:'application/octet-stream',buffer:txtDoc});
+ assert.equal((await convert('txt')).toString(),plain);
  const img={name:'foto.jpg',mimeType:'image/jpeg',buffer:jpg};
  await set(img);assert.equal((await convert('png'))[0],137);assert.ok((await convert('small')).length<=500000);
  await set([img,img]);const photos=await convert('pdf');assert.equal((await PDFLib.PDFDocument.load(photos)).getPageCount(),2);
+ await p.click('.preview-toggle');
+ await p.locator('canvas[aria-label="Página 1 / 2"]').waitFor();
+ await p.click('.pager button:last-of-type');
+ await p.locator('canvas[aria-label="Página 2 / 2"]').waitFor();
+ await p.click('.pager button:first-of-type');
+ await p.locator('canvas[aria-label="Página 1 / 2"]').waitFor();
  // Create a deterministic image-only PDF and exercise real re-encoding and download.
  const scan=await PDFLib.PDFDocument.create();
  const pngData=await p.evaluate(()=>{

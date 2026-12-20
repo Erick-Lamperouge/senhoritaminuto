@@ -2,7 +2,7 @@
 const work=el('work'),format=el('format'),picker=el('files'),drop=el('drop');
 let list=[],version=0,url='',busy=false;
 const size=n=>n<1000?n+' B':(n<1e6?(n/1e3).toLocaleString(locale,{maximumFractionDigits:1})+' kB':(n/1e6).toLocaleString(locale,{maximumFractionDigits:2})+' MB');
-const kind=f=>!f?'':/\.docx$/i.test(f.name)?'docx':/\.pdf$/i.test(f.name)?'pdf':/\.(png|jpe?g|webp)$/i.test(f.name)?'image':'other';
+const kind=f=>!f?'':/\.docx$/i.test(f.name)?'docx':/\.txt$/i.test(f.name)?'txt':/\.pdf$/i.test(f.name)?'pdf':/\.(png|jpe?g|webp)$/i.test(f.name)?'image':'other';
 const hints={
  merge:t('Um PDF na ordem da lista. Use PDFs simples, sem formulários ou assinaturas. Links e anotações não são transferidos.','One PDF in list order. Use simple PDFs without forms or signatures. Links and annotations are not copied.'),
  extract:t('Use páginas separadas por vírgula ou intervalos. O novo PDF não transfere links, comentários ou assinaturas.','Enter pages separated by commas or ranges. Links, comments and signatures are not transferred.'),
@@ -18,7 +18,8 @@ function choices(type,many){
    ? t('Converter página em ','Convert page to ')+ext
    : as(ext),as(ext));
  if(!type)return {none:option('',t('Escolha um arquivo primeiro','Choose a file first'),t('Converter arquivo','Convert file'))};
- if(type==='docx')return {pdf:option('pdf',t('Converter em PDF (só texto)','Convert to PDF (text only)'),as('PDF'))};
+ if(type==='docx')return {pdf:option('pdf',as('PDF')),txt:option('txt',t('Extrair texto em TXT','Extract text to TXT'))};
+ if(type==='txt')return {pdf:option('pdf',as('PDF')),docx:option('docx',as('Word (.docx)'))};
  if(type==='image'){
   const pdf=option('pdf',many?t('Juntar fotos em PDF','Combine photos into PDF'):as('PDF'),many?t('Gerar PDF','Create PDF'):as('PDF'));
   return many?{pdf}:{
@@ -30,17 +31,48 @@ function choices(type,many){
  return {
    reduce:option('pdf',t('Reduzir tamanho do PDF','Compress PDF'),t('Reduzir PDF','Compress PDF')),
    extract:option('pdf',t('Extrair páginas em PDF','Extract pages to PDF'),t('Extrair páginas','Extract pages')),
-   jpg:image('JPG'),png:image('PNG'),
+   jpg:image('JPG'),png:image('PNG'),webp:image('WebP'),
    docx:option('docx',t('Converter em Word (só texto)','Convert to Word (text only)'),as('Word')),
    txt:option('txt',t('Extrair texto em TXT','Extract text to TXT'),t('Extrair texto','Extract text'))
  };
 }
-let outputs={};
+let outputs={},mode='word',disposePreview=()=>{};
+const originalTitle=el('convert-title').textContent;
+const modes={
+ word:[originalTitle,el('file-tip').textContent,el('file-limit').textContent],
+ pdf:[t('Converter PDF em Word','Convert PDF to Word'),
+      t('Um PDF com texto selecionável, até 25 MB e 200 páginas.','One PDF with selectable text, up to 25 MB and 200 pages.'),
+      t('O Word recebe apenas texto. Imagens e digitalizações não são transcritas.','Word receives text only. Images and scans are not transcribed.')],
+ image:[t('Converter fotos em PDF','Convert photos to PDF'),
+      t('Até dez fotos em JPG, PNG ou WebP, com 25 MB no total.','Up to ten JPG, PNG or WebP photos, 25 MB total.'),
+      t('Cada foto ocupa uma página A4. Você pode mudar a ordem.','Each photo fills one A4 page. You can change the order.')],
+ more:[t('Converter arquivos','Convert files'),
+       t('Junte ou reduza PDFs, extraia páginas ou converta imagens e textos.','Merge or compress PDFs, extract pages or convert images and text.'),
+       t('Até dez imagens ou PDFs, ou um único DOCX ou TXT. Limite total de 25 MB.','Up to ten images or PDFs, or one DOCX or TXT. Total limit of 25 MB.')]
+};
+function changeMode(key){
+ mode=key;
+ for(const b of work.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===key));
+ [el('convert-title').textContent,el('file-tip').textContent,el('file-limit').textContent]=modes[key];
+ el('sample').hidden=key!=='word';
+ el('failure').textContent='';
+}
+for(const button of work.querySelectorAll('[data-mode]'))button.onclick=()=>changeMode(button.dataset.mode);
+el('sample').onclick=()=>{
+ const doc=FilesLocal.docx(t('Meu primeiro PDF\n\nEste é um exemplo do Minuto Útil.\nConfira a prévia e faça o download se quiser.','My first PDF\n\nThis is a sample from Minuto Útil.\nPreview it and download a copy if you like.'));
+ choose([new File([doc],t('exemplo.docx','sample.docx'),{type:doc.type})]);
+ format.focus();
+};
 function updatePreview(){
  const result=outputs[format.value], preview=el('conversion');
  preview.replaceChildren();
  preview.hidden=!list.length;
  if(list.length){
+  const type=kind(list[0]);
+  el('convert-title').textContent=type==='docx'&&format.value==='pdf'?originalTitle:
+    type==='pdf'&&format.value==='docx'?modes.pdf[0]:
+    type==='image'&&format.value==='pdf'?modes.image[0]:
+    format.value==='merge'?result.label:modes.more[0];
   const input=kind(list[0])==='image'&&list.length>1?t('Fotos','Photos'):list[0].name.split('.').pop().toUpperCase();
   preview.append(node('span','',input),node('span','', '→'),node('strong','',result.ext.toUpperCase()));
   const arrow=preview.children[1];
@@ -56,8 +88,8 @@ function running(value){
  for(const f of work.querySelectorAll('#selection button,#options input,#options select'))f.disabled=value;
 }
 function discard(){
- version++;running(false);if(url)URL.revokeObjectURL(url);
- url='';clearAnswer();el('failure').textContent='';
+ version++;disposePreview();disposePreview=()=>{};running(false);if(url)URL.revokeObjectURL(url);
+ url='';el('answer').hidden=true;clearAnswer();el('failure').textContent='';
 }
 function fail(msg){el('failure').textContent=msg;el('failure').focus()}
 function options(){
@@ -69,12 +101,15 @@ function options(){
   input.id='extra';input.type='text';input.inputMode=mode;input.maxLength=200;input.value=value;input.autocomplete='off';box.append(input);field.append(label,box);area.append(field);
  }
  let hint=hints[v];
- if(!list.length)hint=t('Fotos em PDF, JPG, PNG e WebP. PDF para Word, texto ou imagem. Word para PDF simples.','Photos to PDF, JPG, PNG and WebP. PDF to Word, text or image. Word to simple PDF.');
- else if(k==='docx')hint=t('Apenas texto do corpo. O PDF não preserva imagens, cabeçalhos, rodapés, organização de tabelas ou paginação original.','Body text only. Images, headers, footers, table layout and original pagination are not preserved.');
+ if(!list.length)hint='';
+ else if(k==='docx')hint=v==='txt'
+   ? t('Extrai o texto dos parágrafos, sem fotos ou estilos.','Extracts paragraph text without pictures or styles.')
+   : t('Estilos básicos e imagens JPG e PNG. Tabelas viram texto. Cabeçalhos e rodapés ficam de fora. Confira a paginação na prévia.','Basic styles and JPG and PNG images. Tables become text. Headers and footers are omitted. Check pagination in the preview.');
+ else if(k==='txt')hint=t('Use um TXT em UTF-8 de até 180 mil caracteres e 4.500 linhas.','Use a UTF-8 TXT file of up to 180,000 characters and 4,500 lines.');
  else if(k==='pdf'){
   if(v==='extract')extra(t('Páginas para manter, como 1, 3-5','Pages to keep, such as 1, 3-5'),'1','text');
   if(v==='txt')hint=hints.docx;
-  if(v==='png'||v==='jpg'){extra(t('Número da página','Page number'),'1');hint=t('Salva uma página por vez como imagem.','Save one PDF page as an image.')}
+  if(['png','jpg','webp'].includes(v)){extra(t('Número da página','Page number'),'1');hint=t('Salva uma página por vez como imagem.','Save one PDF page as an image.')}
   if(v==='reduce'){
     const field=node('div','field',''),label=node('label','',t('Nível de redução','Compression level')),select=document.createElement('select');
     label.htmlFor='extra';select.id='extra';
@@ -101,18 +136,23 @@ function showList(){
   line.append(button(t('Retirar','Remove'),()=>list.splice(i,1)));items.append(line)
  });
  const k=kind(list[0]),many=list.length>1;
- el('pick').querySelector('strong').textContent=!k?t('Escolher arquivos','Choose files'):k==='docx'?t('Trocar arquivo','Replace file'):t('Adicionar arquivos','Add files');
+ work.classList.toggle('has-files',!!k);
+ el('answer').hidden=true;
+ if(!k)changeMode(mode);
+ el('pick').querySelector('strong span').textContent=!k?t('Escolher arquivos','Choose files'):['txt','docx'].includes(k)?t('Trocar arquivo','Replace file'):t('Adicionar arquivos','Add files');
  outputs=choices(k,many);
  format.replaceChildren(...Object.entries(outputs).map(([value,item])=>new Option(item.label,value)));
+ if(k==='pdf'&&!many&&mode==='pdf')format.value='docx';
  options();
 }
 function choose(input){
+ if(busy)return;
  const next=Array.from(input);picker.value='';
- if(!next.length||busy)return;
+ if(!next.length)return;
  discard();const k=kind(next[0]);
- if(next.some(f=>kind(f)==='other'||!f.size))return fail(t('Escolha um PDF, JPG, PNG, WebP ou DOCX válido. Arquivos .doc antigos devem ser salvos como .docx.','Choose a valid PDF, JPG, PNG, WebP or DOCX. Save older .doc files as .docx first.'));
- if(next.some(f=>kind(f)!==k)||k==='docx'&&next.length>1)return fail(t('Escolha só fotos, só PDFs ou um único DOCX.','Choose images only, PDFs only or a single DOCX.'));
- const all=k===kind(list[0])&&k!=='docx'?[...list,...next]:next;
+ if(next.some(f=>kind(f)==='other'||!f.size))return fail(t('Escolha um PDF, JPG, PNG, WebP, TXT ou DOCX válido. Arquivos .doc antigos devem ser salvos como .docx.','Choose a valid PDF, JPG, PNG, WebP, TXT or DOCX. Save older .doc files as .docx first.'));
+ if(next.some(f=>kind(f)!==k)||['docx','txt'].includes(k)&&next.length>1)return fail(t('Escolha só fotos, só PDFs ou um único DOCX ou TXT.','Choose images only, PDFs only or a single DOCX or TXT.'));
+ const all=k===kind(list[0])&&!['docx','txt'].includes(k)?[...list,...next]:next;
  if(all.length>10||all.reduce((n,f)=>n+f.size,0)>25e6)return fail(t('Escolha até 10 arquivos e 25 MB por vez.','Select up to 10 files and 25 MB per batch.'));
  list=all;showList();
 }
@@ -127,7 +167,8 @@ work.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  discard();if(!list.length){fail(t('Escolha o arquivo primeiro.','Choose a file first.'));picker.focus();return}
  const req=version,alive=()=>req===version,target=format.value,source=list.slice(),x=el('extra')?.value.trim()||'';
- const opts={range:target==='extract'?x:'',page:x,kb:Number(x),quality:x==='strong'?.5:.76,edge:x==='strong'?980:1480};
+ let skipped=false;
+ const opts={imageNotice:()=>{skipped=true},range:target==='extract'?x:'',page:x,kb:Number(x),quality:x==='strong'?.5:.76,edge:x==='strong'?980:1480};
  if(target==='extract'&&!x)return fail(t('Indique as páginas para extrair.','Enter the pages to extract.'));
  if(target==='small'&&(!/^\d+$/.test(x)||opts.kb<20||opts.kb>10000))return fail(t('Escolha um limite de 20 a 10.000 kB.','Enter a size from 20 to 10,000 kB.'));
  running(true);
@@ -141,19 +182,21 @@ work.onsubmit=async e=>{
   const dl=node('a','primary',t('Baixar ','Download ')+ext.toUpperCase());dl.href=url;dl.download=name;
   const out=el('output'),input=source.reduce((n,f)=>n+f.size,0);
   out.replaceChildren(node('h2','',t('Arquivo pronto','Your file is ready')),node('p','explain',name),node('p','explain',t('Original ','Original ')+size(input)+t(' · Resultado ',' · Result ')+size(blob.size)),dl);
+  if(ext==='pdf'&&['docx','txt','image'].includes(kind(source[0])))disposePreview=FilesLocal.preview(out,blob);
+  if(skipped)out.append(node('p','image-warning',t('Uma ou mais imagens ficaram de fora. Confira a prévia antes de usar o PDF.','One or more pictures were omitted. Check the preview before using the PDF.')));
   if(target==='docx'||kind(source[0])==='docx'||target==='reduce')out.append(node('p','explain',t('Confira o conteúdo e mantenha o arquivo original.','Check the contents and keep your original.')));
   dl.addEventListener('click',()=>{
    const note=node('p','note',t('Foi útil? Você pode apoiar o trabalho de Erick Lamperouge. ','Was this helpful? You can support Erick Lamperouge’s work. '));
    const a=node('a','',t('Ver Pix e criptomoedas','View Pix and crypto options'));a.href=t('/util/apoie/','/util/en/support/');
    note.append(a);out.append(note);
   },{once:true});
-  reveal();
+  el('answer').hidden=false;reveal();
  }catch(err){
   if(!alive())return;
   const msg=String(err?.message||'');
   fail(err.known?msg:/WinAnsi|cannot encode/i.test(msg)?t('O texto contém símbolos que esta versão não consegue representar. Use a exportação do seu editor.','Some characters cannot be rendered. Use the original editor’s export option.'):
    /encrypt|password/i.test(msg)?t('Este PDF está protegido. Escolha um PDF sem senha.','This PDF is protected. Choose an unprotected document.'):
-   !en&&/^(Esse|Essa|Este|O |A |Não |Escolha|Sem |Atualize|Divida)/.test(msg)?msg:t('Não foi possível converter. Confira o arquivo, o tamanho e a versão do navegador.','Could not convert. Check the file, size and browser version.'));
+   !en&&/^(Esse|Essa|Este|O |A |Não |Escolha|Sem |Atualize|Divida|Salve)/.test(msg)?msg:t('Não foi possível converter. Confira o arquivo, o tamanho e a versão do navegador.','Could not convert. Check the file, size and browser version.'));
  }finally{if(alive())running(false)}
 };
 window.addEventListener('pagehide',e=>{if(!e.persisted&&url)URL.revokeObjectURL(url)});

@@ -12,7 +12,11 @@ Execute npm run test:portal e os testes do portal em scripts/test-blog-portal-br
 
 O arquivo pdf.js contém pdf-lib 1.17.1, com dependências e licenças em LICENSES.txt. Os arquivos pdf.min.mjs e pdf.worker.min.mjs vêm do pacote pdfjs-dist 5.6.205, build legacy sob Apache 2.0. Carregamento local sob demanda. Não há CDN ou endpoint para arquivos. O limite por operação é 25 MB e dez arquivos. O limite de páginas e o consumo de memória podem restringir certos documentos. A política de conteúdo bloqueia submissão de formulários, avaliação de código e conexões do conversor a terceiros. Preserve o isolamento antes de incluir serviços externos. Use apenas documentos de procedência conhecida. A ferramenta não faz varredura antivírus.
 
-DOCX e PDF trocam texto simples. A redução renderiza uma cópia visual sem assinaturas ou formulários. A extração e a montagem de páginas simples removem anotações e links. Nunca apresentar resultados como validação de segurança, identidade ou autenticidade.
+A rota original /util/converter/ abre em Word para PDF. O caminho em inglês é /util/en/convert/. Os atalhos mudam as opções na página. Os dois endereços são canônicos nas suas línguas. Ao alterar o conteúdo de uma página, conferir a data correspondente no mapa de util/build.py. Não atualizar datas em compilações de rotina.
+
+O módulo word.js repagina DOCX em A4 com uma fonte padrão, títulos, estilos diretos, alinhamento central ou à direita, quebras manuais e figuras locais JPG e PNG. Tabelas ficam em sequência, sem grade. Não inclui cabeçalhos, rodapés, objetos ou imagens externas. Símbolos fora do conjunto da fonte podem impedir a conversão. O limite para figuras é 40 imagens distintas, 80 inserções, 8 MB por arquivo e 18 MB somados antes da normalização. A prévia abre uma página por vez e é descartada ao alterar os arquivos ou opções. PDF para DOCX e DOCX para TXT extraem texto simples. TXT (UTF-8) vira Word ou PDF. Uma página de PDF pode virar JPG, PNG ou WebP, conforme o navegador.
+
+A redução renderiza uma cópia visual sem assinaturas ou formulários. A extração e a montagem de páginas simples removem anotações e links. Nunca apresentar resultados como validação de segurança, identidade ou autenticidade.
 
 ## Dados de viagem
 
