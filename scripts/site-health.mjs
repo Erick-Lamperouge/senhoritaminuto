@@ -91,8 +91,8 @@ export function defaultChecks(policy) {
       const markers=['Minuto Útil','Erick Lamperouge','href="'+SITE_ORIGIN+base+name+'"','data-share-page','/compartilhar.js'];
       if(!name) markers.push(...project,'trena-character','mascotButton','data-utility-language');
       else markers.push('id="help-content"','id="privacy-content"');
-      if(name==='converter/') markers.push('Converter Word em PDF e juntar PDFs | Senhorita Minuto','Como converter Word em PDF');
-      if(name==='convert/') markers.push('Convert Word to PDF and merge PDFs | Senhorita Minuto','How to convert Word to PDF');
+      if(name==='converter/') markers.push('Converter Word em PDF grátis e online | Senhorita Minuto','Como converter Word em PDF');
+      if(name==='convert/') markers.push('Convert Word to PDF online for free | Senhorita Minuto','How to convert Word to PDF');
       if(name===support) markers.push('data-support-qr="xrp"','data-copy="pix"');
       else markers.push('data-util-ad');
       checks.push({path:base+name,kind:'html',language:lang,markers});

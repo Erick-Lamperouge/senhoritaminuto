@@ -47,6 +47,8 @@ check('portal source protection',()=>{
   "util/assets/cities/world.json",
   "util/assets/conta.js",
   "util/assets/convert.js",
+  "util/assets/converter.css",
+  "util/assets/word.js",
   "util/assets/documents.js",
   "util/assets/energia.js",
   "util/assets/fonts/dm-sans-400.woff",
@@ -87,8 +89,12 @@ check('each public portal page and converter has one canonical URL',()=>{
   if(route.endsWith('/converter/')||route.endsWith('/convert/')){
    const en=route.startsWith('/util/en/');
    assert.ok(html.includes(en?'How to convert Word to PDF':'Como converter Word em PDF'));
-   assert.ok(html.includes((en?'Convert Word to PDF and merge PDFs':'Converter Word em PDF e juntar PDFs')+' | Senhorita Minuto</title>'));
-   assert.ok(html.indexOf(en?'text only':'só o texto')>=0&&html.indexOf(en?'text only':'só o texto')<html.indexOf('id="files"'));
+   assert.ok(html.includes((en?'Convert Word to PDF online for free':'Converter Word em PDF grátis e online')+' | Senhorita Minuto</title>'));
+   assert.equal((html.match(/<h1\b/g)||[]).length,1);
+   assert.ok(html.includes('<h1 id="convert-title">'+(en?'Convert Word to PDF':'Converter Word em PDF')+'</h1>'));
+   const limitation=en?'Headers and footers are omitted':'Cabeçalhos e rodapés ficam de fora';
+   assert.ok(html.indexOf(limitation)>=0&&html.indexOf(limitation)<html.indexOf('id="files"'));
+   for(const asset of ['word.js','converter.css'])assert.ok(html.includes('/util/'+asset)&&existsSync('dist/util/'+asset));
   }
  }
 });

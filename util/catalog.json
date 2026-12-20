@@ -23,26 +23,26 @@
     }
   },
   "converter": {
-    "keywords": "compressão diminuir foto imagem word docx pdf png jpg jpeg webp compress shrink image",
+    "keywords": "compressão diminuir foto imagem word docx pdf png jpg jpeg webp compress shrink image txt texto mesclar juntar reduzir pdf em word word em pdf texto em word foto para pdf text merge",
     "pt-BR": {
       "slug": "converter",
       "name": "Converter arquivos",
-      "description": "Junte ou reduza PDFs e converta fotos e documentos no seu aparelho.",
-      "action": "Converter arquivo",
-      "title": "Converter arquivos",
-      "lead": "De Word (.docx) para PDF, a conversão preserva só o texto, sem imagens nem formatação.",
-      "searchTitle": "Converter Word em PDF e juntar PDFs",
-      "searchDescription": "Converta o texto de um Word (.docx) em PDF, junte ou reduza PDFs e converta imagens no navegador. Os arquivos ficam no seu aparelho."
+      "description": "Converta Word em PDF, crie um PDF com fotos ou junte documentos no navegador.",
+      "action": "Converter Word em PDF",
+      "title": "Converter Word em PDF",
+      "lead": "Grátis e sem cadastro. Seus arquivos ficam no seu aparelho.",
+      "searchTitle": "Converter Word em PDF grátis e online",
+      "searchDescription": "Converta Word (.docx) em PDF no celular ou computador, sem enviar o arquivo. Confira a prévia e baixe grátis. Também aceita fotos, TXT e PDFs."
     },
     "en": {
       "slug": "convert",
       "name": "Convert files",
-      "description": "Merge or shrink PDFs and convert images and documents on your device.",
-      "action": "Convert a file",
-      "title": "Convert files",
-      "lead": "Word (.docx) to PDF keeps the text only. Images and formatting are omitted.",
-      "searchTitle": "Convert Word to PDF and merge PDFs",
-      "searchDescription": "Convert the text of a Word file (.docx) to PDF, merge or compress PDFs and convert images in your browser. Files stay on your device."
+      "description": "Convert Word to PDF, turn photos into a PDF or merge documents in your browser.",
+      "action": "Convert Word to PDF",
+      "title": "Convert Word to PDF",
+      "lead": "Free, no sign-up. Your files stay on your device.",
+      "searchTitle": "Convert Word to PDF online for free",
+      "searchDescription": "Convert Word (.docx) to PDF on your phone or computer without uploading it. Preview and download for free. Also works with photos, TXT and PDFs."
     }
   },
   "precos": {

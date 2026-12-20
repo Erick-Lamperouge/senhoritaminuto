@@ -66,7 +66,7 @@ const FilesLocal=(()=>{
     const loading=pdfjs.getDocument({data:await pdfBytes(file),isEvalSupported:false,useSystemFonts:true,useWasm:false,enableXfa:false,maxImageSize:32000000,stopAtErrors:true});
     try{
       const doc=await loading.promise;
-      const photo=target==='png'||target==='jpg',compact=target==='reduce';
+      const photo=['png','jpg','webp'].includes(target),compact=target==='reduce';
       if(photo&&(!/^[1-9]\d*$/.test(opts.page)||Number(opts.page)>doc.numPages))error('Escolha uma página entre 1 e '+doc.numPages+'.','Choose a page between 1 and '+doc.numPages+'.');
       if(!photo&&doc.numPages>(compact?50:200))error('Para este arquivo, extraia um intervalo menor de páginas antes de converter.','Extract a smaller range of pages before converting this file.');
       const result=compact?await (await engine()).PDFDocument.create():null;
@@ -90,7 +90,9 @@ const FilesLocal=(()=>{
         const ctx=canvas.getContext('2d');
         try{
            await page.render({canvasContext:ctx,viewport:view,annotationMode:pdfjs.AnnotationMode.DISABLE}).promise;
-           const blob=await new Promise(r=>canvas.toBlob(r,target==='png'?'image/png':'image/jpeg',compact?opts.quality:.94));
+           const mime=target==='webp'?'image/webp':target==='png'?'image/png':'image/jpeg';
+           const blob=await new Promise(r=>canvas.toBlob(r,mime,compact?opts.quality:.94));
+           if(blob&&blob.type!==mime)error('Escolha PNG ou JPG neste navegador.','Choose PNG or JPG in this browser.');
            if(!blob)error('Não foi possível gerar a página.','The page could not be rendered.');
            if(photo)return blob;
            pendingSize+=blob.size;
@@ -113,6 +115,10 @@ const FilesLocal=(()=>{
    if(target==='merge'||target==='extract')return assemble(files,opts.range||'',alive);
    if(/\.pdf$/i.test(f.name))return fromPDF(f,target,opts,alive);
    if(target==='pdf')await engine();
+   if(/\.txt$/i.test(f.name)){
+     const text=await Formats.plainText(f);
+     return target==='docx'?docx(text):WordPDF.render(text);
+   }
    if(target==='small'){
       let dim=3800;
       for(let i=0;i<9;i++){
@@ -123,7 +129,57 @@ const FilesLocal=(()=>{
       }
       error('Tente um limite maior. A foto não coube no tamanho pedido.','The image did not fit this size. Try a higher limit.');
    }
-   return Formats.convert(files,target);
+   return Formats.convert(files,target,opts.imageNotice);
  }
- return {process,parsePages,docx};
+ // Only render a generated PDF, one page at a time, after the user requests it.
+ function preview(out,blob){
+   const toggle=node('button','preview-toggle',t('Ver prévia','Preview'));
+   toggle.type='button';toggle.setAttribute('aria-expanded','false');
+   const panel=node('div','preview',''),bar=node('div','pager','');
+   const status=node('span','',''),prev=node('button','',t('Anterior','Previous')),next=node('button','',t('Próxima','Next'));
+   prev.type=next.type='button';
+   const paper=document.createElement('canvas');
+   paper.setAttribute('role','img');
+   panel.hidden=true;bar.append(prev,status,next);panel.append(bar,paper);out.append(toggle,panel);
+   let loading,doc,task,busy=false,disposed=false,pageNumber=1;
+   async function paint(wanted){
+     if(busy||disposed)return;
+     busy=prev.disabled=next.disabled=true;
+     status.textContent=t('Abrindo…','Loading…');
+     try{
+       if(!doc){
+         const pdfjs=await import('./lib/pdf.min.mjs');
+         pdfjs.GlobalWorkerOptions.workerSrc=new URL('/util/lib/pdf.worker.min.mjs',location.href).href;
+         const data=await blob.arrayBuffer();
+         if(disposed)return;
+         loading=pdfjs.getDocument({data,isEvalSupported:false,useWasm:false,enableXfa:false,useSystemFonts:true});
+         doc=await loading.promise;
+       }
+       if(disposed)return;
+       const page=await doc.getPage(wanted);
+       if(disposed)return;
+       const box=page.getViewport({scale:1}),view=page.getViewport({scale:1200/Math.max(box.width,box.height)});
+       paper.width=Math.ceil(view.width);paper.height=Math.ceil(view.height);
+       task=page.render({canvasContext:paper.getContext('2d'),viewport:view});
+       await task.promise;
+       page.cleanup();pageNumber=wanted;
+       status.textContent=pageNumber+' / '+doc.numPages;
+       paper.setAttribute('aria-label',t('Página ','Page ')+status.textContent);
+       prev.disabled=pageNumber<=1;next.disabled=pageNumber>=doc.numPages;
+     }catch{
+       if(disposed)return;
+       status.textContent=t('Prévia indisponível. Você pode baixar o PDF.','Preview unavailable. You can download the PDF.');
+       paper.hidden=prev.hidden=next.hidden=true;
+     }finally{busy=false}
+   }
+   toggle.onclick=()=>{
+     panel.hidden=!panel.hidden;
+     toggle.setAttribute('aria-expanded',String(!panel.hidden));
+     toggle.textContent=panel.hidden?t('Ver prévia','Preview'):t('Ocultar prévia','Hide preview');
+     if(!panel.hidden&&!doc)paint(1);
+   };
+   prev.onclick=()=>paint(pageNumber-1);next.onclick=()=>paint(pageNumber+1);
+   return ()=>{disposed=true;task?.cancel();loading?.destroy().catch(()=>{});paper.width=paper.height=1};
+ }
+ return {process,parsePages,docx,preview};
 })();

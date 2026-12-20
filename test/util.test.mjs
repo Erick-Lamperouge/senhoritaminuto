@@ -32,7 +32,7 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
 });
 test('tools avoid trackers and remote processing',()=>{
- for(const name of ['site','viagem','conta','precos','energia','calc','formats','documents','convert']){
+ for(const name of ['site','viagem','conta','precos','energia','calc','formats','word','documents','convert']){
   const js=file(name+'.js');
   assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
@@ -55,6 +55,9 @@ test('conversion actions, output previews and file extensions stay in sync',()=>
  assert.equal(choices('image',false).small.ext,'jpg');
  assert.equal(choices('docx',false).pdf.ext,'pdf');
  assert.equal(choices('pdf',false).extract.ext,'pdf');
+ assert.equal(choices('docx',false).txt.ext,'txt');
+ assert.equal(choices('pdf',false).webp.ext,'webp');
+ assert.deepEqual(Object.keys(choices('txt',false)),['pdf','docx']);
 });
 test('page sharing does not read files, form inputs, or contact other services',()=>{
  const js=readFileSync('public/compartilhar.js','utf8');
@@ -71,4 +74,10 @@ test('published tool names, actions and paths are unique and complete in each la
    for(const key of ['name','description','action','lead','title','searchTitle','searchDescription'])assert.ok(item[key].trim());
   }
  }
+});
+
+test('TXT accepts UTF-8, handles BOM and line breaks, rejects binary and oversized input',async()=>{
+ const formats=runInNewContext(file('formats.js')+'\nFormats;', {TextDecoder,Blob});
+ assert.equal(await formats.plainText(new Blob(['\ufeffPão\r\nAção'])), 'Pão\nAção');
+ for(const b of [new Uint8Array([255,0,5]),'a\0b',' ','x'.repeat(180001),'a\n'.repeat(4501)])await assert.rejects(formats.plainText(new Blob([b])));
 });
