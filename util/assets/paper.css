@@ -146,7 +146,7 @@ a.portal-invite img{width:100%;height:auto}
 .portal-invite .portal-copy strong{font:700 clamp(1.5rem,2.5vw,1.84rem)/1.1 Fraunces,Georgia,serif;letter-spacing:-.04em;color:#ffda91}
 .portal-invite .portal-cta{display:flex;align-items:center;justify-content:center;gap:.6rem;background:#ffda91;
   color:#123335;padding:.85rem 1rem;font:700 .92rem/1.2 DM,Arial,sans-serif;border-radius:3rem;white-space:nowrap}
-.portal-invite .portal-cta span{font-size:1.2em;line-height:1}
+.portal-invite .portal-cta svg{flex:none}
 .portal-invite .portal-tab{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
 .portal-invite:hover .portal-cta,.portal-invite:focus-visible .portal-cta{background:#fff2cc;text-decoration:underline;text-underline-offset:.2em}
 .portal-invite:focus-visible{outline:3px solid #d89130;outline-offset:4px}

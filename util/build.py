@@ -141,7 +141,7 @@ def portal_invite():
       <img src="/util/art/senhorita-minuto.svg" width="110" height="110" loading="lazy" alt=""/>
       <span class="portal-copy"><strong>Senhorita Minuto</strong>
         <span>{t('Sobrou um minuto? Venha jogar, testar simuladores e ler histórias do futebol brasileiro.', 'Got a minute? Play games, try simulators and read stories about Brazilian football.')}</span></span>
-      <span class="portal-cta">{t('Conhecer o portal','Explore the site')} <span aria-hidden="true">↗</span></span>
+      <span class="portal-cta">{t('Conhecer o portal','Explore the site')} <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></span>
       <span class="portal-tab">{t('Abre em nova aba','Opens in a new tab')}</span>
     </a>'''
 
