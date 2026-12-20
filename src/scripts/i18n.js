@@ -4,7 +4,7 @@ const translations={
   pt:{
     "card.util.title": "Minuto Útil",
     "card.util.eyebrow": "UTILITÁRIOS / DIA A DIA",
-    "card.util.desc": "Converta arquivos, crie QR Codes e faça contas do dia a dia. Dez ferramentas grátis, sem cadastro.",
+    "card.util.desc": "Converta arquivos, crie QR Codes e faça contas do dia a dia. 16 ferramentas grátis, sem cadastro.",
     "card.util.cta": "Abrir ferramentas",
     "card.util.status": "PRONTO",
     "util.mascot": "Conversar com a Trena",
@@ -154,7 +154,7 @@ const translations={
   en:{
     "card.util.title": "Minuto Útil",
     "card.util.eyebrow": "EVERYDAY TOOLS",
-    "card.util.desc": "Convert files, make QR codes and do everyday calculations. Ten free tools, no sign-up.",
+    "card.util.desc": "Convert files, make QR codes and do everyday calculations. 16 free tools, no sign-up.",
     "card.util.cta": "Open tools",
     "card.util.status": "READY",
     "util.mascot": "Talk to Trena",

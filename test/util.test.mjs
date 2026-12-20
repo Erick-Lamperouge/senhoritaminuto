@@ -34,7 +34,7 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
 });
 test('tools avoid trackers and remote processing',()=>{
- for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert']){
+ for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert','midia','relogio','calculadora','unidades','foto','sorteio']){
   const js=file(name+'.js');
   assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
@@ -134,4 +134,44 @@ test('Unicode words and the direct QR destination stay on the device',()=>{
  assert.equal(address('senhoritaminuto.com.br/util/'),'https://senhoritaminuto.com.br/util/');
  assert.equal(address('https://example.org/a?q=1#b'),'https://example.org/a?q=1#b');
  for(const bad of ['','um texto','javascript:alert(1)','ftp://example.org','https://a:b@example.org','https://not a site.com'])assert.throws(()=>address(bad));
+});
+
+// Exercise the same algorithms shipped in the browser without constructing a DOM.
+function standalone(name,end,exports){
+ const src=file(name+'.js');
+ assert.ok(src.indexOf(end)>0);
+ return runInNewContext(src.slice(0,src.indexOf(end))+'\n;({'+exports+'})');
+}
+test('clock rolls past midnight, handles countdown rounding and rejects malformed times',()=>{
+ const {nextAlarm,clockText}=standalone('relogio','function startClock','nextAlarm,clockText');
+ const now=+new Date(2026,11,31,23,59,50);
+ assert.equal(nextAlarm('00:01',now),+new Date(2027,0,1,0,1));
+ assert.equal(nextAlarm('23:59',now),+new Date(2027,0,1,23,59));
+ assert.equal(nextAlarm('08:37',+new Date(2026,3,1,7)),+new Date(2026,3,1,8,37));
+ for(const text of ['','24:00','12:60','7:00','10:10:05'])assert.equal(nextAlarm(text,now),null);
+ assert.equal(clockText(1001,true),'00:00:02');
+ assert.equal(clockText(59999),'00:00:59');assert.equal(clockText(3599001,true),'01:00:00');
+});
+test('calculator uses precedence, localized decimals, percentages and selectable angle units',()=>{
+ const {solve}=standalone('calculadora','function startCalculator','solve');
+ for(const [expr,value] of [['2+3×4',14],['200 × (1 − 15%)',170],['2^3^2',512],['-2^2',-4],['2^-2',.25],['√(9)+1,5',4.5],['1e-3',.001],['sin(30)',.5],['log(100)',2],['abs(-5)',5]])assert.ok(Math.abs(solve(expr)-value)<1e-10,expr);
+ assert.ok(Math.abs(solve('sin(π/2)',true)-1)<1e-10);
+ for(const expr of ['','alert(0)','this','1/0','ln(-1)','sqrt(-1)','tan(90)','2+','2 3','(','1+2)','1.2.3','1e999'])assert.throws(()=>solve(expr));
+});
+test('measurement units round-trip across all categories, including absolute zero',()=>{
+ const {groups,convertUnit:f}=standalone('unidades','function startUnits','groups,convertUnit');
+ assert.equal(groups.length,8);
+ for(const [k,[,,units]] of groups.entries())for(const [a] of units)for(const [b] of units)assert.ok(Math.abs(f(k,b,a,f(k,a,b,27))-27)<1e-8);
+ assert.equal(f(2,'°C','°F',100),212);assert.equal(f(2,'°F','K',-459.67),0);
+ assert.equal(f(2,'K','°C',-1),null);assert.equal(f(0,'lb','kg',1),.45359237);
+ assert.equal(f(1,'mi','km',1),1.609344);assert.equal(f(7,'MiB','B',1),1048576);
+});
+test('draws support sparse ranges, selection without replacement and repeated items',()=>{
+ const {drawIndexes}=standalone('sorteio','function startDraw','drawIndexes');
+ for(const n of [1,2,41,100,2e9+1]){
+   const count=Math.min(n,100),xs=drawIndexes(n,count,true,limit=>Math.floor(limit/2));
+   assert.equal(new Set(xs).size,count);assert.ok(xs.every(x=>x>=0&&x<n));
+ }
+ assert.deepEqual([...drawIndexes(1,3,false,()=>0)],[0,0,0]);
+ assert.throws(()=>drawIndexes(5,6,true));assert.throws(()=>drawIndexes(0,1,true));
 });

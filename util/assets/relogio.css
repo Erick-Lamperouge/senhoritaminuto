@@ -1,0 +1,85 @@
+/* The clock borrows the portal skyline and keeps the host in the controls. */
+body[data-page="relogio"] .desk{
+ --wash:#071e22;--ink-title:#fff8ea;padding-bottom:2.7rem;
+ background:linear-gradient(180deg,#061e28aa 0%,#092a3080 42%,#091f23 99%),url("/assets/ceus/jade.svg") center top/cover no-repeat,#0a2c33
+}
+[data-page="relogio"] .desk::before{display:none}
+[data-page="relogio"] .pitch{max-width:95%;margin-bottom:1.2rem}
+[data-page="relogio"] .pitch h1{font:400 clamp(2rem,4vw,3.45rem)/1.05 Georgia,serif;color:#fff6e5;letter-spacing:-.05em;max-width:none;min-height:0;margin-bottom:0}
+[data-page="relogio"] .pitch .benefit{color:#ffdb97;font-size:1.09rem;max-width:none}
+[data-page="relogio"] .pitch .privacy-line{color:#def1ed;font-size:.95rem;max-width:none}
+[data-page="relogio"] .promise{color:#ddf5e9;margin-top:.6rem}
+[data-page="relogio"] .promise li::before{border-color:#84d8bb}
+[data-page="relogio"] .desk .workspace{width:min(93%,670px);margin-bottom:0}
+[data-page="relogio"] .desk #work{
+ display:flex;gap:1rem;align-items:stretch;text-align:center;flex-direction:column;position:relative;
+ color:#fcf8ee;background:linear-gradient(155deg,#123d45f7,#061e27fa 93%);border:1px solid #86bdae6b;
+ box-shadow:0 24px 60px #03131c6e,inset 0 0 0 5px #ffffff04;padding:clamp(.9rem,2.5vw,1.6rem);border-radius:1.8rem;
+ font-variant-numeric:tabular-nums
+}
+#work :is(#clock-mode,#clock-mode button){background:#051d26;color:#ddefed;border-color:transparent}
+#work #clock-mode button[aria-pressed=true]{background:#aee5d1;color:#092e34}
+#work #clock-mode button:hover:not(:disabled){box-shadow:inset 0 0 0 1px #92c9bd}
+#work #clock-mode button:disabled[aria-pressed=true]{opacity:1}
+.clock-friend,.chips,.clock-actions,#sounds,#awake,#focus-choices,#focus-choices label{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap}
+.clock-friend{gap:.8rem;flex-wrap:nowrap;text-align:left}
+#minuto{flex:none;border-radius:50%}
+#minuto img{display:block;filter:drop-shadow(0 3px 9px #0018)}
+#speech{position:relative;line-height:1.35;max-width:24rem;background:#fff4d8;border-radius:.95rem;padding:.7rem 1rem;color:#153539;font-size:.98rem;text-wrap:pretty}
+#speech::before{content:"";position:absolute;top:43%;left:-.32rem;width:.78rem;height:.78rem;background:inherit;transform:rotate(45deg)}
+.clock-stage{display:grid;justify-items:center;gap:.6rem}
+#set-duration{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:.4rem;width:min(100%,24rem)}
+#set-duration label{min-width:0}
+#set-duration input,#set-duration b,#readout,#set-alarm input{
+ font:700 clamp(2.65rem,6vw,4.5rem)/1.14 DM,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-align:center;color:#fff7e7;
+ padding:.1em 0;display:block;border-radius:1rem;min-width:0
+}
+#set-duration input,#set-alarm input{width:100%;border:1px solid #84beac66;background:#071e28;caret-color:#ffc36f;color-scheme:dark}
+#set-duration b{color:#ffda96}
+#set-duration span,#time-note,.clock-foot,#awake{color:#c5dedd;line-height:1.4;font-size:.92rem}
+#set-duration span{margin-top:.3rem;display:block}
+#set-alarm input{font-size:clamp(2rem,5vw,3.4rem);padding:.16em .36em;margin-top:.35rem;max-width:100%;width:auto}
+#readout{font-size:clamp(1.95rem,9vw,4.6rem);font-weight:700;white-space:nowrap;letter-spacing:-.045em;line-height:1.1}
+#clock-progress{accent-color:#ffda96;width:min(90%,23rem);height:.5rem}
+#work #presets{gap:.5rem}
+#work #presets button,.clock-actions button,#hear{padding:.54rem .95rem;border:1px solid #77b8ae8c;border-radius:.8rem;color:#edfaf4;background:#ffffff06}
+#work #presets button{padding:.42rem .85rem;font-weight:400;font-size:.94rem;border-radius:2rem}
+#work #presets button:hover,.clock-actions button:hover,#hear:hover{background:#225354}
+#work .clock-actions button{min-width:6.5rem;min-height:49px}
+#work .clock-actions #start,#work[data-state="done"] #reset{min-width:min(100%,11.5rem);color:#112f33;background:#ffdb93;border-color:#ffdb93}
+#work .clock-actions #start:hover,#work[data-state="done"] #reset:hover{background:#ffe8ba}
+#sounds,#awake{color:#d4ede8}
+#sounds{padding-top:1rem;border-top:1px solid #50737665}
+#sounds select,#focus-choices select{border:1px solid #70a79e88;border-radius:.8rem;font-weight:500;min-height:44px;background:#123741;color:#fff;appearance:auto;padding:.45rem;width:auto}
+#work #stay{accent-color:#ffda96}
+#clock-error{color:#ffe1a3;font-weight:700}
+.clock-foot{max-width:54ch;align-self:center;font-size:.85rem}
+#laps{padding:0;margin:0;max-height:12rem;overflow:auto;list-style:none}
+#laps li{border-top:1px solid #50737665;padding:.45rem;font-variant-numeric:tabular-nums}
+#clock-error:empty,#laps:empty,#time-note:empty{display:none}
+[data-page="relogio"] #work :focus-visible{outline:3px solid #f5c570;outline-offset:3px}
+[data-page="relogio"] #work[data-state="done"]{border-color:#ffda96;box-shadow:0 0 40px #ffc7554f}
+@media(prefers-reduced-motion:no-preference){
+ #work[data-state="running"] #minuto img{animation:minute-hop 3s ease-in-out infinite}
+ #work[data-state="done"] #minuto img{animation:minute-ring .5s ease-in-out 8}
+ @keyframes minute-hop{50%{transform:translateY(-4px) rotate(4deg)}}
+ @keyframes minute-ring{25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}
+}
+@media(max-width:680px){
+ body[data-page="relogio"] .desk{background-image:linear-gradient(#061a24aa,#09272c99 40%,#091f23 99%),url("/assets/ceus/jade-celular.svg")}
+ [data-page="relogio"] .desk .pitch h1{font-size:clamp(1.85rem,8vw,2.35rem);max-width:100%;min-height:0;line-height:1.05}
+ [data-page="relogio"] .pitch{max-width:92%}
+ [data-page="relogio"] .pitch .benefit{font-size:1rem}
+ [data-page="relogio"] .pitch .privacy-line{font-size:.9rem}
+ [data-page="relogio"] .pitch .promise{font-size:.82rem}
+ #minuto img{width:62px;height:62px}
+ #work #presets{gap:.25rem}
+ #work #presets button{font-size:.82rem;padding:.35rem .45rem}
+ #set-duration input,#set-duration b{font-size:clamp(2rem,10.8vw,3.4rem)}
+ #work .clock-actions #start{min-width:min(100%,8rem)}
+ #speech{font-size:.9rem;padding:.54rem .75rem}
+ #sounds{font-size:.92rem;gap:.5rem}
+ #sounds select{min-width:0;max-width:100%}
+}
+html.large [data-page="relogio"] .desk .pitch :is(h1,p,.promise){background:transparent}
+@media(forced-colors:active){#work button[aria-pressed=true]{outline:2px solid Highlight}}

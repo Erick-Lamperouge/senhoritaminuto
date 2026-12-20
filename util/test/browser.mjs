@@ -9,8 +9,8 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const pdf=await PDFLib.PDFDocument.create();
  pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
  const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
- const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','apoie/'];
- const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/support/'];
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/support/'];
  const supportIndex=pt.length-1;
  const errors=[],third=[],blocked=[];
  const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
@@ -43,6 +43,11 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.locator('#trena-speech').waitFor({state:'visible'});
    assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
    await shot('portal');
+   await p.click('[data-filter="time"]');
+   assert.equal(await p.locator('.tool-shelf a:visible').count(),3);
+   assert.ok(await p.isVisible('a[href="/util/relogio/"]'));
+   await p.fill('#tool-filter','mp3');
+   assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/converter-video-e-audio/');
    await p.fill('#tool-filter','gasolina');assert.equal(await p.locator('.tool-shelf a:visible').count(),1);
    for(const [query,i] of [['quantos dias faltam',7],['qrcode',8],['porcentagem',9],['palavras',10]]){
      await p.fill('#tool-filter',query);assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/'+pt[i]);
@@ -96,7 +101,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
         assert.equal(await p.locator('.pitch .promise li').count(),3);
         assert.ok((await p.innerText('.pitch .privacy-line')).length>25);
       }
-      if(i&&i!==2&&i!==supportIndex){
+      if(i&&i!==2&&i<=10){
         await p.click('#example');
         await p.locator('#output .big').waitFor({state:'visible'});
       }
@@ -125,6 +130,54 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    }
  }
  await p.setViewportSize({width:320,height:850});
+ await open(11);
+ await p.fill('#time-m','0');await p.fill('#time-s','1');await p.click('#start');
+ await p.waitForSelector('#work[data-state="done"]');await p.click('#later');
+ assert.equal(await p.getAttribute('#work','data-state'),'running');
+ await p.click('#reset');await p.click('[data-choice="stopwatch"]');await p.click('#start');
+ await p.click('#lap');await p.click('#start');assert.equal(await p.locator('#laps li').count(),1);
+ assert.equal(await p.getAttribute('#work','data-state'),'paused');
+ await p.click('#reset');await p.click('[data-choice="alarm"]');
+ await p.fill('#ring-at','07:45');await p.click('#start');assert.match(await p.innerText('#time-note'),/07:45/);
+ await p.click('#reset');await p.click('[data-choice="focus"]');
+ assert.equal(await p.innerText('#readout'),'00:25:00');await checkWidth();
+ await open(12);
+ await p.click('[data-choice="mp3"]');
+ assert.equal(await p.locator('#audio-rate option').count(),5);
+ await p.setInputFiles('#source-file',{name:'bad.mp4',mimeType:'video/mp4',buffer:Buffer.from('wrong format')});
+ await p.waitForFunction(()=>document.querySelector('#media-error').textContent.length>0);
+ assert.ok(await p.isDisabled('#media-run'));
+ await p.click('#media-clear');
+ // A half-second PCM tone exercises the bundled MP3 encoder with no network fixture.
+ const pcm=Buffer.alloc(44+44100);
+ pcm.write('RIFF');pcm.writeUInt32LE(pcm.length-8,4);pcm.write('WAVEfmt ',8);
+ pcm.writeUInt32LE(16,16);pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(1,22);
+ pcm.writeUInt32LE(44100,24);pcm.writeUInt32LE(88200,28);pcm.writeUInt16LE(2,32);pcm.writeUInt16LE(16,34);
+ pcm.write('data',36);pcm.writeUInt32LE(pcm.length-44,40);
+ for(let i=0;i<22050;i++)pcm.writeInt16LE(Math.round(3000*Math.sin(i*2*Math.PI*440/44100)),44+2*i);
+ await p.setInputFiles('#source-file',{name:'sound.wav',mimeType:'audio/wav',buffer:pcm});
+ await p.waitForFunction(()=>!document.querySelector('#media-run').disabled);
+ await p.selectOption('#audio-rate','128');await p.click('#media-run');
+ const track=p.locator('#media-result a[download$=".mp3"]');
+ await track.waitFor({state:'visible',timeout:20000});
+ assert.equal(await track.getAttribute('download'),'sound-minuto.mp3');
+ await p.waitForFunction(()=>document.querySelector('#media-result audio')?.duration>0.4);
+ await p.click('#media-clear');assert.equal(await track.count(),0);
+ await open(13);
+ await p.fill('#expression','(2 + 3) × 4');await p.click('#equals');assert.equal(await p.innerText('#sum'),'20');
+ await p.fill('#expression','1/0');await p.click('#equals');assert.ok(await p.isVisible('#sum.problem'));
+ await open(14);
+ await p.setInputFiles('#picture',{name:'test.webp',mimeType:'image/webp',buffer:readFileSync('util/assets/art/trena.webp')});
+ await p.click('[data-scale="0.5"],[data-scale=".5"]');await p.click('#rotate');
+ assert.equal(await p.inputValue('#width-px'),'200');assert.equal(await p.inputValue('#height-px'),'300');
+ await p.selectOption('#photo-type','PNG');await p.click('#make-photo');
+ await p.waitForSelector('#photo-result a[download$=".png"]');await checkWidth();
+ await open(15);
+ await p.click('[data-choice="names"]');await p.fill('#names','Lia\nLia\nAna');await p.fill('#picks','2');await p.click('#draw');
+ assert.deepEqual((await p.innerText('#draw-result')).split(' · ').sort(),['Ana','Lia']);
+ await open(16);await p.click('[data-pair="2"]');await p.fill('#amount','32');
+ assert.equal(await p.innerText('#converted'),'0 °C');await p.click('#swap-units');await p.fill('#amount','100');
+ assert.equal(await p.innerText('#converted'),'212 °F');
  await p.goto(origin+'/util/converter/?ignore=private#private');
  await p.setInputFiles('#files',sample);
  await p.selectOption('#format','png');
@@ -412,5 +465,5 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await set({name:'teste.docx',mimeType:'application/octet-stream',buffer:Buffer.from('corrupt')});
  await p.click('#go');await p.locator('#failure').waitFor();assert.equal(await p.locator('#output a[download]').count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
- await p.close();console.log('PASS Minuto Util | 24 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+ await p.close();console.log('PASS Minuto Util | 36 pages | 3 widths | local downloads | no upload, ads or remote lookups');
 }
