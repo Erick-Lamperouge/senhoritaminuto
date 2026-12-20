@@ -168,3 +168,10 @@ html.large .portal-invite .portal-cta{grid-column:1/-1;white-space:normal}
   html.large .portal-invite{grid-template-columns:minmax(0,1fr)}
   html.large .portal-invite img{width:3.8rem}
 }
+
+[data-page="midia"],[data-paper="midia"]{--picture:url("/util/art/estudio.webp");--wash:#e7dafa;--ink-title:#382452;--scale:332% auto}
+[data-page="foto"],[data-paper="foto"]{--picture:url("/util/art/estudio.webp");--wash:#bff1e4;--ink-title:#073f3c;--side:bottom;--tile:86%;--scale:330% auto}
+[data-page="sorteio"],[data-paper="sorteio"]{--picture:url("/util/art/medidas.webp");--wash:#d2e1ff;--ink-title:#1a3256;--side:bottom;--tile:86%;--scale:323% auto}
+[data-page="unidades"],[data-paper="unidades"]{--picture:url("/util/art/medidas.webp");--wash:#ffecb0;--ink-title:#3d3516;--scale:306% auto}
+[data-page="calculadora"],[data-paper="calculadora"]{--picture:url("/util/art/calculo.webp");--wash:#ffe7bf;--ink-title:#442918}
+[data-paper="relogio"]{background:url("/util/art/senhorita-minuto.svg") center / 88% no-repeat,radial-gradient(circle at 65% 50%,#306456,#072532)}

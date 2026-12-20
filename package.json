@@ -14,6 +14,8 @@
     "editorial:watch": "node scripts/editorial-watch.mjs"
   },
   "dependencies": {
-    "astro": "7.2.6"
+    "@mediabunny/mp3-encoder": "1.66.8",
+    "astro": "7.2.6",
+    "mediabunny": "1.66.8"
   }
 }

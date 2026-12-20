@@ -3,6 +3,30 @@ from html import escape
 
 # A pair of localised strings for each help step, then a page-specific privacy note.
 PAGES = {
+    'relogio': (
+        ('Escolha o modo. Para contar para trás, ajuste o tempo e toque em Iniciar. Para contar para frente, use Cronômetro.','Pick a mode. Set a duration and press Start to count down. Choose Stopwatch to count up.'),
+        ('Para tocar numa hora, escolha Alarme. Ouça o som antes. Mantenha a aba aberta e o aparelho acordado.','Choose Alarm to ring at a set time. Preview the sound first. Keep the tab open and your device awake.'),
+        ('Horários, voltas e sessões ficam na página. Fechar ou recarregar encerra a contagem e o alarme.','Your times, laps and sessions stay on this page. Closing or reloading it stops the clock and alarm.')),
+    'midia': (
+        ('Escolha um arquivo seu ou que você tenha permissão para usar. Para vídeos do seu canal, consulte a opção YouTube Studio.','Choose a file you own or have permission to use. For your own uploads, see the YouTube Studio option.'),
+        ('Selecione vídeo ou áudio, escolha a qualidade e inicie. Baixe o resultado antes de sair.','Choose video or audio, pick the quality and start. Download the result before leaving.'),
+        ('A ferramenta não envia seu vídeo, seu áudio nem o nome do arquivo. O Studio e o Takeout só abrem quando você escolhe visitar o Google.','We do not receive your media or the file name. Studio and Takeout only open if you choose to visit Google.')),
+    'foto': (
+        ('Abra uma imagem. Ajuste a largura ou altura em pixels. Para manter a forma original, deixe a proporção marcada.','Open an image. Change its width or height in pixels. Keep the aspect ratio selected to preserve the shape.'),
+        ('Escolha o formato, confira a prévia e salve a nova cópia.','Choose a format, check the preview and save a new copy.'),
+        ('A foto e seu nome ficam no aparelho. A cópia é uma nova imagem e pode perder detalhes e metadados.','The photo and file name stay on the device. A new image is created and may lose detail and metadata.')),
+    'calculadora': (
+        ('Digite a conta ou use os botões. Você pode usar parênteses e digitar Enter para ver o resultado.','Type or tap the keys. Use parentheses and press Enter to evaluate the expression.'),
+        ('Abra as funções científicas para escolher graus ou radianos.','Expand scientific functions to choose degrees or radians.'),
+        ('Só esta página mantém o histórico das últimas contas. Você pode apagá-lo a qualquer momento.','Only this page keeps the recent calculations. You can clear them at any time.')),
+    'unidades': (
+        ('Escolha o que quer medir. Selecione as unidades de origem e de destino.','Pick a measurement type, then the units you want to convert from and to.'),
+        ('Digite o valor. Use as duas setas para inverter o sentido da conta.','Enter a value. Use the two arrows to reverse the conversion.'),
+        ('As contas são feitas no aparelho. O site não recebe nem guarda as medidas que você digita.','Calculations run on your device. We do not receive or store the measurements you enter.')),
+    'sorteio': (
+        ('Escolha números, nomes, dado ou moeda. Na lista, use uma linha para cada pessoa.','Pick numbers, names, die or coin. For names, enter one person per line.'),
+        ('Informe quantos resultados quer e toque no botão de sortear.','Choose how many results you want, then start the draw.'),
+        ('A lista fica nesta página. Ela não é enviada ao site nem incluída no link de compartilhamento.','Your list stays on this page. It is never uploaded or included in the share link.')),
     'converter': (
         ('Abra um arquivo ou toque em “Mais formatos” para escolher a conversão primeiro. Para converter Word em PDF, use um DOCX. Para Excel, use XLSX ou CSV. Para juntar fotos ou PDFs, selecione vários arquivos do mesmo tipo.',
          'Open a file or use “More formats” to choose a conversion first. Use DOCX for Word to PDF and XLSX or CSV for spreadsheets. To combine photos or PDFs, select multiple files of the same kind.'),

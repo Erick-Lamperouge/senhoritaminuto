@@ -5,6 +5,7 @@ from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
 from extras import extra_tools
+from suite import make_tools, new_keys, copy_media
 src=Path(__file__).resolve().parent
 root=src.parent
 dist=root/'dist'
@@ -16,6 +17,7 @@ if {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}!=expec
 for p in expected:
     if 'data-utility-language=' not in (out/p).read_text():raise RuntimeError('Unexpected portal at '+p)
 shutil.copytree(src/'assets',out,dirs_exist_ok=True)
+copy_media(root, out)
 support=json.loads((root/'.blog-core-source/v2/config/futebolando-support.json').read_text())['methods']
 assert {s['id'] for s in support}=={'pix','btc','eth','xrp'}
 assert all(s['recipient']=='Erick Lamperouge' and s['confirmedAt'] for s in support)
@@ -69,14 +71,19 @@ def page(k,content,title,desc):
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
     if k=='converter':
         data.update(featureList=t(['Word em PDF', 'PDF em Word', 'Juntar PDFs', 'Imagens em PDF', 'TXT em PDF', 'PDF em Excel e CSV', 'Excel em PDF e CSV', 'CSV em Excel e PDF', 'PDF em JPG e PNG'], ['Word to PDF', 'PDF to Word', 'Merge PDFs', 'Images to PDF', 'TXT to PDF', 'PDF to Excel and CSV', 'Excel to PDF and CSV', 'CSV to Excel and PDF', 'PDF to JPG and PNG']))
-    scripts=['site']+(['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
+    media=k=='midia'
+    media_permissions=" 'wasm-unsafe-eval'" if media else ''
+    local_media="media-src 'self' blob:;" if media else ''
+    extra_css='<link rel="stylesheet" href="/util/suite.css">' if k in new_keys else ''
+    if k=='relogio': extra_css+='<link rel="stylesheet" href="/util/relogio.css">'
+    scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'{media_permissions}; {local_media} style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>{esc(name)}</title><meta name="description" content="{esc(desc)}">
 <meta name="author" content="Erick Lamperouge">
 <meta name="robots" content="{'index,follow' if public else 'noindex,follow'}">
@@ -89,7 +96,7 @@ def page(k,content,title,desc):
 <meta name="theme-color" content="#fafbf7"><link rel="icon" href="/util/art/minuto.svg">
 <link rel="stylesheet" href="/util/style.css"><link rel="stylesheet" href="/compartilhar.css"><link rel="stylesheet" href="/util/portal.css">
 {'<link rel="stylesheet" href="/util/converter.css">' if k=='converter' else ''}
-<link rel="stylesheet" href="/util/paper.css">
+<link rel="stylesheet" href="/util/paper.css">{extra_css}
 <script defer src="/compartilhar.js"></script>
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script>
 {''.join(f'<script defer src="/util/{s}.js"></script>' for s in scripts)}
@@ -210,17 +217,18 @@ def tool(k,form,guide):
     split=k=='conta'
     conv=k=='converter'
     actions=f'''<div class="action">{'' if split else '<button class="primary" id="go" type="submit">'+cta+'</button>'}<button class="clear" type="reset">{t("Limpar","Clear")}</button></div>'''
-    example='' if conv else f'<button class="line-link" type="button" id="example">{t("Usar exemplo","Try example")}</button>'
-    top='' if conv else f'<div class="task-head"><h2>{t(*headings[k])}</h2>{example}</div>'
+    example='' if conv or k in new_keys else f'<button class="line-link" type="button" id="example">{t("Usar exemplo","Try example")}</button>'
+    top='' if conv or k in new_keys else f'<div class="task-head"><h2>{t(*headings[k])}</h2>{example}</div>'
     answer=f'''<section class="answer {k}" {"hidden" if conv else ""} aria-label="{t("Resultado","Result")}" tabindex="-1" id="answer">
     <div id="waiting"></div>
     <div id="output" aria-live="polite" aria-atomic="true"></div>
     <button type="button" class="outline" id="copy" hidden>{icon("copy")} {t("Copiar resultado","Copy result")}</button><small id="copied" role="status"></small></section>'''
     intro=introduction(k,title,lead,esc(info['privacy']))
     tips=word_guide() if conv else f'''<section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
+    panel=(f'<div id="work" class="suite-panel">{form}</div>' if k in new_keys else
+           f'<form id="work" novalidate autocomplete="off" class="task">{top}{form}{actions}</form>{answer}')
     content=intro+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
-    <div class="workspace"><form id="work" novalidate autocomplete="off" class="task">
-    {top}{form}{actions}</form>{answer}</div>
+    <div class="workspace">{panel}</div>
     </section>{portal_invite()}{reason(k)}{tips}
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
@@ -339,6 +347,8 @@ for en in (0,1):
     tool('energia',energy(),t(['Volts, watts e consumo','V mede a tensão e W mede a potência. Um aparelho que consome 1.500 W por 20 minutos por dia usa 15 kWh em 30 dias, tanto em 127 V quanto em 220 V, se mantiver a mesma potência.','A potência pode variar no uso. Para uma geladeira ou ar-condicionado, prefira o consumo medido no período. O custo é o total de kWh multiplicado pela tarifa, sem cobranças fixas.'],['Volts, watts and energy','Volts measure voltage. Watts measure power. Using 1,500 W for 20 minutes a day for 30 days uses 15 kWh at either 120 or 230 V if the actual power stays the same.','Appliances may cycle on and off. For air conditioners or refrigerators, measured consumption is more reliable. Costs use your rate per kWh and exclude fixed charges.']))
     tool('conta',split(),t(['Como ficam os centavos?','Ao dividir R$ 100 entre três pessoas, uma paga R$ 33,34 e as outras pagam R$ 33,33 cada. A soma bate com a conta.','Para dividir por participação, use pesos. Em uma conta de R$ 80 com pesos 2, 1 e 1, as três pessoas pagam R$ 40, R$ 20 e R$ 20.'],['What about leftover cents?','For $100 split three ways, one person pays $33.34 and the other two pay $33.33 each. The shares always add up to the total.','For unequal shares on an $80 bill, weights of 2, 1 and 1 result in payments of $40, $20 and $20.']))
     for key,form,guide in extra_tools(t,field,pair,select,check):
+        tool(key,form,guide)
+    for key,form,guide in make_tools(t):
         tool(key,form,guide)
     donate()
     for key in catalog:

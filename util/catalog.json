@@ -248,5 +248,155 @@
       "searchTitle": "Word counter and character count with and without spaces",
       "searchDescription": "Count words, characters and paragraphs as you type. Check your text against a word or character limit without uploading your writing."
     }
+  },
+  "relogio": {
+    "keywords": "timer despertador minutos horas estudar pomodoro foco contagem regressiva clock time laps stopwatch alarm countdown",
+    "pt-BR": {
+      "slug": "relogio",
+      "name": "Relógio da Senhorita Minuto",
+      "description": "Marque o tempo, programe um alarme ou faça uma sessão de foco.",
+      "action": "Abrir relógio",
+      "title": "Relógio da Senhorita Minuto",
+      "lead": "Pode deixar que eu conto o tempo.",
+      "privacy": "O relógio usa a hora do seu aparelho. Deixe esta página aberta e o som ligado.",
+      "searchTitle": "Temporizador, cronômetro, alarme online e Pomodoro",
+      "searchDescription": "Conte minutos, marque voltas ou escolha a hora de tocar. Faça uma sessão de foco com pausa e ouça os sons da Senhorita Minuto antes de começar."
+    },
+    "en": {
+      "slug": "clock",
+      "name": "Senhorita Minuto clock",
+      "description": "Set a timer or alarm, track laps or start a focus session.",
+      "action": "Open clock",
+      "title": "Senhorita Minuto clock",
+      "lead": "I’ll keep an eye on the time for you.",
+      "privacy": "The clock uses your device’s time. Keep this page open with the sound on.",
+      "searchTitle": "Online timer, stopwatch, alarm clock and Pomodoro",
+      "searchDescription": "Set a countdown or alarm, time laps or work in focused intervals. Choose your chime and preview it before you start."
+    }
+  },
+  "midia": {
+    "keywords": "youtube studio comprimir reduzir som áudio música extrair mp3 mp4 webm audio converter compress video qualidade",
+    "pt-BR": {
+      "slug": "converter-video-e-audio",
+      "name": "Vídeo e áudio",
+      "description": "Diminua o vídeo ou guarde só o som em MP3.",
+      "action": "Converter mídia",
+      "title": "Converter vídeo e áudio",
+      "lead": "Quer o vídeo mais leve ou só o áudio?",
+      "privacy": "Seu arquivo fica no celular ou computador. Você escolhe a qualidade e baixa a cópia.",
+      "searchTitle": "Converter vídeo em MP3 e reduzir vídeos online",
+      "searchDescription": "Extraia o áudio de um vídeo em MP3, mude a resolução ou comprima um vídeo no aparelho. Veja como obter seus próprios vídeos pelo YouTube Studio."
+    },
+    "en": {
+      "slug": "video-to-mp3",
+      "name": "Video and audio",
+      "description": "Compress a video or save just the sound as an MP3.",
+      "action": "Convert media",
+      "title": "Convert video and audio",
+      "lead": "Need a smaller video or just the sound?",
+      "privacy": "Your file stays on this device. Choose the quality and save your copy.",
+      "searchTitle": "Video to MP3 converter and video compressor",
+      "searchDescription": "Extract MP3 audio, resize or compress a video on your device. Learn how to get your own videos from YouTube Studio."
+    }
+  },
+  "calculadora": {
+    "keywords": "matemática contas soma adição subtração vezes multiplicar dividir raiz potência seno cosseno calculadora científica math basic scientific calculator",
+    "pt-BR": {
+      "slug": "calculadora",
+      "name": "Calculadora",
+      "description": "Faça contas com parênteses, potências e funções científicas.",
+      "action": "Abrir calculadora",
+      "title": "Calculadora online",
+      "lead": "Faça a conta e confira o caminho.",
+      "privacy": "Veja as últimas contas enquanto a página estiver aberta. Os números ficam com você.",
+      "searchTitle": "Calculadora online simples e científica",
+      "searchDescription": "Some, divida, use parênteses e calcule raízes, potências e trigonometria em graus ou radianos. Use o teclado ou os botões, sem cadastro."
+    },
+    "en": {
+      "slug": "calculator",
+      "name": "Calculator",
+      "description": "Use parentheses, powers and scientific functions.",
+      "action": "Open calculator",
+      "title": "Online calculator",
+      "lead": "Do the math and check your steps.",
+      "privacy": "Your recent calculations stay on this page until you leave. They stay on your device.",
+      "searchTitle": "Online calculator with scientific functions",
+      "searchDescription": "Add, divide, use parentheses, calculate powers and square roots or use trigonometry in degrees and radians. Type or tap the keys."
+    }
+  },
+  "foto": {
+    "keywords": "foto imagem tamanho pixel jpeg jpg png webp reduzir comprimir tamanho kb redimensionar resize rotate crop picture image resizer",
+    "pt-BR": {
+      "slug": "redimensionar-imagem",
+      "name": "Redimensionar imagem",
+      "description": "Ajuste as medidas, gire a foto e diminua o tamanho do arquivo.",
+      "action": "Ajustar imagem",
+      "title": "Redimensionar imagem",
+      "lead": "A foto não coube? Faça uma cópia menor.",
+      "privacy": "Confira a foto antes de salvar. A imagem fica no seu aparelho e a original continua como está.",
+      "searchTitle": "Redimensionar imagem e comprimir foto online",
+      "searchDescription": "Mude a largura e a altura em pixels, gire a foto e salve uma cópia em JPG, PNG ou WebP. Compare o tamanho antes de baixar, sem enviar a foto."
+    },
+    "en": {
+      "slug": "image-resizer",
+      "name": "Image resizer",
+      "description": "Resize, rotate and compress a photo.",
+      "action": "Resize image",
+      "title": "Image resizer",
+      "lead": "Photo too big? Make a smaller copy.",
+      "privacy": "Check the preview before saving. Your photo stays on this device and the original is unchanged.",
+      "searchTitle": "Image resizer and photo compressor",
+      "searchDescription": "Change pixel dimensions, rotate your photo and save a copy in JPG, PNG or WebP. Compare file sizes before downloading without uploading your image."
+    }
+  },
+  "sorteio": {
+    "keywords": "aleatório lista nomes dado moeda cara coroa sortear jogo random number generator roll dice coin toss name picker",
+    "pt-BR": {
+      "slug": "sorteador",
+      "name": "Sorteador",
+      "description": "Sorteie números ou nomes, jogue um dado ou tire cara ou coroa.",
+      "action": "Fazer sorteio",
+      "title": "Sorteador de nomes e números",
+      "lead": "Quem começa? Deixe a sorte decidir.",
+      "privacy": "Os nomes ficam só nesta página. Você pode sortear sem repetir ninguém.",
+      "searchTitle": "Sorteador de números e nomes online",
+      "searchDescription": "Escolha nomes de uma lista ou gere números aleatórios com ou sem repetição. Jogue um dado ou tire cara ou coroa sem criar conta."
+    },
+    "en": {
+      "slug": "random-number-generator",
+      "name": "Random picker",
+      "description": "Pick numbers or names, roll a die or flip a coin.",
+      "action": "Start a draw",
+      "title": "Random number generator",
+      "lead": "Who goes first? Let chance decide.",
+      "privacy": "Your list stays on this page. You can draw several names without picking anyone twice.",
+      "searchTitle": "Random number generator and random name picker",
+      "searchDescription": "Pick names from a list or draw random numbers with or without repeats. Roll a die or flip a coin on your device. No sign-up needed."
+    }
+  },
+  "unidades": {
+    "keywords": "medidas converter kg libras lbs stone massa peso litros ml galão volume milhas km comprimento fahrenheit celsius graus temperatura tempo horas velocidade armazenamento unit converter inches feet cm",
+    "pt-BR": {
+      "slug": "converter-unidades",
+      "name": "Conversor de unidades",
+      "description": "Passe de libras para quilos, de milhas para km ou de °F para °C.",
+      "action": "Converter medidas",
+      "title": "Conversor de unidades",
+      "lead": "Quanto é isso na medida que você usa?",
+      "privacy": "Digite um valor e veja a conversão na hora. A conta é feita no seu aparelho.",
+      "searchTitle": "Conversor de unidades de medida online",
+      "searchDescription": "Converta peso, comprimento, temperatura, volume, área, tempo, velocidade e dados. Passe de lb para kg, polegadas para cm e °F para °C."
+    },
+    "en": {
+      "slug": "unit-converter",
+      "name": "Unit converter",
+      "description": "Convert pounds to kilograms, miles to km or °F to °C.",
+      "action": "Convert units",
+      "title": "Unit converter",
+      "lead": "How much is that in the units you use?",
+      "privacy": "Type a number and see the result right away. Your device does the math.",
+      "searchTitle": "Unit converter for length, weight and temperature",
+      "searchDescription": "Convert length, weight, temperature, volume, area, time, speed and data units. Switch between lb and kg, inches and cm or °F and °C."
+    }
   }
 }

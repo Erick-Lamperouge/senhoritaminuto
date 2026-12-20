@@ -13,7 +13,15 @@ const base = t('/util/','/util/en/');
 const site = 'https://senhoritaminuto.com.br';
 const canonical = site + base;
 const title = t('Minuto Útil — ferramentas gratuitas para o dia a dia','Minuto Útil — free everyday tools');
-const description=t('Converta arquivos, gere QR Codes, conte palavras e faça cálculos de datas, idade e porcentagem. Dez ferramentas grátis, sem cadastro e sem comprar créditos.','Convert files, create QR codes, count words and calculate dates, age and percentages. Ten free tools with no sign-up and no credits to buy.');
+const description=t('Converta arquivos, gere QR Codes, conte palavras e faça cálculos de datas, idade e porcentagem. 16 ferramentas grátis, sem cadastro e sem comprar créditos.','Convert files, create QR codes, count words and calculate dates, age and percentages. 16 free tools with no sign-up and no credits to buy.');
+const categories = [
+  ['all',t('Todas','All'),[]],
+  ['files',t('Arquivos e mídia','Files and media'),['converter','foto','midia']],
+  ['time',t('Tempo e datas','Time and dates'),['relogio','idade','datas']],
+  ['math',t('Contas e medidas','Math and units'),['calculadora','unidades','conta','porcentagem','energia','viagem','precos']],
+  ['more',t('Texto, QR e sorteio','Text, QR and draws'),['palavras','qr','sorteio']]
+] as const;
+const category=(key:string)=>categories.find(([, ,keys])=>(keys as readonly string[]).includes(key))?.[0];
 const entries=Object.entries(catalog).map(([key,entry])=>({
   key,keywords:entry.keywords,...entry[en?'en':'pt-BR']
 }));
@@ -38,7 +46,7 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
       <div>
         <span class="eyebrow">{t('UTILITÁRIOS / DIA A DIA','TOOLS / EVERYDAY LIFE')}</span>
         <h1>Minuto <span>Útil.</span></h1>
-        <p class="project-lead">{t('Use as dez ferramentas quantas vezes quiser. É grátis, sem cadastro e sem comprar créditos.','Use all ten tools as often as you like. Free, with no sign-up or credits to buy.')}</p>
+        <p class="project-lead">{t('Use as 16 ferramentas quantas vezes quiser. É grátis, sem cadastro e sem comprar créditos.','Use all 16 tools as often as you like. Free, with no sign-up or credits to buy.')}</p>
         <p class="local-line">{t('Seu celular ou computador faz o trabalho. Seus arquivos e textos ficam com você.','Your phone or computer does the work. Your files and text stay with you.')}</p>
       </div>
       <aside aria-label={t('Trena, a mascote das ferramentas','Trena, the toolbox mascot')}><ToolboxMascot/></aside>
@@ -50,9 +58,12 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
         <input type="search" autocomplete="off" id="tool-filter" placeholder={t('Ex. PDF, desconto, QR Code','Try PDF, discount, QR code')}/>
       </div>
     </div>
+    <div role="group" id="tool-categories" hidden aria-label={t('Filtrar por assunto','Filter by category')}>
+      {categories.map(([key,label])=><button type="button" data-filter={key} aria-pressed={key==='all'?'true':'false'}>{label}</button>)}
+    </div>
     <p hidden role="status" id="tool-none">{t('Não encontrei essa ferramenta. Tente outra palavra.','No matching tool. Try another word.')}</p>
     <nav class="tool-shelf" aria-label={t('Ferramentas','Tools')}>
-      {entries.map(item=><a class="tool" data-search={item.keywords} href={base+item.slug+'/'}>
+      {entries.map(item=><a class="tool" data-group={category(item.key)} data-search={item.keywords} href={base+item.slug+'/'}>
         <span aria-hidden="true" data-paper={item.key}></span>
         <div>
           <h3>{item.name}</h3><p>{item.description}</p>
@@ -79,9 +90,27 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
 </BaseLayout>
 <script>
   import {mountSearch} from '../scripts/portfolio-search.mjs';
-  mountSearch({controls:document.querySelector('#tools-search'),input:document.querySelector('#tool-filter'),empty:document.querySelector('#tool-none'),cards:[...document.querySelectorAll('.tool-shelf .tool')]});
+  const input=document.querySelector<HTMLInputElement>('#tool-filter')!;
+  const cards=[...document.querySelectorAll<HTMLAnchorElement>('.tool-shelf .tool')];
+  const group=document.querySelector<HTMLElement>('#tool-categories')!;
+  const buttons=[...group.querySelectorAll('button')];
+  const mark=(key:string)=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===key)));
+  mountSearch({controls:document.querySelector('#tools-search'),input,empty:document.querySelector('#tool-none'),cards});
+  group.hidden=false;
+  input.addEventListener('input',()=>mark('all'));
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const key=button.dataset.filter!;
+    input.value='';input.dispatchEvent(new Event('input'));
+    mark(key);
+    for(const card of cards)card.hidden=key!=='all'&&card.dataset.group!==key;
+  });
 </script>
 <style>
+#tool-categories{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.1rem 0 1.35rem}
+#tool-categories button{border:1px solid var(--line);border-radius:2rem;padding:.55rem 1rem;min-height:44px;background:#06201c72;font:600 .92rem/1.2 system-ui;color:var(--text);cursor:pointer}
+#tool-categories button:hover{border-color:var(--amber-soft)}
+#tool-categories button[aria-pressed=true]{background:var(--amber-soft);color:#122b29}
+@media(max-width:520px){#tool-categories{gap:.46rem}#tool-categories button{padding:.55rem .8rem;font-size:.83rem}}
 .utility-hall [hidden]{display:none!important}
 .arrival,.browse,.contribute{display:flex;align-items:center;justify-content:space-between;gap:28px}
 .contribute{flex-wrap:wrap}
