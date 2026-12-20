@@ -4,6 +4,7 @@ import json,re,shutil,sys,os
 from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
+from extras import extra_tools
 src=Path(__file__).resolve().parent
 root=src.parent
 dist=root/'dist'
@@ -59,7 +60,7 @@ def adspace():
 def page(k,content,title,desc):
     path=out/paths[k][en]/'index.html'
     path.parent.mkdir(exist_ok=True,parents=True)
-    calculators=k in catalog and k!='converter'
+    calculators=k in {'viagem','precos','conta','energia'}
     link=url(k)
     lang=t('pt-BR','en')
     public=policy['indexing'] and k!='apoie'
@@ -68,7 +69,7 @@ def page(k,content,title,desc):
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
     if k=='converter':
         data.update(featureList=t(['Word em PDF', 'PDF em Word', 'Juntar PDFs', 'Imagens em PDF', 'TXT em PDF', 'PDF em Excel e CSV', 'Excel em PDF e CSV', 'CSV em Excel e PDF', 'PDF em JPG e PNG'], ['Word to PDF', 'PDF to Word', 'Merge PDFs', 'Images to PDF', 'TXT to PDF', 'PDF to Excel and CSV', 'Excel to PDF and CSV', 'CSV to Excel and PDF', 'PDF to JPG and PNG']))
-    scripts=['site']+(['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [])
+    scripts=['site']+(['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -88,6 +89,7 @@ def page(k,content,title,desc):
 <meta name="theme-color" content="#fafbf7"><link rel="icon" href="/util/art/minuto.svg">
 <link rel="stylesheet" href="/util/style.css"><link rel="stylesheet" href="/compartilhar.css"><link rel="stylesheet" href="/util/portal.css">
 {'<link rel="stylesheet" href="/util/converter.css">' if k=='converter' else ''}
+<link rel="stylesheet" href="/util/paper.css">
 <script defer src="/compartilhar.js"></script>
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script>
 {''.join(f'<script defer src="/util/{s}.js"></script>' for s in scripts)}
@@ -123,12 +125,28 @@ def select(id,label,opts,sel=None,described_by=''):
 def check(id,label):return f'<label class="check"><input type="checkbox" id="{id}"> {label}</label>'
 def currency():
     return select('currency',t('Moeda','Currency'),dict.fromkeys([])|{x:x for x in 'BRL USD EUR GBP CAD AUD NZD CHF MXN ARS CLP COP PEN UYU PYG JPY KRW CNY INR ZAR AOA MZN CVE'.split()},t('BRL','USD'))
-def heading(k,h,d):
-    mark=icon('heart' if k=='apoie' else k)
-    return f'''<div class="sub {k}">
-    <div class="tool-nav"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a>
+def introduction(k,title,lead,privacy=''):
+    conv=k=='converter'
+    marker='convert-title' if conv else 'tool-title'
+    free=t(['Grátis','Sem cadastro','Sem comprar créditos'],['Free','No sign-up','No credits to buy'])
+    promise='<ul class="promise">'+''.join(f'<li>{word}</li>' for word in free)+'</ul>' if k!='apoie' else ''
+    note=f'<p class="privacy-line">{privacy}</p>' if privacy else ''
+    return f'''<section class="paper {'convert-stage' if conv else 'desk'}" aria-labelledby="{marker}">
+    <div class="tool-nav"><a class="all" href="{url('home')}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a>
     <div data-share-page></div></div>
-    <div class="tool-intro"><div><h1>{h}</h1><p>{d}</p></div><span class="tool-mark" aria-hidden="true">{mark}</span></div></div>'''
+    <div class="pitch"><h1 id="{marker}">{title}</h1><p class="benefit">{lead}</p>{note}{promise}</div>'''
+
+def reason(k):
+    title=t("Como dá para usar de graça?", "How can it be free?")
+    body=t("Seu celular ou computador faz o trabalho. Isso reduz o custo de manter o site e deixa você à vontade para usar quantas vezes quiser. Não tem plano pago, cadastro nem compra de créditos.",
+           "Your phone or computer does the work. This keeps our costs down. Come back as often as you like. There are no paid plans, accounts or credits to buy.")
+    if k=='converter':
+        body+=t(" Cada conversão aceita até 25 MB no total. Alguns formatos têm limites de páginas ou tamanho para caber na memória do aparelho.",
+                " Each conversion accepts up to 25 MB in total. Some formats also have page or size limits to fit your device’s memory.")
+    if k=='viagem':
+        body+=t(" Se abrir o Google Maps, você compartilha a origem e o destino com o Google.", " Opening Google Maps shares your starting point and destination with Google.")
+    return f'<details class="reason">{option(title)}<p>{body}</p></details>'
+
 def word_guide():
     heading=t("Como converter Word em PDF","How to convert Word to PDF")
     steps=t([
@@ -170,30 +188,32 @@ def word_guide():
 
 def tool(k,form,guide):
     info=catalog[k][t('pt-BR','en')]
-    name,cta,title,lead=(esc(info[field]) for field in ('name','action','title','lead'))
+    cta,title,lead=(esc(info[field]) for field in ('action','title','lead'))
+    headings={
+        'viagem':('Dados da viagem','Trip details'), 'energia':('Aparelho e uso','Appliance and use'),
+        'precos':('Os dois produtos','Both products'), 'conta':('Dados da conta','Bill details'),
+        'idade':('Escolha as datas','Choose dates'), 'datas':('Conte os dias','Count days'),
+        'qr':('Seu código','Your code'), 'porcentagem':('Faça a conta','Run the numbers'),
+        'palavras':('Seu texto','Your text')
+    }
     split=k=='conta'
     conv=k=='converter'
     actions=f'''<div class="action">{'' if split else '<button class="primary" id="go" type="submit">'+cta+'</button>'}<button class="clear" type="reset">{t("Limpar","Clear")}</button></div>'''
     example='' if conv else f'<button class="line-link" type="button" id="example">{t("Usar exemplo","Try example")}</button>'
-    top='' if conv else f'<div class="task-head"><h2>{name}</h2>{example}</div>'
-    waiting=t('Use um exemplo ou preencha os campos para começar.','Try the example or fill in the fields to start.')
-    placeholder='' if conv else f'<img class="side-art" src="/util/art/{k}.svg" alt=""><h2>{t("Seu resultado","Your result")}</h2><p>{waiting}</p>'
+    top='' if conv else f'<div class="task-head"><h2>{t(*headings[k])}</h2>{example}</div>'
     answer=f'''<section class="answer {k}" {"hidden" if conv else ""} aria-label="{t("Resultado","Result")}" tabindex="-1" id="answer">
-    <div id="waiting">{placeholder}</div>
+    <div id="waiting"></div>
     <div id="output" aria-live="polite" aria-atomic="true"></div>
     <button type="button" class="outline" id="copy" hidden>{icon("copy")} {t("Copiar resultado","Copy result")}</button><small id="copied" role="status"></small></section>'''
-    intro=(f'''<section class="convert-stage" aria-labelledby="convert-title">
-    <div class="tool-nav"><a class="all" href="{url("home")}">{icon("grid")}{t("Todas as ferramentas","All tools")}</a><div data-share-page></div></div>
-    <div class="convert-title"><h1 id="convert-title">{title}</h1><p>{lead}</p></div>''' if conv else heading(k,title,lead))
+    intro=introduction(k,title,lead,esc(info['privacy']))
+    tips=word_guide() if conv else f'''<section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
     content=intro+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
     <div class="workspace"><form id="work" novalidate autocomplete="off" class="task">
     {top}{form}{actions}</form>{answer}</div>
-    {"</section>"+word_guide() if conv else ""}
+    </section>{reason(k)}{tips}
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
     '''
-    if not conv:
-        content+=f'''<section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
     page(k,content,info['searchTitle'],info['searchDescription'])
 
 def trip():
@@ -276,7 +296,7 @@ def converter():
     {select('format',t("O que você quer gerar?","What would you like to create?"),{'none':t("Escolha um arquivo primeiro","Choose a file first")},described_by="conversion description")}
     <p id="conversion" role="status" aria-atomic="true" hidden></p>
     <div id="options"></div><p id="description" class="hint"></p><p id="failure" role="alert" tabindex="-1"></p>
-    <div class="under-drop"><p class="local">{icon("shield")} {t("Sem envio ao servidor","No file uploads")}</p>
+    <div class="under-drop"><p class="local">{icon("shield")} {t("O arquivo fica no seu aparelho","Files stay on your device")}</p>
     <button id="sample" type="button">{t("Testar com exemplo","Try a sample")}</button></div>'''
 
 def donate():
@@ -295,7 +315,7 @@ def donate():
         label=t('Copiar chave Pix','Copy Pix key') if k=='pix' else t('Copiar endereço','Copy address')+' '+s['label']
         parts.append(f'''<details class="fund" {"open" if k=="pix" else ""}>{option(esc(s['label']))}<div class="method">{qr}<div>
             <p>{note}</p><code id="pay-{k}">{esc(s['copyValue'])}</code><button type="button" class="outline" data-copy="{k}">{icon('copy')}{label}</button><small role="status"></small></div></div></details>''')
-    page('apoie',heading('apoie',title,lead)+f'''<div class="payment"><h2>Pix</h2>{parts[0]}<h2>{t("Criptomoedas","Cryptocurrencies")}</h2><p>{t("Confira a rede e o endereço na carteira. Cada QR Code contém só o endereço público. Nenhuma das opções pede senha ou chave privada.","Check the network and address in your wallet. Each QR code contains only the public address. No option requires your password or private key.")}</p>{''.join(parts[1:])}</div>''',title,lead)
+    page('apoie',introduction('apoie',title,lead)+f'''<div class="payment"><h2>Pix</h2>{parts[0]}<h2>{t("Criptomoedas","Cryptocurrencies")}</h2><p>{t("Confira a rede e o endereço na carteira. Cada QR Code contém só o endereço público. Nenhuma das opções pede senha ou chave privada.","Check the network and address in your wallet. Each QR code contains only the public address. No option requires your password or private key.")}</p>{''.join(parts[1:])}</div></section>''',title,lead)
 for en in (0,1):
     source=t('Cidades brasileiras','Brazilian cities')+' · <a href="https://github.com/kelvins/municipios-brasileiros" rel="noreferrer">Kelvin S. do Prado</a>. '+t('Outras cidades','Other cities')+' · <a href="https://github.com/datasets/world-cities" rel="noreferrer">GeoNames / DataHub</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '+t('Nomes e regiões normalizados para pesquisa.','Names and regions adapted for search.')
     if roads:
@@ -307,13 +327,15 @@ for en in (0,1):
     tool('precos',prices(),t(['Preço por quantidade','Um pacote de 800 g por R$ 14 custa R$ 17,50 por kg. Já 1,2 kg por R$ 19 sai por cerca de R$ 15,83 por kg. Compare a mesma medida e considere quanto você realmente vai usar.','Em uma promoção leve 3 e pague 2, informe o valor que será pago pelos dois e indique três embalagens no kit. Não desconte o benefício duas vezes.'],['Compare like quantities','An 800 g pack at $14 costs $17.50 per kg. A 1.2 kg pack for $19 costs about $15.83 per kg. Consider how much you will actually use.','For a three-for-two offer, enter the price you actually pay for two and set the pack count to three. Apply the offer only once.']))
     tool('energia',energy(),t(['Volts, watts e consumo','V mede a tensão e W mede a potência. Um aparelho que consome 1.500 W por 20 minutos por dia usa 15 kWh em 30 dias, tanto em 127 V quanto em 220 V, se mantiver a mesma potência.','A potência pode variar no uso. Para uma geladeira ou ar-condicionado, prefira o consumo medido no período. O custo é o total de kWh multiplicado pela tarifa, sem cobranças fixas.'],['Volts, watts and energy','Volts measure voltage. Watts measure power. Using 1,500 W for 20 minutes a day for 30 days uses 15 kWh at either 120 or 230 V if the actual power stays the same.','Appliances may cycle on and off. For air conditioners or refrigerators, measured consumption is more reliable. Costs use your rate per kWh and exclude fixed charges.']))
     tool('conta',split(),t(['Como ficam os centavos?','Ao dividir R$ 100 entre três pessoas, uma paga R$ 33,34 e as outras pagam R$ 33,33 cada. A soma bate com a conta.','Para dividir por participação, use pesos. Em uma conta de R$ 80 com pesos 2, 1 e 1, as três pessoas pagam R$ 40, R$ 20 e R$ 20.'],['What about leftover cents?','For $100 split three ways, one person pays $33.34 and the other two pay $33.33 each. The shares always add up to the total.','For unequal shares on an $80 bill, weights of 2, 1 and 1 result in payments of $40, $20 and $20.']))
+    for key,form,guide in extra_tools(t,field,pair,select,check):
+        tool(key,form,guide)
     donate()
     for key in catalog:
         if not (out/paths[key][en]/'index.html').is_file():
             raise RuntimeError('Missing utility page for '+key)
 if policy['indexing']:
     # Publication date of significant edits, independent of daily builds.
-    changed={'home':'2026-12-20','converter':'2026-12-20'}
+    changed=dict.fromkeys(['home',*catalog],'2026-12-20')
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

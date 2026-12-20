@@ -32,7 +32,7 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
 });
 test('tools avoid trackers and remote processing',()=>{
- for(const name of ['site','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert']){
+ for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert']){
   const js=file(name+'.js');
   assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
@@ -75,7 +75,7 @@ test('published tool names, actions and paths are unique and complete in each la
   assert.equal(new Set(entries.map(entry=>entry.slug)).size,entries.length);
   for(const item of entries){
    assert.match(item.slug,/^[a-z0-9-]+$/);
-   for(const key of ['name','description','action','lead','title','searchTitle','searchDescription'])assert.ok(item[key].trim());
+   for(const key of ['name','description','action','lead','privacy','title','searchTitle','searchDescription'])assert.ok(item[key].trim());
   }
  }
 });
@@ -102,4 +102,34 @@ test('PDF tables align separate text runs and sparse rows without dropping the e
  const word=(x,y,str)=>({str,height:10,width:14,transform:[1,0,0,1,x,y]});
  const items=[word(50,10,'B'),word(10,10,'A'),word(100,10,'C'),word(100,50,'Sim'),word(10,50,'São'),word(27,50,'José')];
  assert.deepEqual(JSON.parse(JSON.stringify(pdfRows(items,{convertToViewportPoint:(x,y)=>[x,y]}))),[['A','B','C'],['São José','','Sim']]);
+});
+
+const everyday=runInNewContext(file('everyday.js')+'\nEveryday;', {URL,Intl});
+test('calendar tools handle leap dates, short months and partial weeks',()=>{
+ const {date,age,span}=everyday;
+ assert.equal(date('2026-02-29'),null);
+ assert.equal(date('0000-01-01'),null);
+ const born=date('2000-02-29'),asof=date('2026-02-28'),a=age(born,asof);
+ assert.deepEqual([a.years,a.months,a.days,a.toBirthday],[26,0,0,365]);
+ const m=age(date('2024-01-31'),date('2024-03-01'));
+ assert.deepEqual([m.months,m.days,m.total],[1,1,30]);
+ assert.throws(()=>age(asof,born));
+ const fri=date('2026-12-18'),mon=date('2026-12-21');
+ assert.deepEqual({...span(fri,mon,false)},{days:3,weekdays:1,weekend:2});
+ assert.deepEqual({...span(fri,mon,true)},{days:4,weekdays:2,weekend:2});
+ assert.deepEqual({...span(mon,mon,false)},{days:0,weekdays:0,weekend:0});
+ assert.throws(()=>span(mon,fri,true));
+});
+test('five percentage modes handle reductions and reject undefined ratios',()=>{
+ const {percent}=everyday;
+ for(const [op,x,y,result] of [['part',150,20,30],['discount',150,20,120],['increase',150,20,180],['share',1,4,25],['change',100,80,-20],['change',80,100,25]])assert.equal(percent(op,x,y),result);
+ for(const args of [['share',1,0],['change',0,1],['discount',10,101],['increase',NaN,10]])assert.throws(()=>percent(...args));
+});
+test('Unicode words and the direct QR destination stay on the device',()=>{
+ const {count,address}=everyday;
+ assert.deepEqual({...count('Oi e\u0301!\n\nSol','pt-BR')},{words:3,chars:10,compact:7,paragraphs:2});
+ assert.equal(count('👩‍🌾','en').chars,1);
+ assert.equal(address('senhoritaminuto.com.br/util/'),'https://senhoritaminuto.com.br/util/');
+ assert.equal(address('https://example.org/a?q=1#b'),'https://example.org/a?q=1#b');
+ for(const bad of ['','um texto','javascript:alert(1)','ftp://example.org','https://a:b@example.org','https://not a site.com'])assert.throws(()=>address(bad));
 });

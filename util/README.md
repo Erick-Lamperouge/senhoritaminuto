@@ -40,3 +40,11 @@ O botão de apoio é opcional e não condiciona o acesso. O convite ao baixar é
 - Cada operação de `choices` em `util/assets/convert.js` define o texto do menu, o botão de ação e a extensão do arquivo. Mantenha essa definição alinhada com as operações de `documents.js` e `formats.js`.
 - Para incluir o compartilhamento, use um único elemento `data-share-page` e os recursos locais `/compartilhar.js` e `/compartilhar.css`. O botão compartilha o título e o endereço público sem consulta ou fragmento. No Orif, a opção separada de compartilhar uma pergunta inclui o texto e o índice predefinidos.
 - Execute os testes de navegador com um PDF fictício. Verifique as alternativas de cópia, o cancelamento e a ausência de dados digitados ou arquivos no compartilhamento. Não use arquivos reais de visitantes em capturas ou registros.
+
+## Texto, datas, porcentagens e QR Codes
+
+O catálogo bilíngue reúne dez ferramentas. Cada entrada define uma chamada, uma explicação de privacidade e termos de busca. As capas usam ilustrações locais de papel dobrado. Cada WebP novo contém duas cenas, posicionadas por paper.css. As duas versões do catálogo e as vinte páginas das ferramentas entram no sitemap de /util/.
+
+O navegador executa as cinco ferramentas de everyday.js sem enviar o conteúdo digitado. As datas usam dias inteiros em UTC, com referência inicial no dia local. A contagem de segunda a sexta inclui feriados. Aniversários de 29 de fevereiro são contados em 28 de fevereiro em anos comuns. O contador usa Intl.Segmenter quando disponível. O gerador usa qrcode-generator 2.0.4, com licença MIT reproduzida em lib/LICENSES.txt, e cria arquivos PNG e SVG sem um link intermediário. O gerador aceita até 1.200 bytes em UTF-8 por código. Quem escanear o código poderá ler o conteúdo escolhido.
+
+A gratuidade vale para usos repetidos. Os limites de tamanho, formato e memória são por operação. Ao modificar as ferramentas, confira se a chamada de cada uma continua fiel ao funcionamento, inclusive quanto ao Google Maps na calculadora de viagem.
