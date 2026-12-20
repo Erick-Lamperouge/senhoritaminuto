@@ -149,7 +149,7 @@ const FilesLocal=(()=>{
       }
       error('Tente um limite maior. A foto não coube no tamanho pedido.','The image did not fit this size. Try a higher limit.');
    }
-   return Formats.convert(files,target,opts.imageNotice);
+   return Formats.convert(files,target,opts.imageNotice,alive);
  }
  // Only render a generated PDF, one page at a time, after the user requests it.
  function preview(out,blob){

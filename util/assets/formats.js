@@ -12,19 +12,30 @@ const Formats=(()=>{
   }
   // Never extract to disk. Enforce a separate allowlist and expansion budget for each part.
   async function officeParts(file,allow){
-    const ab=await file.arrayBuffer(),b=new Uint8Array(ab),v=new DataView(ab);
-    const u16=p=>v.getUint16(p,true),u32=p=>v.getUint32(p,true);
-    let tail=b.length-22;
-    while(tail>=Math.max(0,b.length-65557)&&!(u32(tail)===0x06054b50&&tail+22+u16(tail+20)===b.length))tail--;
-    check(tail>=Math.max(0,b.length-65557)&&!u16(tail+4)&&!u16(tail+6));
-    let entries=u16(tail+10),p=u32(tail+16);
-    check(entries<=4000&&p+u32(tail+12)<=tail);
+    // Office files are ZIP containers. Read only their directory and the
+    // requested members. A large unused picture need not be copied into RAM.
+    const read=async(start,length)=>{
+      check(start>=0&&length>=0&&start+length<=file.size);
+      const bytes=await file.slice(start,start+length).arrayBuffer();
+      check(bytes.byteLength===length);
+      return new DataView(bytes);
+    };
+    const length=Math.min(file.size,65557);
+    const end=await read(file.size-length,length);
+    let footer=length-22;
+    while(footer>=0&&!(end.getUint32(footer,true)===0x06054b50&&footer+22+end.getUint16(footer+20,true)===length))footer--;
+    check(footer>=0&&!end.getUint16(footer+4,true)&&!end.getUint16(footer+6,true));
+    let entries=end.getUint16(footer+10,true),p=0;
+    const offset=end.getUint32(footer+16,true),dirSize=end.getUint32(footer+12,true);
+    check(entries<=4000&&dirSize<=4*1024*1024&&offset+dirSize<=file.size-length+footer);
+    const directory=await read(offset,dirSize);
+    const u16=i=>directory.getUint16(i,true),u32=i=>directory.getUint32(i,true);
     const decoder=new TextDecoder(),parts=new Map();
     while(entries--){
-      check(p+46<=tail&&u32(p)===0x02014b50);
+      check(p+46<=dirSize&&u32(p)===0x02014b50);
       const nl=u16(p+28),nx=p+46+nl+u16(p+30)+u16(p+32);
-      check(nx<=tail);
-      const name=decoder.decode(b.subarray(p+46,p+46+nl));
+      check(nx<=dirSize);
+      const name=decoder.decode(new Uint8Array(directory.buffer,p+46,nl));
       if(allow(name)){
         check(!parts.has(name));
         parts.set(name,p);
@@ -35,15 +46,18 @@ const Formats=(()=>{
         if(!parts.has(name))return null;
         const p=parts.get(name);
         const start=u32(p+42),expected=u32(p+24),size=u32(p+20),mode=u16(p+10),crc=u32(p+16);
-        check(!(u16(p+8)&1)&&start+30<=p&&u32(start)===0x04034b50&&[0,8].includes(mode));
-        const content=start+30+u16(start+26)+u16(start+28);
-        check(content+size<=p&&expected>0);
+        check(!(u16(p+8)&1)&&start+30<=offset&&[0,8].includes(mode));
+        const header=await read(start,30);
+        check(header.getUint32(0,true)===0x04034b50&&header.getUint16(8,true)===mode);
+        const content=start+30+header.getUint16(26,true)+header.getUint16(28,true);
+        check(content+size<=offset&&expected>0);
         const limit='Esse documento é muito longo. Tente converter um trecho menor.';
         check(expected<=budget,limit);
-        let buf=b.subarray(content,content+size);
+        const member=file.slice(content,content+size);
+        let buf;
         if(mode===8){
           check(typeof DecompressionStream==='function','Atualize o navegador para abrir documentos do Word.');
-          const stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+          const stream=member.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
           buf=new Uint8Array(expected);
           let written=0;
           try{
@@ -54,6 +68,9 @@ const Formats=(()=>{
             }
           } finally {await stream.cancel().catch(()=>{})}
           check(written===expected);
+        }else{
+          check(size===expected);
+          buf=new Uint8Array(await member.arrayBuffer());
         }
         check(buf.length===expected&&crc32(buf)===crc);
         return buf;
@@ -127,15 +144,17 @@ const Formats=(()=>{
       const ctx=canvas.getContext('2d');check(ctx,'Sem memória para essa imagem. Escolha uma foto menor.');
       if(target==='jpg'||target==='pdf'){ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height)}
       ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,width,height);
+      bitmap.close();
       const type=target==='pdf'?types.jpg:types[target];
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,quality));
       check(blob&&blob.type===type,'Este navegador não conseguiu gerar o formato escolhido. Tente PNG ou PDF.');
       return blob;
     }finally{bitmap.close();canvas.width=1;canvas.height=1}
   }
-  async function photoPDF(files){
+  async function photoPDF(files,alive){
     const doc=await globalThis.PDFLib.PDFDocument.create();
     for(const f of files){
+      if(!alive())throw Error('cancel');
       const img=await doc.embedJpg(await (await raster(f,'pdf')).arrayBuffer());
       const [w,h]=img.width>img.height?[841.89,595.28]:[595.28,841.89];
       const page=doc.addPage([w,h]),dims=img.scaleToFit(w-48,h-48);
@@ -143,7 +162,7 @@ const Formats=(()=>{
     }
     return new Blob([await doc.save()],{type:'application/pdf'});
   }
-  async function convert(files,target,notice){
+  async function convert(files,target,notice,alive=()=>true){
     if(/\.docx$/i.test(files[0].name)){
       if(target==='txt'){
         const lines=paragraphs(await readBody(files[0])).map(p=>p.s);
@@ -154,7 +173,7 @@ const Formats=(()=>{
     }
     if(target==='pdf'){
       check(globalThis.PDFLib,'O leitor de PDF não carregou. Atualize a página e tente de novo.');
-      return photoPDF(files);
+      return photoPDF(files,alive);
     }
     return raster(files[0],target);
   }

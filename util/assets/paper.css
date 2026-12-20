@@ -131,3 +131,40 @@ html.large .pitch h1,html.large .pitch p,html.large .promise{width:fit-content;p
 html.large .pitch h1{max-width:100%}
 html.large .desk #counts{grid-template-columns:1fr}
 @media(forced-colors:active){.paper:before{display:none}}
+
+/* Independent link to the parent site. Keep it separate from forms and advertising. */
+a.portal-invite{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:6.2rem 1fr auto;gap:1.25rem;align-items:center;
+  width:min(90%,47.5rem);margin:1.7rem auto 0;padding:1.25rem 1.65rem 1.25rem 1.2rem;
+  border-radius:1.3rem;background:radial-gradient(ellipse at 5% 100%,#175558,transparent 70%),linear-gradient(116deg,#0c3038,#0c202c);
+  border:1px solid #5b948f66;box-shadow:0 8px 25px #0924240d;text-decoration:none;text-align:left;color:#fff;
+}
+.utility-hall a.portal-invite{margin:1.2rem 0 2rem;width:100%}
+[data-page="apoie"] a.portal-invite{margin-bottom:2rem}
+a.portal-invite img{width:100%;height:auto}
+.portal-invite .portal-copy{display:grid;gap:.35rem;color:#e1f2f2;font:400 .95rem/1.4 DM,Arial,sans-serif;text-wrap:pretty}
+.portal-invite .portal-copy strong{font:700 clamp(1.5rem,2.5vw,1.84rem)/1.1 Fraunces,Georgia,serif;letter-spacing:-.04em;color:#ffda91}
+.portal-invite .portal-cta{display:flex;align-items:center;justify-content:center;gap:.6rem;background:#ffda91;
+  color:#123335;padding:.85rem 1rem;font:700 .92rem/1.2 DM,Arial,sans-serif;border-radius:3rem;white-space:nowrap}
+.portal-invite .portal-cta span{font-size:1.2em;line-height:1}
+.portal-invite .portal-tab{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
+.portal-invite:hover .portal-cta,.portal-invite:focus-visible .portal-cta{background:#fff2cc;text-decoration:underline;text-underline-offset:.2em}
+.portal-invite:focus-visible{outline:3px solid #d89130;outline-offset:4px}
+@media(max-width:740px){
+  a.portal-invite{grid-template-columns:clamp(3.7rem,17vw,6.3rem) 1fr;gap:.82rem 1rem;padding:1.2rem}
+  .portal-invite .portal-cta{grid-column:2;width:fit-content;padding:.76rem 1rem}
+  .portal-invite .portal-copy{font-size:.9rem}
+  .portal-invite img{align-self:start}
+}
+@media(max-width:440px){
+  a.portal-invite{gap:.8rem;padding:1.12rem 1rem}
+  .portal-invite .portal-cta{grid-column:1/-1;width:100%;min-height:44px}
+  .portal-invite .portal-copy strong{font-size:1.32rem}
+  .portal-invite img{align-self:center}
+}
+html.large .portal-invite{grid-template-columns:4.8rem 1fr}
+html.large .portal-invite .portal-cta{grid-column:1/-1;white-space:normal}
+@media(max-width:460px){
+  html.large .portal-invite{grid-template-columns:minmax(0,1fr)}
+  html.large .portal-invite img{width:3.8rem}
+}

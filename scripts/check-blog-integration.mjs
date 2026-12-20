@@ -41,6 +41,8 @@ check('portal source protection',()=>{
   "util/assets/art/minuto.svg",
   "util/assets/art/precos.svg",
   "util/assets/art/trena.svg",
+  "util/assets/art/trena.webp",
+  "util/assets/art/senhorita-minuto.svg",
   "util/assets/art/viagem.svg",
   "util/assets/calc.js",
   "util/assets/cities/br.json",
@@ -106,7 +108,8 @@ check('each public portal page and converter has one canonical URL',()=>{
    assert.ok(html.includes(en?'How do I convert PDF to Excel or CSV?':'Como converter PDF em Excel ou CSV?'));
    assert.ok(html.includes(en?'Headers and footers are omitted':'Cabeçalhos e rodapés ficam de fora'));
    assert.ok(html.includes('data-mode="excel"')&&html.includes('.xlsx')&&html.includes('.csv'));
-   const limitation='25 MB';
+   const limitation='100 MB';
+   assert.ok(html.includes('id="file-limit" data-mb="100"')&&html.includes('800 kB')&&html.includes('2 MB'));
    assert.ok(html.indexOf(limitation)>=0&&html.indexOf(limitation)<html.indexOf('id="files"'));
    assert.ok(text('dist/util/converter.css').includes('/util/art/origami.webp')&&existsSync('dist/util/art/origami.webp'));
    for(const asset of ['word.js','converter.css','sheets.js'])assert.ok(html.includes('/util/'+asset)&&existsSync('dist/util/'+asset));
@@ -116,10 +119,10 @@ check('each public portal page and converter has one canonical URL',()=>{
 check('original routes and mascot preserved',()=>{for(const p of ['dist/index.html','dist/projetos/scratch/index.html','dist/projetos/fernando/index.html','dist/projetos/jack-up/index.html']){const s=text(p);assert.ok(s.includes('id="mascotButton"'),p);assert.ok(!s.includes('class="blog"'),p);}});
 check('project mascots stay in their own halls',()=>{
  const main=text('dist/index.html');
- assert.ok(main.includes('id="mascotButton"')&&!main.includes('data-sm-project-mascot')&&!main.includes('trena.svg'));
+ assert.ok(main.includes('id="mascotButton"')&&!main.includes('data-sm-project-mascot')&&!main.includes('trena.svg')&&!main.includes('trena.webp'));
  for (const prefix of ['dist/util/','dist/util/en/']){
    const html=text(prefix+'index.html');
-   for(const marker of ['id="mascotButton"','id="trena-character"','data-utility-language=','data-util-ad='])assert.ok(html.includes(marker),marker);
+   for(const marker of ['id="mascotButton"','id="trena-character"','/util/art/trena.webp','data-utility-language=','data-util-ad='])assert.ok(html.includes(marker),marker);
  }
  for(const file of walk('dist/util').filter(f=>f.endsWith('.html')&&!['dist/util/index.html','dist/util/en/index.html'].includes(f))){
    const html=text(file);assert.ok(!html.includes('trena-character')&&!html.includes('mascotButton'),file);
