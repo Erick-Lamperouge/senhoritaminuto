@@ -6,20 +6,22 @@
       "name": "Custo da viagem",
       "description": "Calcule combustível, pedágios e o valor por pessoa.",
       "action": "Calcular viagem",
-      "title": "Quanto vou gastar na viagem?",
-      "lead": "Use a distância de ida ou consulte um trajeto entre cidades.",
+      "title": "Custo da viagem",
+      "lead": "Quanto vai sair a viagem para cada um?",
       "searchTitle": "Calculadora de combustível e custo de viagem",
-      "searchDescription": "Calcule o gasto com gasolina ou etanol, inclua os pedágios e divida a viagem por pessoa. Use a distância em km ou escolha a origem e o destino."
+      "searchDescription": "Calcule o gasto com gasolina ou etanol, inclua os pedágios e divida a viagem por pessoa. Use a distância em km ou escolha a origem e o destino.",
+      "privacy": "Some combustível e pedágios. Seu celular ou computador faz a conta."
     },
     "en": {
       "slug": "trip",
       "name": "Trip cost",
       "description": "Estimate fuel, tolls and the cost per person.",
       "action": "Plan a trip",
-      "title": "How much will my trip cost?",
-      "lead": "Enter a one-way distance or look up a route between cities.",
+      "title": "Trip cost calculator",
+      "lead": "How much will the trip cost each person?",
       "searchTitle": "Fuel and road trip cost calculator",
-      "searchDescription": "Estimate fuel cost, add tolls and split your trip cost per person. Enter a distance or choose a start and end point."
+      "searchDescription": "Estimate fuel cost, add tolls and split your trip cost per person. Enter a distance or choose a start and end point.",
+      "privacy": "Your device adds up fuel and tolls and splits the cost."
     }
   },
   "converter": {
@@ -30,9 +32,10 @@
       "description": "Converta Word, Excel e fotos em PDF. Extraia textos e tabelas ou junte PDFs.",
       "action": "Converter arquivos",
       "title": "Converter Arquivos",
-      "lead": "Grátis e sem cadastro. Seus arquivos ficam no seu aparelho.",
+      "lead": "Seu arquivo fica com você.",
       "searchTitle": "Converter Arquivos",
-      "searchDescription": "Converta Word em PDF, PDF em Word ou Excel e JPG em PDF. Troque formatos de imagens e planilhas, junte ou reduza PDFs grátis, sem enviar seus arquivos."
+      "searchDescription": "Converta Word em PDF, PDF em Word ou Excel e JPG em PDF. Troque formatos de imagens e planilhas, junte ou reduza PDFs grátis, sem enviar seus arquivos.",
+      "privacy": "Seu celular ou computador faz a conversão. A gente não recebe uma cópia."
     },
     "en": {
       "slug": "convert",
@@ -40,9 +43,10 @@
       "description": "Convert Word, Excel and photos to PDF. Extract text and tables or merge PDFs.",
       "action": "Convert files",
       "title": "Convert Files",
-      "lead": "Free, no sign-up. Your files stay on your device.",
+      "lead": "Your files stay with you.",
       "searchTitle": "Convert Files",
-      "searchDescription": "Convert Word to PDF, PDF to Word or Excel and JPG to PDF. Convert images and spreadsheets or merge and compress PDFs for free without uploading files."
+      "searchDescription": "Convert Word to PDF, PDF to Word or Excel and JPG to PDF. Convert images and spreadsheets or merge and compress PDFs for free without uploading files.",
+      "privacy": "Your phone or computer does the work. We never receive a copy."
     }
   },
   "precos": {
@@ -52,20 +56,22 @@
       "name": "Comparar preços",
       "description": "Descubra qual embalagem sai mais em conta.",
       "action": "Comparar",
-      "title": "Qual embalagem compensa?",
-      "lead": "Compare pelo preço por quilo, litro ou unidade.",
+      "title": "Comparar preços",
+      "lead": "Será que o pacote maior sai mais barato?",
       "searchTitle": "Comparador de preços por kg, litro ou unidade",
-      "searchDescription": "Descubra qual embalagem vale mais a pena. Compare o preço por quilo, litro ou unidade e inclua descontos e promoções."
+      "searchDescription": "Descubra qual embalagem vale mais a pena. Compare o preço por quilo, litro ou unidade e inclua descontos e promoções.",
+      "privacy": "Compare por quilo, litro ou unidade. Os preços ficam no seu aparelho."
     },
     "en": {
       "slug": "prices",
       "name": "Compare prices",
       "description": "See which package is the better deal.",
       "action": "Compare",
-      "title": "Which pack costs less?",
-      "lead": "Compare prices per kilogram, liter or item.",
+      "title": "Compare prices",
+      "lead": "Is the bigger pack really a better deal?",
       "searchTitle": "Compare prices by weight, volume or unit",
-      "searchDescription": "Compare package prices per unit, by weight or by volume. Factor in discounts and multi-buy offers to find the lowest unit price."
+      "searchDescription": "Compare package prices per unit, by weight or by volume. Factor in discounts and multi-buy offers to find the lowest unit price.",
+      "privacy": "Compare the cost per unit. The prices you enter stay on your device."
     }
   },
   "energia": {
@@ -75,20 +81,22 @@
       "name": "Gasto de energia",
       "description": "Veja quanto um aparelho custa na conta de luz.",
       "action": "Calcular gasto",
-      "title": "Quanto o aparelho gasta?",
-      "lead": "Use a etiqueta do aparelho e o preço do kWh da sua conta de luz.",
+      "title": "Gasto de energia",
+      "lead": "Quanto custa deixar esse aparelho ligado?",
       "searchTitle": "Calculadora de consumo de energia elétrica em kWh",
-      "searchDescription": "Calcule quantos kWh um aparelho consome e estime o custo mensal na conta de luz com a potência em watts, o tempo de uso e a tarifa."
+      "searchDescription": "Calcule quantos kWh um aparelho consome e estime o custo mensal na conta de luz com a potência em watts, o tempo de uso e a tarifa.",
+      "privacy": "Use o preço da sua conta de luz. A gente não recebe os dados que você digitar."
     },
     "en": {
       "slug": "energy",
       "name": "Energy cost",
       "description": "Estimate how much an appliance costs to run.",
       "action": "Estimate cost",
-      "title": "What does my appliance cost?",
-      "lead": "Use the appliance label and your electricity rate per kWh.",
+      "title": "Energy cost calculator",
+      "lead": "How much does it cost to leave it on?",
       "searchTitle": "Appliance electricity usage and cost calculator",
-      "searchDescription": "Use appliance wattage, hours of use and your electricity rate to estimate monthly power consumption in kWh and the cost on your bill."
+      "searchDescription": "Use appliance wattage, hours of use and your electricity rate to estimate monthly power consumption in kWh and the cost on your bill.",
+      "privacy": "Work it out on your device without uploading your electricity bill."
     }
   },
   "conta": {
@@ -98,20 +106,147 @@
       "name": "Dividir a conta",
       "description": "Divida o valor com ou sem gorjeta.",
       "action": "Dividir conta",
-      "title": "Quanto cada pessoa paga?",
-      "lead": "Digite o total e o número de pessoas. O resultado aparece na hora.",
+      "title": "Dividir a conta",
+      "lead": "Cada um sabe quanto pagar, até o último centavo.",
       "searchTitle": "Dividir conta com gorjeta e valores diferentes",
-      "searchDescription": "Divida a conta com gorjeta ou taxa de serviço. Calcule partes iguais ou valores diferentes por pessoa sem perder centavos no arredondamento."
+      "searchDescription": "Divida a conta com gorjeta ou taxa de serviço. Calcule partes iguais ou valores diferentes por pessoa sem perder centavos no arredondamento.",
+      "privacy": "Bastam o total e o número de pessoas. A conta fica entre vocês."
     },
     "en": {
       "slug": "split",
       "name": "Split the bill",
       "description": "Share the total with or without a tip.",
       "action": "Split the bill",
-      "title": "How much does each person pay?",
-      "lead": "Enter the total and the number of people for an instant result.",
+      "title": "Split the bill",
+      "lead": "See what everyone owes, down to the last cent.",
       "searchTitle": "Split a bill with tips or weighted shares",
-      "searchDescription": "Split a bill equally or by individual shares. Add the tip and see how much each person owes, with rounding that keeps the total exact."
+      "searchDescription": "Split a bill equally or by individual shares. Add the tip and see how much each person owes, with rounding that keeps the total exact.",
+      "privacy": "Just enter the total and the number of people. The bill stays between you."
+    }
+  },
+  "idade": {
+    "keywords": "idade quantos anos tenho meses dias data nascimento aniversário age calculator birthday born how old am i years months days old",
+    "pt-BR": {
+      "slug": "calculadora-de-idade",
+      "name": "Calculadora de idade",
+      "description": "Veja a idade em anos, meses e dias e quanto falta para o aniversário.",
+      "action": "Calcular idade",
+      "title": "Calculadora de idade",
+      "lead": "Quantos dias você já viveu?",
+      "privacy": "Seu aparelho faz a conta. A gente não recebe sua data de nascimento.",
+      "searchTitle": "Calculadora de idade em anos, meses e dias",
+      "searchDescription": "Descubra sua idade hoje ou em outra data, o total de dias vividos e quanto falta para o próximo aniversário. Grátis e sem cadastro."
+    },
+    "en": {
+      "slug": "age-calculator",
+      "name": "Age calculator",
+      "description": "Find your age in years, months and days and count down to your birthday.",
+      "action": "Calculate age",
+      "title": "Age calculator",
+      "lead": "How many days have you been alive?",
+      "privacy": "Your device does the math. We never receive your date of birth.",
+      "searchTitle": "Age calculator in years, months and days",
+      "searchDescription": "Find your age today or on any date, total days lived and days until your next birthday. Free to use on your own device."
+    }
+  },
+  "datas": {
+    "keywords": "calendário quantos dias faltam para prazo dias úteis dias corridos feriado contar distância datas somar subtrair date calculator days between dates add subtract weekdays countdown",
+    "pt-BR": {
+      "slug": "calculadora-de-datas",
+      "name": "Calculadora de datas",
+      "description": "Conte os dias entre duas datas ou some e subtraia dias.",
+      "action": "Calcular data",
+      "title": "Calculadora de datas",
+      "lead": "Quantos dias faltam para aquele dia?",
+      "privacy": "Conte os dias ou descubra a data final de um prazo. As datas ficam no seu aparelho.",
+      "searchTitle": "Calculadora de datas e dias entre duas datas",
+      "searchDescription": "Calcule dias corridos e dias de segunda a sexta entre duas datas. Some ou subtraia dias e confira em que dia da semana cai o resultado."
+    },
+    "en": {
+      "slug": "date-calculator",
+      "name": "Date calculator",
+      "description": "Count days between dates or add and subtract days.",
+      "action": "Calculate dates",
+      "title": "Date calculator",
+      "lead": "How many days until the big day?",
+      "privacy": "Count days or find a deadline. The dates you enter stay on your device.",
+      "searchTitle": "Date calculator and days between dates",
+      "searchDescription": "Count calendar days and weekdays between two dates. Add or subtract days and check which day of the week the result falls on."
+    }
+  },
+  "qr": {
+    "keywords": "qr code qrcode link texto código qr criar imagem baixar grátis gerador escanear celular estático imprimir generator create text url print free download static",
+    "pt-BR": {
+      "slug": "gerador-de-qr-code",
+      "name": "Gerador de QR Code",
+      "description": "Transforme um link ou texto em QR Code para baixar e imprimir.",
+      "action": "Gerar QR Code",
+      "title": "Gerador de QR Code",
+      "lead": "Crie uma vez. Use quantas vezes quiser.",
+      "privacy": "Seu aparelho gera o código com o seu link ou texto. A gente não recebe o conteúdo.",
+      "searchTitle": "Gerador de QR Code grátis para links e textos",
+      "searchDescription": "Crie e baixe um QR Code estático em alta resolução, sem cadastro e sem assinatura. O código guarda seu link ou texto direto no seu aparelho."
+    },
+    "en": {
+      "slug": "qr-code-generator",
+      "name": "QR code generator",
+      "description": "Turn a link or text into a QR code to download and print.",
+      "action": "Generate QR code",
+      "title": "QR code generator",
+      "lead": "Make it once. Use it as often as you like.",
+      "privacy": "Your device creates the code. We never receive your link or text.",
+      "searchTitle": "Free QR code generator for links and text",
+      "searchDescription": "Create a static QR code on your device. Download a high-resolution image for printing with no account, subscription or redirect service."
+    }
+  },
+  "porcentagem": {
+    "keywords": "porcentagem percentual quanto é de desconto acréscimo aumento variação diferença calcular percent percentage calculator discount change increase decrease",
+    "pt-BR": {
+      "slug": "calculadora-de-porcentagem",
+      "name": "Calculadora de porcentagem",
+      "description": "Confira descontos, aumentos e a diferença percentual entre valores.",
+      "action": "Calcular porcentagem",
+      "title": "Calculadora de porcentagem",
+      "lead": "Com o desconto, quanto fica?",
+      "privacy": "Veja o preço final e entenda a conta. Os valores ficam no seu aparelho.",
+      "searchTitle": "Calculadora de porcentagem, descontos e aumentos",
+      "searchDescription": "Calcule a porcentagem de um valor, descubra o preço com desconto ou aumento e compare dois valores. Veja como fazer a conta passo a passo."
+    },
+    "en": {
+      "slug": "percentage-calculator",
+      "name": "Percentage calculator",
+      "description": "Calculate discounts, increases and percentage changes.",
+      "action": "Calculate percentage",
+      "title": "Percentage calculator",
+      "lead": "What will you pay after the discount?",
+      "privacy": "See the final amount and the math behind it. Your numbers stay on your device.",
+      "searchTitle": "Percentage calculator for discounts and increases",
+      "searchDescription": "Calculate a percentage of a number, the final price after a discount or increase, or the percentage change between two numbers. See the working."
+    }
+  },
+  "palavras": {
+    "keywords": "contador de palavras caracteres espaços texto parágrafos redação letras word counter character count letters words paragraphs text spaces writing limit",
+    "pt-BR": {
+      "slug": "contador-de-palavras",
+      "name": "Contador de palavras",
+      "description": "Conte palavras e caracteres com ou sem espaços enquanto escreve.",
+      "action": "Contar palavras",
+      "title": "Contador de palavras",
+      "lead": "Seu texto cabe no limite?",
+      "privacy": "Cole ou escreva aqui. A contagem é feita no seu aparelho e a gente não recebe o texto.",
+      "searchTitle": "Contador de palavras e caracteres com e sem espaços",
+      "searchDescription": "Conte palavras, caracteres e parágrafos enquanto digita. Confira o limite de um texto, com ou sem espaços, sem enviar seu conteúdo ao site."
+    },
+    "en": {
+      "slug": "word-counter",
+      "name": "Word counter",
+      "description": "Count words and characters with or without spaces as you type.",
+      "action": "Count words",
+      "title": "Word counter",
+      "lead": "Does your text fit the limit?",
+      "privacy": "Paste or type here. Your device counts the words and we never receive your text.",
+      "searchTitle": "Word counter and character count with and without spaces",
+      "searchDescription": "Count words, characters and paragraphs as you type. Check your text against a word or character limit without uploading your writing."
     }
   }
 }

@@ -9,8 +9,9 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const pdf=await PDFLib.PDFDocument.create();
  pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
  const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
- const pt=['','viagem/','converter/','precos/','energia/','conta/','apoie/'];
- const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/support/'];
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/support/'];
+ const supportIndex=pt.length-1;
  const errors=[],third=[],blocked=[];
  const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
  p.setDefaultTimeout(8000);
@@ -43,40 +44,47 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
    await shot('portal');
    await p.fill('#tool-filter','gasolina');assert.equal(await p.locator('.tool-shelf a:visible').count(),1);
+   for(const [query,i] of [['quantos dias faltam',7],['qrcode',8],['porcentagem',9],['palavras',10]]){
+     await p.fill('#tool-filter',query);assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/'+pt[i]);
+   }
    await p.fill('#tool-filter','pdf');assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/converter/');
    await p.click('#languageTrigger');await p.click('[data-language="en"]');await p.waitForURL('**/util/en/');
    assert.equal(await p.getAttribute('.tool-shelf a:first-child','href'),'/util/en/trip/');
  }
  const map=await (await p.request.get(origin+'/util/sitemap.xml')).text();
- assert.equal((map.match(/<loc>/g)||[]).length,12);
+ assert.equal((map.match(/<loc>/g)||[]).length,2*supportIndex);
  for(const width of [1280,360,390]){
    await p.setViewportSize({width,height:870});
    for(const english of [false,true])for(let i=0;i<pt.length;i++){
       await open(i,english);
       assert.equal(await p.locator('html').getAttribute('lang'),english?'en':'pt-BR');
       assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://senhoritaminuto.com.br/util/'+(english?en:pt)[i]);
-      assert.equal(await p.locator('[data-util-ad]').count(),i===6?0:1);
+      assert.equal(await p.locator('[data-util-ad]').count(),i===supportIndex?0:1);
       assert.equal(await p.locator('[data-util-ad]:visible').count(),0);
       assert.equal(await p.locator('iframe').count(),0);
       assert.equal(await p.locator('#mascotButton').count(),i===0?1:0);
       assert.equal(await p.locator('#trena-character').count(),i===0?1:0);
       if(i===0){
-        assert.equal(await p.locator('.tool-shelf a').count(),5);
+        assert.equal(await p.locator('.tool-shelf a').count(),supportIndex-1);
         const trena=await p.locator('#trena-character').boundingBox();
         const toolsStart=await p.locator('.browse').boundingBox();
         assert.ok(trena.y+trena.height+8<=toolsStart.y, 'Trena stays clear of the tool search');
-        for(let n=1;n<=5;n++)assert.equal(await p.locator('.tool-shelf a').nth(n-1).getAttribute('href'),'/util/'+(english?en:pt)[n]);
+        for(let n=1;n<supportIndex;n++)assert.equal(await p.locator('.tool-shelf a').nth(n-1).getAttribute('href'),'/util/'+(english?en:pt)[n]);
       }
-      if(i===6){
+      if(i===supportIndex){
         assert.equal(await p.locator('[data-support-qr]').count(),3);assert.equal(await p.locator('[data-copy]').count(),4);
         for(const k of ['btc','xrp','eth'])await p.locator('#pay-'+k).evaluate(n=>n.closest('details').open=true);
       }
-      if(i&&i!==2&&i!==6){
+      if(i>0&&i<supportIndex){
+        assert.equal(await p.locator('.pitch .promise li').count(),3);
+        assert.ok((await p.innerText('.pitch .privacy-line')).length>25);
+      }
+      if(i&&i!==2&&i!==supportIndex){
         await p.click('#example');
         await p.locator('#output .big').waitFor({state:'visible'});
       }
       await checkWidth();
-      if(!english&&width!==390&&[0,1,2,5,6].includes(i))await shot(i+'-'+width);
+      if(!english&&width!==390&&[0,1,2,5,6,8,10,supportIndex].includes(i))await shot(i+'-'+width);
       if(i!==0&&!english&&width===360){await p.click('#more');await checkWidth();await p.click('#less')}
    }
  }
@@ -149,6 +157,57 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await p.locator('#gratuity summary').click();await p.click('[data-tip="10"]');
  assert.match(await p.innerText('#live'),/55,00/);
  await p.fill('#people','0');assert.equal(await p.innerText('#live'),'');
+ await open(6);
+ await p.fill('#birth','2000-02-29');await p.fill('#asof','2026-02-28');await p.click('#go');
+ assert.match(await p.innerText('#output .big'),/^26 anos, 0 meses e 0 dias$/);
+ await p.fill('#asof','1999-12-31');await p.click('#go');
+ assert.equal(await p.getAttribute('#asof','aria-invalid'),'true');
+ assert.equal(await p.isVisible('#answer'),false);
+ await open(7);
+ await p.fill('#begin','2026-12-18');await p.fill('#until','2026-12-21');
+ await p.check('#inclusive');await p.click('#go');
+ assert.equal(await p.innerText('#output .big'),'4 dias');
+ await p.selectOption('#operation','subtract');await p.fill('#offset','18');await p.click('#go');
+ assert.match(await p.innerText('#output .big'),/30 de novembro de 2026/);
+ await open(8);
+ await p.fill('#text','javascript:alert(1)');await p.click('#go');
+ assert.equal(await p.getAttribute('#text','aria-invalid'),'true');
+ await p.selectOption('#kind','text');await p.fill('#text','Café <script>exemplo</script>');await p.click('#go');
+ assert.equal(await p.locator('#output script').count(),0);
+ for(const ext of ['png','svg']){
+   const [file]=await Promise.all([p.waitForEvent('download'),p.click('[download="qr-code.'+ext+'"]')]);
+   const bytes=readFileSync(await file.path());
+   if(ext==='png')assert.equal(bytes.subarray(1,4).toString(),'PNG');
+   else{assert.match(bytes.toString(),/^<svg /);assert.doesNotMatch(bytes.toString(),/script|exemplo|Café/)}
+ }
+ await p.fill('#text','novo');assert.equal(await p.locator('#output canvas').count(),0);
+ await open(9);
+ await p.selectOption('#operation','change');await p.fill('#base','100,50');await p.fill('#factor','80,40');await p.click('#go');
+ assert.equal(await p.innerText('#output .big'),'-20%');
+ await open(10);
+ await p.fill('#text','Café com leite\n\nPão');await p.fill('#limit','3');
+ await p.waitForFunction(()=>document.querySelector('#counts').innerText.includes('Corte 1 palavra.'));
+ await p.click('#go');assert.equal(await p.innerText('#output .big'),'4 palavras');
+ await p.click('#work [type=reset]');assert.equal(await p.inputValue('#text'),'');
+ await p.waitForFunction(()=>document.querySelector('#counts b').innerText==='0');
+ assert.equal(await p.isVisible('#answer'),false);
+ for(const i of [6,7,8,9]){
+   await open(i);
+   const original=await p.locator('#work input,#work textarea,#work select').evaluateAll(list=>list.map(x=>x.type==='checkbox'?x.checked:x.value));
+   if(i===7)await p.selectOption('#operation','add');
+   if(i===9)await p.selectOption('#operation','share');
+   if(i===8)await p.selectOption('#kind','text');
+   if(i===6)await p.fill('#asof','2000-02-29');
+   await p.click('#work [type=reset]');
+   await p.waitForFunction(values=>{
+     const list=Array.from(document.querySelectorAll('#work input,#work textarea,#work select'));
+     return list.every((x,n)=>(x.type==='checkbox'?x.checked:x.value)===values[n]);
+   },original);
+   assert.equal(await p.isVisible('#answer'),false);
+   if(i===7)assert.ok(await p.isVisible('#until'));
+   if(i===8)assert.equal(await p.locator('#text').getAttribute('placeholder'),'https://senhoritaminuto.com.br/');
+   if(i===9)assert.equal(await p.innerText('label[for=factor]'),'Desconto');
+ }
  await open(4);
  await p.selectOption('#kind','va');
  for(const [volts,amps] of [['110','10'],['220','5']]){
@@ -313,5 +372,5 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await set({name:'teste.docx',mimeType:'application/octet-stream',buffer:Buffer.from('corrupt')});
  await p.click('#go');await p.locator('#failure').waitFor();assert.equal(await p.locator('#output a[download]').count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
- await p.close();console.log('PASS Minuto Util | 14 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+ await p.close();console.log('PASS Minuto Util | 24 pages | 3 widths | local downloads | no upload, ads or remote lookups');
 }

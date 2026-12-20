@@ -13,7 +13,7 @@ const base = t('/util/','/util/en/');
 const site = 'https://senhoritaminuto.com.br';
 const canonical = site + base;
 const title = t('Minuto Útil — ferramentas gratuitas para o dia a dia','Minuto Útil — free everyday tools');
-const description=t('Calcule viagens e consumo de energia, compare preços, converta arquivos e divida a conta. Ferramentas gratuitas da Senhorita Minuto.','Estimate travel and energy costs, compare prices, convert files and split bills. Free tools by Senhorita Minuto.');
+const description=t('Converta arquivos, gere QR Codes, conte palavras e faça cálculos de datas, idade e porcentagem. Dez ferramentas grátis, sem cadastro e sem comprar créditos.','Convert files, create QR codes, count words and calculate dates, age and percentages. Ten free tools with no sign-up and no credits to buy.');
 const entries=Object.entries(catalog).map(([key,entry])=>({
   key,keywords:entry.keywords,...entry[en?'en':'pt-BR']
 }));
@@ -21,6 +21,7 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
 ---
 <BaseLayout {title} {description} {lang}>
   <Fragment slot="head">
+    <link rel="stylesheet" href="/util/paper.css" is:inline/>
     <meta name="author" content="Erick Lamperouge"/>
     <meta name="robots" content={policy.policy.indexing?'index,follow':'noindex,follow'}/>
     <link rel="canonical" href={canonical}/>
@@ -37,7 +38,8 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
       <div>
         <span class="eyebrow">{t('UTILITÁRIOS / DIA A DIA','TOOLS / EVERYDAY LIFE')}</span>
         <h1>Minuto <span>Útil.</span></h1>
-        <p class="project-lead">{t('Cinco ferramentas gratuitas para resolver pequenas tarefas do dia a dia. Sem cadastro.','Five free tools for everyday tasks. No sign-up required.')}</p>
+        <p class="project-lead">{t('Use as dez ferramentas quantas vezes quiser. É grátis, sem cadastro e sem comprar créditos.','Use all ten tools as often as you like. Free, with no sign-up or credits to buy.')}</p>
+        <p class="local-line">{t('Seu celular ou computador faz o trabalho. Seus arquivos e textos ficam com você.','Your phone or computer does the work. Your files and text stay with you.')}</p>
       </div>
       <aside aria-label={t('Trena, a mascote das ferramentas','Trena, the toolbox mascot')}><ToolboxMascot/></aside>
     </section>
@@ -45,13 +47,13 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
       <h2>{t('O que você quer fazer?','What would you like to do?')}</h2>
       <div class="portfolio-search" id="tools-search" hidden>
         <label for="tool-filter">{t('Buscar ferramenta','Find a tool')}</label>
-        <input type="search" autocomplete="off" id="tool-filter" placeholder={t('Ex. gasolina, PDF, gorjeta','Try fuel, PDF, tip')}/>
+        <input type="search" autocomplete="off" id="tool-filter" placeholder={t('Ex. PDF, desconto, QR Code','Try PDF, discount, QR code')}/>
       </div>
     </div>
     <p hidden role="status" id="tool-none">{t('Não encontrei essa ferramenta. Tente outra palavra.','No matching tool. Try another word.')}</p>
     <nav class="tool-shelf" aria-label={t('Ferramentas','Tools')}>
       {entries.map(item=><a class="tool" data-search={item.keywords} href={base+item.slug+'/'}>
-        <img src={'/util/art/'+item.key+'.svg'} alt="" width="110" height="82"/>
+        <span aria-hidden="true" data-paper={item.key}></span>
         <div>
           <h3>{item.name}</h3><p>{item.description}</p>
           <span class="action-name"><span>{item.action}</span><span aria-hidden="true">→</span></span>
@@ -60,7 +62,7 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
     </nav>
     <section class="contribute">
       <div><h2>{t('Um projeto de','A project by')} Erick Lamperouge</h2>
-      <p>{t('Os cálculos e as conversões são feitos no seu aparelho. O apoio é voluntário.','Calculations and file conversions run on your device. Support is voluntary.')}</p></div>
+      <p>{t('O apoio é voluntário. Todas as ferramentas são grátis para todo mundo.','Supporting the project is optional. All tools are free for everyone.')}</p></div>
       <div data-share-page="catalog"></div>
       <a class="button primary" href={base+t('apoie/','support/')}><span aria-hidden="true">♡</span> {t('Apoiar o projeto','Support the project')}</a>
     </section>
@@ -85,11 +87,10 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
 .browse h2,.contribute h2{font:400 clamp(1.9rem,3vw,2.5rem)/1.14 Georgia,serif;letter-spacing:-.04em;margin:0}
 .browse .portfolio-search{width:min(288px,40%)}
 #tool-filter::placeholder{color:var(--muted);opacity:.82}
-.tool-shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 36px}
-.tool{display:flex;flex-direction:column;gap:18px;grid-column:span 2;min-width:0;padding:24px 0 28px;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
-.tool img{width:86px;height:70px;object-fit:contain;object-position:left center}
-.tool:nth-child(-n+2){flex-direction:row-reverse;grid-column:span 3;align-items:center}
-.tool:nth-child(-n+2) img{width:34%;height:auto;max-height:146px;object-position:center}
+.arrival .local-line{font-size:1.04rem;max-width:47ch;line-height:1.55;margin-top:.85rem;color:var(--amber-soft)}
+.tool-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.tool{display:flex;align-items:center;gap:clamp(16px,1.9vw,26px);min-width:0;padding:24px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.tool [data-paper]{flex:0 0 min(30%,146px);aspect-ratio:1;border-radius:1.1rem;box-shadow:0 6px 20px #0001}
 .tool>div{display:flex;flex:1;align-items:flex-start;flex-direction:column;min-width:0}
 .tool h3{font:400 clamp(1.56rem,2.6vw,2rem)/1.15 Georgia,serif;letter-spacing:-.038em;margin:0}
 .tool p,.contribute p{color:var(--muted);font-size:.94rem;line-height:1.6;margin:.68rem 0 1rem;max-width:52ch}
@@ -100,7 +101,7 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
 .contribute{padding:32px 0;border-top:1px solid var(--line)}
 .contribute h2{font-size:1.5rem}.contribute p{margin-bottom:0;max-width:64ch}
 .contribute a{gap:.5rem;white-space:nowrap}.ad-space{height:110px}
-@media(max-width:950px){.tool-shelf{gap:0 22px}.arrival aside{flex-basis:40%}.tool:nth-child(-n+2) img{width:29%}}
+@media(max-width:950px){.tool-shelf{gap:0 22px}.arrival aside{flex-basis:40%}.tool [data-paper]{flex-basis:25%}}
 @media(max-width:750px){
   .arrival{display:block;padding:0 0 10px}.arrival aside{max-width:362px;margin:8px auto 0}
   /* Keep the walking companion in the illustration column on narrow screens. */
@@ -113,8 +114,8 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
   .contribute>div:first-child{flex-basis:auto}
   .browse,.contribute{align-items:flex-start;flex-direction:column;gap:1.2rem}
   .browse .portfolio-search{width:100%}.tool-shelf{display:block}
-  .tool,.tool:nth-child(-n+2){display:flex;flex-direction:row-reverse;align-items:flex-start;padding:22px 0 17px;gap:14px}
-  .tool img,.tool:nth-child(-n+2) img{width:24%;max-width:100px;height:82px;object-position:center top}
+  .tool{align-items:flex-start;padding:22px 0 17px;gap:14px}
+  .tool [data-paper]{flex-basis:min(26%,108px);border-radius:.88rem}
   .tool p{margin-bottom:.5rem}.action-name{font-size:.86rem}
 }
 </style>
