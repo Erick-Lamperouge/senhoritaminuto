@@ -284,10 +284,19 @@ if(typeof document!=='undefined')(()=>{
    if(page==='palavras')timer=setTimeout(()=>writing(),100);
  };
  form.onsubmit=e=>{e.preventDefault();calculate()};
- form.onreset=()=>{
-   // The browser restores each control after the reset event. A microtask
-   // can still see the previous text when a person clicks the button.
-   demo=false;clean();timer=setTimeout(initial,0);
+ form.onreset=event=>{
+   // Restore the controls and their dependent labels in the same event.
+   // Native reset runs after this handler and does not emit input events.
+   event.preventDefault();
+   demo=false;clean();
+   for(const field of form.querySelectorAll('input,textarea,select')){
+     if(field.type==='checkbox')field.checked=field.defaultChecked;
+     else if(field.tagName==='SELECT'){
+       const index=Array.from(field.options).findIndex(option=>option.defaultSelected);
+       field.selectedIndex=Math.max(0,index);
+     }else field.value=field.defaultValue;
+   }
+   initial();
  };
  el('example').onclick=()=>{
    for(const [id,value] of Object.entries(examples[page]))el(id).value=value;
