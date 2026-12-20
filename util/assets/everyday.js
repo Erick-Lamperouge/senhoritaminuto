@@ -285,7 +285,9 @@ if(typeof document!=='undefined')(()=>{
  };
  form.onsubmit=e=>{e.preventDefault();calculate()};
  form.onreset=()=>{
-   demo=false;clean();queueMicrotask(initial);
+   // The browser restores each control after the reset event. A microtask
+   // can still see the previous text when a person clicks the button.
+   demo=false;clean();timer=setTimeout(initial,0);
  };
  el('example').onclick=()=>{
    for(const [id,value] of Object.entries(examples[page]))el(id).value=value;

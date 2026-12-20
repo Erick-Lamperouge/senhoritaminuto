@@ -189,7 +189,25 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await p.waitForFunction(()=>document.querySelector('#counts').innerText.includes('Corte 1 palavra.'));
  await p.click('#go');assert.equal(await p.innerText('#output .big'),'4 palavras');
  await p.click('#work [type=reset]');assert.equal(await p.inputValue('#text'),'');
- assert.equal(await p.locator('#counts b').first().innerText(),'0');
+ await p.waitForFunction(()=>document.querySelector('#counts b').innerText==='0');
+ assert.equal(await p.isVisible('#answer'),false);
+ for(const i of [6,7,8,9]){
+   await open(i);
+   const original=await p.locator('#work input,#work textarea,#work select').evaluateAll(list=>list.map(x=>x.type==='checkbox'?x.checked:x.value));
+   if(i===7)await p.selectOption('#operation','add');
+   if(i===9)await p.selectOption('#operation','share');
+   if(i===8)await p.selectOption('#kind','text');
+   if(i===6)await p.fill('#asof','2000-02-29');
+   await p.click('#work [type=reset]');
+   await p.waitForFunction(values=>{
+     const list=Array.from(document.querySelectorAll('#work input,#work textarea,#work select'));
+     return list.every((x,n)=>(x.type==='checkbox'?x.checked:x.value)===values[n]);
+   },original);
+   assert.equal(await p.isVisible('#answer'),false);
+   if(i===7)assert.ok(await p.isVisible('#until'));
+   if(i===8)assert.equal(await p.locator('#text').getAttribute('placeholder'),'https://senhoritaminuto.com.br/');
+   if(i===9)assert.equal(await p.innerText('label[for=factor]'),'Desconto');
+ }
  await open(4);
  await p.selectOption('#kind','va');
  for(const [volts,amps] of [['110','10'],['220','5']]){
