@@ -4,8 +4,8 @@ from html import escape
 # A pair of localised strings for each help step, then a page-specific privacy note.
 PAGES = {
     'converter': (
-        ('Escolha um DOCX ou toque em “Testar com exemplo”. Depois de converter, abra “Ver prévia” para conferir o PDF. Para juntar fotos ou PDFs, selecione vários arquivos do mesmo tipo.',
-         'Choose a DOCX or tap “Try a sample”. After converting, open “Preview” to check your PDF. To combine photos or PDFs, select multiple files of the same kind.'),
+        ('Abra um arquivo ou toque em “Mais formatos” para escolher a conversão primeiro. Para converter Word em PDF, use um DOCX. Para Excel, use XLSX ou CSV. Para juntar fotos ou PDFs, selecione vários arquivos do mesmo tipo.',
+         'Open a file or use “More formats” to choose a conversion first. Use DOCX for Word to PDF and XLSX or CSV for spreadsheets. To combine photos or PDFs, select multiple files of the same kind.'),
         ('Escolha o que quer gerar. Para salvar uma página de PDF como imagem, selecione “Converter página em PNG”, indique o número da página e toque em “Converter para PNG”. Depois, toque em “Baixar PNG”.',
          'Choose what to create. To save one PDF page as an image, select “Convert page to PNG”, enter the page number and tap “Convert to PNG”. Then tap “Download PNG”.'),
         ('Seu navegador converte os arquivos neste aparelho. O conversor não envia o conteúdo nem os nomes dos arquivos ao servidor. “Limpar” remove a seleção e o resultado da página. O original e as cópias que você baixou ficam no aparelho.',

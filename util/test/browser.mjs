@@ -191,7 +191,9 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
   assert.equal(await p.locator('#output .note').count(),1);
   const bytes=readFileSync(await download.path());assert.ok(bytes.length);return bytes;
  };
- assert.equal(await p.innerText('h1'),'Converter Word em PDF');
+ assert.equal(await p.innerText('h1'),'Converter Arquivos');
+ await p.click('[data-mode="word"]');
+ assert.match(await p.innerText('#file-limit'),/Cabeçalhos e rodapés ficam de fora/);
  assert.equal(await p.isVisible('#answer'),false);
  await p.click('#sample');
  assert.equal(await p.inputValue('#format'),'pdf');
@@ -205,11 +207,41 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  assert.equal(await p.inputValue('#format'),'docx');
  await p.click('.clear');
  await p.click('[data-mode="more"]');
+ assert.equal(await p.isVisible('#route'),true);
+ await p.selectOption('#route','csv:xlsx');
+ const csv={name:'notas.csv',mimeType:'text/csv',buffer:Buffer.from('Nome;Bairro;Código\nJoão;"São José";0012\nAna;Centro;=2+3')};
+ await set(csv);
+ assert.equal(await p.inputValue('#format'),'xlsx');
+ const excel=await convert('xlsx');assert.equal(excel.readUInt32LE(0),0x04034b50);
+ assert.ok(!excel.includes('<f>'));
+ const fromCSV=await convert('pdf');
+ assert.equal((await PDFLib.PDFDocument.load(fromCSV)).getPageCount(),1);
+ await set({name:'tabela.xlsx',mimeType:'application/octet-stream',buffer:excel});
+ const fromExcel=await convert('pdf');
+ assert.equal((await PDFLib.PDFDocument.load(fromExcel)).getPageCount(),1);
+ const csvResult=(await convert('csv')).toString();
+ assert.ok(csvResult.includes('"João";"São José";"0012"')&&csvResult.includes("'=2+3"));
+ await p.click('.clear');
+ await p.click('[data-mode="excel"]');
+ await set({...sample,buffer:fromExcel});
+ assert.equal(await p.inputValue('#format'),'xlsx');
+ assert.equal(await p.innerText('h1'),'Converter Arquivos');
+ const extracted=await convert('xlsx');
+ assert.ok(extracted.includes('São José')&&extracted.includes('0012'));
+ await p.click('.sheet-preview summary');
+ assert.equal(await p.innerText('.sheet-scroll tr:nth-child(2) td:nth-child(2)'),'São José');
+ await checkWidth();
+ assert.ok((await convert('csv')).toString().includes('"João";"São José";"0012"'));
  await set([sample,sample]);const merged=await convert('merge');
  assert.equal((await PDFLib.PDFDocument.load(merged)).getPageCount(),4);
  await set(sample);const single=await convert('extract');assert.equal((await PDFLib.PDFDocument.load(single)).getPageCount(),1);
  const pngPage=await convert('png');assert.equal(pngPage.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  const jpg=await convert('jpg');assert.equal(jpg[0],255);
+ for(const ext of ['png','jpg']){
+  const packed=await convert(ext+'zip');
+  assert.equal(packed.readUInt32LE(0),0x04034b50);
+  assert.ok(packed.includes('page-001.'+ext)&&packed.includes('page-002.'+ext));
+ }
  // Render two pages with direct formatting, embedded media and a remote
  // relationship that must be ignored. No external library or visitor fixture.
  const styled=await p.evaluate(async encoded=>{
@@ -269,7 +301,12 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const picture=await scan.embedPng(Buffer.from(pngData,'base64'));
  scan.addPage([420,480]).drawImage(picture,{x:0,y:0,width:420,height:480});
  const before=Buffer.from(await scan.save());
- await set({...sample,buffer:before});const after=await convert('reduce');
+ await set({...sample,buffer:before});
+ await p.selectOption('#format','xlsx');await p.click('#go');
+ await p.locator('#failure').waitFor();
+ assert.match(await p.innerText('#failure'),/texto selecionável/);
+ assert.equal(await p.locator('#output a[download]').count(),0);
+ const after=await convert('reduce');
  assert.ok(after.length<before.length);
  assert.equal((await PDFLib.PDFDocument.load(after)).getPageCount(),1);
  console.log('Minuto Util | compressed scanned PDF',before.length,'to',after.length);

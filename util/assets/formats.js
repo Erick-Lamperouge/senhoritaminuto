@@ -10,9 +10,8 @@ const Formats=(()=>{
     for(const byte of bytes){n^=byte;for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0)}
     return (n^-1)>>>0;
   }
-  // Never extract to disk. Only the main document, local relationships and
-  // referenced raster images are read, each with its own expansion budget.
-  async function wordPackage(file){
+  // Never extract to disk. Enforce a separate allowlist and expansion budget for each part.
+  async function officeParts(file,allow){
     const ab=await file.arrayBuffer(),b=new Uint8Array(ab),v=new DataView(ab);
     const u16=p=>v.getUint16(p,true),u32=p=>v.getUint32(p,true);
     let tail=b.length-22;
@@ -26,7 +25,7 @@ const Formats=(()=>{
       const nl=u16(p+28),nx=p+46+nl+u16(p+30)+u16(p+32);
       check(nx<=tail);
       const name=decoder.decode(b.subarray(p+46,p+46+nl));
-      if(name==='word/document.xml'||name==='word/_rels/document.xml.rels'||/^word\/media\/[\w .-]+\.(?:png|jpe?g)$/i.test(name)){
+      if(allow(name)){
         check(!parts.has(name));
         parts.set(name,p);
       }
@@ -66,6 +65,10 @@ const Formats=(()=>{
       check(!/<!DOCTYPE|<!ENTITY/i.test(markup));
       return markup;
     }
+    return {bytes,xml};
+  }
+  async function wordPackage(file){
+    const {bytes,xml}=await officeParts(file,name=>name==='word/document.xml'||name==='word/_rels/document.xml.rels'||/^word\/media\/[\w .-]+\.(?:png|jpe?g)$/i.test(name));
     const body=await xml('word/document.xml');
     check(body);
     return {body,bytes,xml};
@@ -155,6 +158,6 @@ const Formats=(()=>{
     }
     return raster(files[0],target);
   }
-  return {convert,readBody,paragraphs,plainText,raster,crc32};
+  return {convert,readBody,paragraphs,plainText,raster,crc32,officeParts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Formats;

@@ -49,6 +49,8 @@ check('portal source protection',()=>{
   "util/assets/convert.js",
   "util/assets/converter.css",
   "util/assets/word.js",
+  "util/assets/sheets.js",
+  "util/assets/art/origami.webp",
   "util/assets/documents.js",
   "util/assets/energia.js",
   "util/assets/fonts/dm-sans-400.woff",
@@ -89,12 +91,16 @@ check('each public portal page and converter has one canonical URL',()=>{
   if(route.endsWith('/converter/')||route.endsWith('/convert/')){
    const en=route.startsWith('/util/en/');
    assert.ok(html.includes(en?'How to convert Word to PDF':'Como converter Word em PDF'));
-   assert.ok(html.includes((en?'Convert Word to PDF online for free':'Converter Word em PDF grátis e online')+' | Senhorita Minuto</title>'));
+   assert.ok(html.includes((en?'Convert Files':'Converter Arquivos')+' | Senhorita Minuto</title>'));
    assert.equal((html.match(/<h1\b/g)||[]).length,1);
-   assert.ok(html.includes('<h1 id="convert-title">'+(en?'Convert Word to PDF':'Converter Word em PDF')+'</h1>'));
-   const limitation=en?'Headers and footers are omitted':'Cabeçalhos e rodapés ficam de fora';
+   assert.ok(html.includes('<h1 id="convert-title">'+(en?'Convert Files':'Converter Arquivos')+'</h1>'));
+   assert.ok(html.includes(en?'How do I convert PDF to Excel or CSV?':'Como converter PDF em Excel ou CSV?'));
+   assert.ok(html.includes(en?'Headers and footers are omitted':'Cabeçalhos e rodapés ficam de fora'));
+   assert.ok(html.includes('data-mode="excel"')&&html.includes('.xlsx')&&html.includes('.csv'));
+   const limitation='25 MB';
    assert.ok(html.indexOf(limitation)>=0&&html.indexOf(limitation)<html.indexOf('id="files"'));
-   for(const asset of ['word.js','converter.css'])assert.ok(html.includes('/util/'+asset)&&existsSync('dist/util/'+asset));
+   assert.ok(text('dist/util/converter.css').includes('/util/art/origami.webp')&&existsSync('dist/util/art/origami.webp'));
+   for(const asset of ['word.js','converter.css','sheets.js'])assert.ok(html.includes('/util/'+asset)&&existsSync('dist/util/'+asset));
   }
  }
 });
