@@ -34,7 +34,7 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
 });
 test('tools avoid trackers and remote processing',()=>{
- for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert','midia','relogio','calculadora','unidades','foto','sorteio']){
+ for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert','midia','relogio','calculadora','unidades','foto','sorteio','studio','recorte','recorte-worker','paginas','imagens','leitura']){
   const js=file(name+'.js');
   assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);

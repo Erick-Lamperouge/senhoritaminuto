@@ -9,8 +9,8 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const pdf=await PDFLib.PDFDocument.create();
  pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
  const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
- const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','apoie/'];
- const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/support/'];
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/support/'];
  const supportIndex=pt.length-1;
  const errors=[],third=[],blocked=[];
  const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
@@ -43,6 +43,10 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.locator('#trena-speech').waitFor({state:'visible'});
    assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
    await shot('portal');
+   await p.click('[data-filter="pdf"]');
+   assert.equal(await p.locator('.tool-shelf a:visible').count(),4);
+   await p.click('[data-filter="images"]');
+   assert.equal(await p.locator('.tool-shelf a:visible').count(),5);
    await p.click('[data-filter="time"]');
    assert.equal(await p.locator('.tool-shelf a:visible').count(),3);
    assert.ok(await p.isVisible('a[href="/util/relogio/"]'));
@@ -52,7 +56,8 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    for(const [query,i] of [['quantos dias faltam',7],['qrcode',8],['porcentagem',9],['palavras',10]]){
      await p.fill('#tool-filter',query);assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/'+pt[i]);
    }
-   await p.fill('#tool-filter','pdf');assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/converter/');
+   await p.fill('#tool-filter','pdf');
+   for(const path of ['converter','editar-pdf','organizar-pdf','imagem-para-texto'])assert.ok(await p.isVisible('.tool-shelf a[href="/util/'+path+'/"]'));
    await p.click('#languageTrigger');await p.click('[data-language="en"]');await p.waitForURL('**/util/en/');
    assert.equal(await p.getAttribute('.tool-shelf a:first-child','href'),'/util/en/trip/');
    await p.setViewportSize({width:320,height:660});
@@ -121,7 +126,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
        const body=await p.innerText('#infoBody');
        assert.ok(body.trim().length>65);
        if(i!==1)assert.doesNotMatch(body,/Google Maps|rotas brasileiras|Brazilian routes/);
-       if(i!==2)assert.doesNotMatch(body,/PNG|PDF|DOCX/);
+       if(i!==2&&i<17)assert.doesNotMatch(body,/PNG|PDF|DOCX/);
        if(i===2)assert.doesNotMatch(body,/moeda|currency|calculadora|calculator|cidades|cities/i);
        if(i===1&&trigger==='privacy')assert.match(body,/Google Maps/);
        if(i===2&&trigger==='help')assert.match(body,/PNG/);
@@ -131,8 +136,15 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  }
  await p.setViewportSize({width:320,height:850});
  await open(11);
+ assert.equal(await p.locator('#tone option').count(),19);
+ await p.selectOption('#tone','crystal');await p.click('#hear');assert.equal(await p.getAttribute('#hear','aria-pressed'),'true');
+ await p.fill('#volume','0');assert.ok(await p.isVisible('#muted'));await p.click('#hear');
+ assert.equal(await p.getAttribute('#hear','aria-pressed'),'false');
+ await p.fill('#volume','45');await p.click('#motion');await p.click('#minuto');
+ assert.ok((await p.innerText('#speech')).includes('Agora'));
  await p.fill('#time-m','0');await p.fill('#time-s','1');await p.click('#start');
- await p.waitForSelector('#work[data-state="done"]');await p.click('#later');
+ await p.waitForSelector('#work[data-state="done"]');await p.fill('#volume','20');
+ assert.equal(await p.innerText('#percent'),'20%');await p.click('#later');
  assert.equal(await p.getAttribute('#work','data-state'),'running');
  await p.click('#reset');await p.click('[data-choice="stopwatch"]');await p.click('#start');
  await p.click('#lap');await p.click('#start');assert.equal(await p.locator('#laps li').count(),1);
@@ -178,6 +190,26 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await open(16);await p.click('[data-pair="2"]');await p.fill('#amount','32');
  assert.equal(await p.innerText('#converted'),'0 °C');await p.click('#swap-units');await p.fill('#amount','100');
  assert.equal(await p.innerText('#converted'),'212 °F');
+ const still={name:'test.webp',mimeType:'image/webp',buffer:readFileSync('util/assets/art/trena.webp')};
+ for(const n of [17,18,19,20,21,22]){
+   await open(n);
+   await p.setInputFiles('#local-file',n===18||n===20?sample:still);
+   if(n===19){await p.waitForSelector('#problem:visible');continue}
+   await p.waitForSelector('#studio:visible');assert.equal(await p.isVisible('#picker'),false);
+   if(n===17){await p.click('#view');await p.click('#undo')}
+   if(n===18){await p.fill('#words','Nome');await p.click('#marks')}
+   if(n===20){await p.click('#later');await p.click('#rotate');await p.click('#remove');await p.click('#undo')}
+   if(n===21){await p.selectOption('#ratio','1');await p.click('#spin');await p.click('#flip')}
+   if(n===22){
+     await p.click('#read');
+     await p.waitForFunction(()=>!document.getElementById('studio').inert,null,{timeout:30000});
+     assert.ok(await p.isVisible('#transcript')||/palavras/.test(await p.textContent('#problem')));
+   }
+   if(n!==22||await p.isVisible('#transcript')){
+     await p.click('#save');await p.waitForSelector('#download[href^="blob:"]');await checkWidth();
+   }
+   await p.click('#discard');assert.ok(await p.isVisible('#picker'));assert.equal(await p.isVisible('#studio'),false);
+ }
  await p.goto(origin+'/util/converter/?ignore=private#private');
  await p.setInputFiles('#files',sample);
  await p.selectOption('#format','png');
@@ -465,5 +497,5 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await set({name:'teste.docx',mimeType:'application/octet-stream',buffer:Buffer.from('corrupt')});
  await p.click('#go');await p.locator('#failure').waitFor();assert.equal(await p.locator('#output a[download]').count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
- await p.close();console.log('PASS Minuto Util | 36 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+ await p.close();console.log('PASS Minuto Util | 48 pages | 3 widths | local downloads | no upload, ads or remote lookups');
 }

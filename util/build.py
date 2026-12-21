@@ -5,7 +5,9 @@ from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
 from extras import extra_tools
+import studio
 from suite import make_tools, new_keys, copy_media
+new_keys.update(studio.MODULES)
 src=Path(__file__).resolve().parent
 root=src.parent
 dist=root/'dist'
@@ -18,6 +20,7 @@ for p in expected:
     if 'data-utility-language=' not in (out/p).read_text():raise RuntimeError('Unexpected portal at '+p)
 shutil.copytree(src/'assets',out,dirs_exist_ok=True)
 copy_media(root, out)
+studio.copy_studio(root,out)
 support=json.loads((root/'.blog-core-source/v2/config/futebolando-support.json').read_text())['methods']
 assert {s['id'] for s in support}=={'pix','btc','eth','xrp'}
 assert all(s['recipient']=='Erick Lamperouge' and s['confirmedAt'] for s in support)
@@ -72,11 +75,13 @@ def page(k,content,title,desc):
     if k=='converter':
         data.update(featureList=t(['Word em PDF', 'PDF em Word', 'Juntar PDFs', 'Imagens em PDF', 'TXT em PDF', 'PDF em Excel e CSV', 'Excel em PDF e CSV', 'CSV em Excel e PDF', 'PDF em JPG e PNG'], ['Word to PDF', 'PDF to Word', 'Merge PDFs', 'Images to PDF', 'TXT to PDF', 'PDF to Excel and CSV', 'Excel to PDF and CSV', 'CSV to Excel and PDF', 'PDF to JPG and PNG']))
     media=k=='midia'
-    media_permissions=" 'wasm-unsafe-eval'" if media else ''
+    media_permissions=" 'wasm-unsafe-eval'" if media or k in studio.WASM else ''
     local_media="media-src 'self' blob:;" if media else ''
     extra_css='<link rel="stylesheet" href="/util/suite.css">' if k in new_keys else ''
     if k=='relogio': extra_css+='<link rel="stylesheet" href="/util/relogio.css">'
+    if k in studio.MODULES: extra_css+='<link rel="stylesheet" href="/util/studio.css">'
     scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
+    if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -350,6 +355,8 @@ for en in (0,1):
         tool(key,form,guide)
     for key,form,guide in make_tools(t):
         tool(key,form,guide)
+    for key,form,guide in studio.tools(t):
+        tool(key,form,guide)
     donate()
     for key in catalog:
         if not (out/paths[key][en]/'index.html').is_file():
@@ -357,6 +364,7 @@ for en in (0,1):
 if policy['indexing']:
     # Publication date of significant edits, independent of daily builds.
     changed=dict.fromkeys(['home',*catalog],'2026-12-20')
+    changed.update(dict.fromkeys(['home','relogio','foto',*studio.MODULES],'2026-12-21'))
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

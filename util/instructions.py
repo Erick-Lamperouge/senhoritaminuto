@@ -2,11 +2,13 @@
 from html import escape
 
 # A pair of localised strings for each help step, then a page-specific privacy note.
+from studio import HELP
 PAGES = {
+    **HELP,
     'relogio': (
         ('Escolha o modo. Para contar para trás, ajuste o tempo e toque em Iniciar. Para contar para frente, use Cronômetro.','Pick a mode. Set a duration and press Start to count down. Choose Stopwatch to count up.'),
-        ('Para tocar numa hora, escolha Alarme. Ouça o som antes. Mantenha a aba aberta e o aparelho acordado.','Choose Alarm to ring at a set time. Preview the sound first. Keep the tab open and your device awake.'),
-        ('Horários, voltas e sessões ficam na página. Fechar ou recarregar encerra a contagem e o alarme.','Your times, laps and sessions stay on this page. Closing or reloading it stops the clock and alarm.')),
+        ('Para tocar numa hora, escolha Alarme. Escolha um toque e teste o volume em Ouvir. Mantenha a aba aberta e o aparelho acordado.','Choose Alarm to ring at a set time. Preview the sound first. Keep the tab open and your device awake.'),
+        ('Seu áudio, horários, voltas e sessões ficam na página. Fechar ou recarregar encerra a contagem e o alarme.','Your audio, times, laps and sessions stay on this page. Closing or reloading it stops the clock and alarm.')),
     'midia': (
         ('Escolha um arquivo seu ou que você tenha permissão para usar. Para vídeos do seu canal, consulte a opção YouTube Studio.','Choose a file you own or have permission to use. For your own uploads, see the YouTube Studio option.'),
         ('Selecione vídeo ou áudio, escolha a qualidade e inicie. Baixe o resultado antes de sair.','Choose video or audio, pick the quality and start. Download the result before leaving.'),

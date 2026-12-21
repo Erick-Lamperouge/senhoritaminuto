@@ -398,5 +398,155 @@
       "searchTitle": "Unit converter for length, weight and temperature",
       "searchDescription": "Convert length, weight, temperature, volume, area, time, speed and data units. Switch between lb and kg, inches and cm or °F and °C."
     }
+  },
+  "fundo": {
+    "keywords": "remover fundo imagem foto recortar transparente png apagar branco background remover transparent image cutout",
+    "pt-BR": {
+      "slug": "remover-fundo",
+      "name": "Remover fundo",
+      "description": "Recorte uma pessoa ou produto e salve com fundo transparente ou colorido.",
+      "action": "Remover fundo",
+      "title": "Remover fundo da imagem",
+      "lead": "Só você na foto. Ou só o produto na vitrine.",
+      "searchTitle": "Remover fundo de imagem grátis e salvar em PNG",
+      "searchDescription": "Remova o fundo da foto no celular ou computador. Ajuste o recorte com o pincel e baixe o PNG transparente ou com fundo branco, sem cadastro.",
+      "privacy": "Seu aparelho faz o recorte. A foto fica com você."
+    },
+    "en": {
+      "slug": "remove-background",
+      "name": "Background remover",
+      "description": "Cut out a person or product and pick a transparent or solid background.",
+      "action": "Remove background",
+      "title": "Remove image background",
+      "lead": "Keep just the person. Or just the product.",
+      "searchTitle": "Free image background remover for transparent PNGs",
+      "searchDescription": "Remove a photo background on your phone or computer. Refine the edges with a brush and save a transparent or white PNG. No sign-up.",
+      "privacy": "Your device makes the cutout. Your photo stays with you."
+    }
+  },
+  "editar": {
+    "keywords": "editor pdf texto assinatura desenhar caneta marca texto marca d água preencher watermark add text highlight sign annotate",
+    "pt-BR": {
+      "slug": "editar-pdf",
+      "name": "Editar PDF",
+      "description": "Escreva, realce trechos, desenhe uma assinatura ou inclua uma marca d’água.",
+      "action": "Editar PDF",
+      "title": "Editar PDF",
+      "lead": "Preencha uma ficha sem imprimir uma folha.",
+      "searchTitle": "Editar PDF online grátis • Escrever, destacar e desenhar",
+      "searchDescription": "Adicione texto, destaques, assinatura desenhada e marca d’água ao PDF. Salve uma cópia no aparelho, sem cadastro e sem enviar o documento.",
+      "privacy": "Você escreve por cima do PDF. O documento fica no seu aparelho."
+    },
+    "en": {
+      "slug": "edit-pdf",
+      "name": "PDF editor",
+      "description": "Add text, highlights, a hand-drawn signature or a watermark.",
+      "action": "Edit PDF",
+      "title": "Edit PDF",
+      "lead": "Fill in a form without printing a single page.",
+      "searchTitle": "Free PDF editor • Add text, highlights and drawings",
+      "searchDescription": "Write on a PDF, highlight passages, draw a signature or add a watermark. Download your copy without signing up or uploading the document.",
+      "privacy": "Write on top of the page. The document stays on your device."
+    }
+  },
+  "heic": {
+    "keywords": "converter heic heif jpg png jpeg foto iphone apple convert",
+    "pt-BR": {
+      "slug": "heic-para-jpg",
+      "name": "HEIC para JPG",
+      "description": "Abra uma foto do iPhone e salve em JPG ou PNG.",
+      "action": "Converter foto",
+      "title": "HEIC para JPG",
+      "lead": "A foto do iPhone não abre em outro celular?",
+      "searchTitle": "Converter HEIC em JPG ou PNG grátis",
+      "searchDescription": "Converta uma foto HEIC ou HEIF do iPhone em JPG ou PNG no navegador. Confira a imagem e escolha a qualidade do JPG. Sem cadastro.",
+      "privacy": "Salve uma cópia que abre em mais aparelhos. Sua foto fica com você."
+    },
+    "en": {
+      "slug": "heic-to-jpg",
+      "name": "HEIC to JPG",
+      "description": "Open an iPhone photo and save it as JPG or PNG.",
+      "action": "Convert photo",
+      "title": "HEIC to JPG",
+      "lead": "Can’t open an iPhone photo on another device?",
+      "searchTitle": "Convert HEIC to JPG or PNG for free",
+      "searchDescription": "Convert HEIC or HEIF photos from an iPhone into JPG or PNG in your browser. Preview the picture and choose JPEG quality. No sign-up.",
+      "privacy": "Save a copy that opens on more devices. Your photo stays with you."
+    }
+  },
+  "organizar": {
+    "keywords": "organizar pdf excluir apagar remover girar ordenar paginas reordenar dividir extrair rearrange rotate delete split organize pdf pages",
+    "pt-BR": {
+      "slug": "organizar-pdf",
+      "name": "Organizar PDF",
+      "description": "Veja as páginas, mude a ordem, gire ou retire as que não quer.",
+      "action": "Organizar PDF",
+      "title": "Organizar PDF",
+      "lead": "A última página devia ser a primeira?",
+      "searchTitle": "Organizar PDF grátis • Girar, ordenar e excluir páginas",
+      "searchDescription": "Mude a ordem das páginas de um PDF, gire folhas, remova o que sobrou ou salve uma página separada. Tudo no próprio aparelho.",
+      "privacy": "Monte uma nova cópia aqui mesmo. O original fica intacto no seu aparelho."
+    },
+    "en": {
+      "slug": "organize-pdf",
+      "name": "Organize PDF",
+      "description": "Preview, reorder, rotate or remove pages.",
+      "action": "Organize PDF",
+      "title": "Organize PDF",
+      "lead": "Should the last page come first?",
+      "searchTitle": "Organize PDF pages • Reorder, rotate and delete for free",
+      "searchDescription": "Reorder pages in a PDF, fix sideways scans, remove extra sheets or save one page separately. Everything runs on your device.",
+      "privacy": "Make a new copy right here. The original file stays untouched on your device."
+    }
+  },
+  "editor": {
+    "keywords": "editar foto cortar imagem girar espelhar ajustar cores contraste brilho recortar photo editor crop rotate flip image",
+    "pt-BR": {
+      "slug": "editor-de-fotos",
+      "name": "Editor de fotos",
+      "description": "Corte, espelhe e acerte a luz e as cores da imagem.",
+      "action": "Editar foto",
+      "title": "Editor de fotos",
+      "lead": "Acerte o enquadramento e dê luz à foto.",
+      "searchTitle": "Editor de fotos grátis • Cortar, girar e ajustar cores",
+      "searchDescription": "Recorte fotos para perfil, stories ou post. Espelhe, clareie e ajuste brilho, contraste e cores no navegador. Baixe em JPG ou PNG.",
+      "privacy": "A foto fica no seu celular ou computador, do ajuste ao resultado."
+    },
+    "en": {
+      "slug": "photo-editor",
+      "name": "Photo editor",
+      "description": "Crop, flip and adjust the light and colors in your image.",
+      "action": "Edit photo",
+      "title": "Photo editor",
+      "lead": "Find the right frame and brighten the shot.",
+      "searchTitle": "Free photo editor • Crop, rotate and adjust colors",
+      "searchDescription": "Crop a photo for a profile, story or post. Flip, brighten and adjust contrast and color in your browser. Save a JPG or PNG.",
+      "privacy": "Your photo stays on your phone or computer from start to finish."
+    }
+  },
+  "ocr": {
+    "keywords": "ocr copiar extrair texto pdf digitalizado escaneado imagem foto jpg png para texto image to text scanned pdf extract copy",
+    "pt-BR": {
+      "slug": "imagem-para-texto",
+      "name": "Imagem para texto",
+      "description": "Copie o texto de uma foto, captura de tela ou PDF escaneado.",
+      "action": "Ler texto",
+      "title": "Imagem para texto",
+      "lead": "Tire uma foto e poupe a digitação.",
+      "searchTitle": "Imagem para texto grátis • OCR de fotos e PDF escaneado",
+      "searchDescription": "Extraia texto em português ou inglês de JPG, PNG, WebP ou PDF digitalizado. Confira, copie ou salve em TXT. Sem enviar seu arquivo.",
+      "privacy": "Seu aparelho lê as palavras. Só você vê o arquivo e o texto aqui."
+    },
+    "en": {
+      "slug": "image-to-text",
+      "name": "Image to text",
+      "description": "Copy text from photos, screenshots and scanned PDFs.",
+      "action": "Read text",
+      "title": "Image to text",
+      "lead": "Take a picture and skip the typing.",
+      "searchTitle": "Free image to text converter • OCR for photos and PDFs",
+      "searchDescription": "Extract English or Portuguese text from a JPG, PNG, WebP or scanned PDF. Review, copy or download a TXT file without uploading your document.",
+      "privacy": "Your device reads the words. The file and text stay on your device."
+    }
   }
 }

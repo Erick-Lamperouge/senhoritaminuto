@@ -175,3 +175,9 @@ html.large .portal-invite .portal-cta{grid-column:1/-1;white-space:normal}
 [data-page="unidades"],[data-paper="unidades"]{--picture:url("/util/art/medidas.webp");--wash:#ffecb0;--ink-title:#3d3516;--scale:306% auto}
 [data-page="calculadora"],[data-paper="calculadora"]{--picture:url("/util/art/calculo.webp");--wash:#ffe7bf;--ink-title:#442918}
 [data-paper="relogio"]{background:url("/util/art/senhorita-minuto.svg") center / 88% no-repeat,radial-gradient(circle at 65% 50%,#306456,#072532)}
+[data-page="fundo"],[data-paper="fundo"]{--picture:url("/util/art/recorte.webp");--wash:#bbefe4;--ink-title:#103932;--scale:330% auto}
+[data-page="editor"],[data-paper="editor"]{--picture:url("/util/art/recorte.webp");--wash:#ffdad1;--ink-title:#512b27;--side:bottom;--tile:86%;--scale:330% auto}
+[data-page="editar"],[data-paper="editar"]{--picture:url("/util/art/papeis.webp");--wash:#ffdae1;--ink-title:#5b2034;--scale:330% auto}
+[data-page="organizar"],[data-paper="organizar"]{--picture:url("/util/art/papeis.webp");--wash:#d1e8fb;--ink-title:#142f53;--side:bottom;--tile:86%;--scale:330% auto}
+[data-page="ocr"],[data-paper="ocr"]{--picture:url("/util/art/leitura.webp");--wash:#ffedb3;--ink-title:#45301e;--scale:330% auto}
+[data-page="heic"],[data-paper="heic"]{--picture:url("/util/art/leitura.webp");--wash:#e6dbfa;--ink-title:#382554;--side:bottom;--tile:86%;--scale:330% auto}
