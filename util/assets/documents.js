@@ -99,7 +99,7 @@ const FilesLocal=(()=>{
         if(!Number.isFinite(edge)||edge<=0)error('Dimensões de página inválidas.','Invalid page size.');
         const scale=Math.min((compact?opts.edge:images?2000:3200)/edge,compact?1.7:2.5);
         const view=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);
-        const ctx=canvas.getContext('2d');
+        const ctx=canvas.getContext('2d',{willReadFrequently:true,alpha:false});
         try{
            await page.render({canvasContext:ctx,viewport:view,annotationMode:pdfjs.AnnotationMode.DISABLE}).promise;
            const mime=target==='webp'?'image/webp':target.startsWith('png')?'image/png':'image/jpeg';
@@ -180,7 +180,7 @@ const FilesLocal=(()=>{
        if(disposed)return;
        const box=page.getViewport({scale:1}),view=page.getViewport({scale:1200/Math.max(box.width,box.height)});
        paper.width=Math.ceil(view.width);paper.height=Math.ceil(view.height);
-       task=page.render({canvasContext:paper.getContext('2d'),viewport:view});
+       task=page.render({canvasContext:paper.getContext('2d',{willReadFrequently:true,alpha:false}),viewport:view});
        await task.promise;
        page.cleanup();pageNumber=wanted;
        status.textContent=pageNumber+' / '+doc.numPages;
