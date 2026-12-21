@@ -1,5 +1,6 @@
 """Static interfaces for the tools with custom controls. Copy pinned codecs at build time only."""
 import shutil
+from pathlib import Path
 from html import escape
 
 new_keys = {'relogio','midia','foto','calculadora','unidades','sorteio'}
@@ -24,13 +25,23 @@ def tabs(items,label,name):
         f'<button type="button" data-choice="{k}" aria-pressed="{str(i==0).lower()}">{v}</button>' for i,(k,v) in enumerate(items))+'</div>'
 
 def clock(t):
+    sprite=(Path(__file__).parent/'assets/art/senhorita-minuto.svg').read_text().replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
+    tracks=[
+      (t('Sons da Minuto','Minuto sounds'),[('bell','Sinos da Minuto','Minuto chimes'),('tide','Maré calma','Calm tide'),('pixel','Hora do jogo','Game time'),('pulse','Despertador','Wake-up call')]),
+      (t('Fantasia e aventura','Fantasy and adventure'),[('crystal','Sinos de Cristal','Crystal bells'),('forest','Ocarina do bosque','Forest ocarina'),('moon','Valsa da Lua','Moon waltz'),('harbor','Farol de Recife','Recife lighthouse')]),
+      (t('Para despertar devagar','Gentle mornings'),[('dew','Gotas de orvalho','Morning dew'),('sun','Primeiro sol','First sunlight'),('breeze','Brisa de verão','Summer breeze'),('garden','Jardim de papel','Paper garden')]),
+      (t('Clássicos','Classics'),[('joy','Ode à Alegria · Beethoven','Ode to Joy · Beethoven'),('elise','Für Elise · Beethoven','Für Elise · Beethoven'),('star','Brilha, brilha, estrelinha','Twinkle, Twinkle, Little Star'),('brahms','Canção de ninar · Brahms','Lullaby · Brahms'),('autumn','Cânone em Ré · Pachelbel','Canon in D · Pachelbel'),('morning','Manhã · Grieg','Morning Mood · Grieg')])
+    ]
+    sounds=''.join(f'<optgroup label="{group}">'+''.join(f'<option value="{key}">{t(a,b)}</option>' for key,a,b in items)+'</optgroup>' for group,items in tracks)
+
     mode=tabs([('timer',t('Temporizador','Timer')),('stopwatch',t('Cronômetro','Stopwatch')),('alarm',t('Alarme','Alarm')),('focus','Pomodoro')],t('Modo do relógio','Clock mode'),'clock-mode')
     times='<b aria-hidden="true">:</b>'.join(f'<label><input id="time-{k}" value="{v}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="{l}"><span>{l}</span></label>' for k,v,l in [('h','00',t('Horas','Hours')),('m','05',t('Minutos','Minutes')),('s','00',t('Segundos','Seconds'))])
     presets=''.join(f'<button type="button" data-min="{n}">{n} min</button>' for n in [1,5,10,15,30])
     return f'''{mode}
       <div class="clock-friend">
-        <button type="button" id="minuto" aria-label="{t('Conversar com a Senhorita Minuto','Talk to Senhorita Minuto')}"><img width="76" height="76" src="/util/art/senhorita-minuto.svg" alt=""></button>
-        <p id="speech" role="status">{t('Quanto tempo você quer marcar?','How long should I count down?')}</p>
+        <button type="button" id="minuto" aria-label="{t('Conversar com a Senhorita Minuto','Talk to Senhorita Minuto')}"><span class="lookout"><span class="sky" aria-hidden="true"></span>{sprite}</span></button>
+        <div class="aside-clock"><p id="speech" role="status">{t('Quanto tempo você quer marcar?','How long should I count down?')}</p>
+          <button type="button" id="motion">{t('Pausar animação','Pause animation')}</button></div>
       </div>
       <div class="clock-stage">
         <div id="set-duration">{times}</div>
@@ -53,13 +64,13 @@ def clock(t):
       </div>
       <div id="sounds">
         <label for="tone">{t('Som','Sound')}</label>
-        <select id="tone">
-          <option value="bell">{t('Sinos da Minuto','Minuto chimes')}</option>
-          <option value="tide">{t('Maré calma','Calm tide')}</option>
-          <option value="pixel">{t('Hora do jogo','Game time')}</option>
-          <option value="pulse">{t('Despertador','Wake-up call')}</option>
-        </select>
-        <button type="button" id="hear"><span aria-hidden="true">▷</span> {t('Ouvir','Listen')}</button>
+        <select id="tone">{sounds}<option value="custom">{t('Meu áudio…','My audio…')}</option></select>
+        <button type="button" id="hear" aria-pressed="false">▷ {t('Ouvir','Listen')}</button>
+        <label hidden id="own">{t('Escolha um áudio que você pode usar. Tocam os primeiros 15 segundos. Até 10 MB.','Choose audio you can use. The first 15 seconds play. Up to 10 MB.')}<input type="file" id="my-tone" accept="audio/*"></label>
+      </div>
+      <div id="audio-level">
+        <label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="70"><output id="percent" for="volume">70%</output>
+        <span id="muted" hidden>{t('Sem som. Aumente o volume para ouvir o alarme.','Muted. Turn up the volume to hear the alarm.')}</span>
       </div>
       <label id="awake" hidden><input type="checkbox" id="stay">{t('Manter a tela acesa durante a contagem','Keep screen awake while running')}</label>
       <p class="clock-foot">{t('Se o aparelho dormir ou o navegador suspender a página, o aviso pode atrasar ou não tocar. Para acordar, use também o alarme do celular.','If your device sleeps or the browser suspends this page, alerts may be late or silent. Use your phone alarm as a backup to wake up.')}</p>
@@ -111,7 +122,7 @@ def picture(t):
     <div hidden id="photo-editor">
       <canvas id="image-preview" aria-label="{t('Prévia da cópia','Preview of resized image')}"></canvas>
       <p id="original" class="hint"></p>
-      <div class="chips" id="photo-actions"><button type="button" data-scale=".5">50%</button><button type="button" data-scale=".75">75%</button><button type="button" data-scale="1">100%</button><button type="button" id="rotate">{t('Girar','Rotate')} 90°</button></div>
+      <div class="chips" id="photo-actions"><button type="button" data-scale=".5">50%</button><button type="button" data-scale=".75">75%</button><button type="button" data-scale="1">100%</button><button type="button" data-scale="2">2×</button><button type="button" data-scale="4">4×</button><button type="button" id="rotate">{t('Girar','Rotate')} 90°</button></div>
       <div class="duo"><label>{t('Largura','Width')} (px)<input type="number" id="width-px" min="1" max="16000" inputmode="numeric"></label>
         <label>{t('Altura','Height')} (px)<input type="number" id="height-px" min="1" max="16000" inputmode="numeric"></label></div>
       <label class="check"><input type="checkbox" checked id="ratio">{t('Manter proporção','Keep aspect ratio')}</label>
@@ -162,10 +173,10 @@ def make_tools(t):
     yield 'relogio',clock(t),t(
      ['Qual relógio usar?', 'Escolha o temporizador para contar para trás, o cronômetro para medir uma atividade ou o alarme para tocar na próxima vez que o relógio marcar a hora escolhida. No cronômetro, cada volta mostra o tempo do trecho e o total.',
       'Para estudar com pausas, escolha Pomodoro. Comece com 25 minutos de foco e 5 de descanso. A cada toque, você decide quando iniciar a próxima etapa.',
-      'Teste o som antes. O volume depende do aparelho. Manter a tela acesa pode gastar mais bateria. Fechar ou recarregar a página encerra o relógio.'],
+      'Escolha um som e toque em Ouvir. Ajuste o volume aqui e confira o volume do aparelho. Em Meu áudio, o arquivo fica só na aba. Manter a tela acesa pode gastar mais bateria. Fechar ou recarregar a página encerra o relógio.'],
      ['Which mode should I use?', 'Use Timer to count down, Stopwatch to measure time or Alarm to ring at the next occurrence of a local time. Each stopwatch lap shows its own duration and the running total.',
       'For study breaks, try Pomodoro. Start with 25 minutes of focus and a 5-minute break. Choose when to start each next stage.',
-      'Preview your chime first. Use your device to adjust volume. Keeping the screen awake can use more battery. Closing or reloading this page stops the clock.'])
+      'Pick a sound and press Listen. Adjust the slider and check the device volume. My audio stays in this tab. Keeping the screen awake can use more battery. Closing or reloading this page stops the clock.'])
     credits='<a href="/util/lib/media-licenses.txt">Mediabunny</a> '+t('e','and')+' <a href="https://lame.sourceforge.io/" rel="noreferrer">LAME</a>.'
     yield 'midia',media(t),t(
      ['Como tirar o áudio de um vídeo?', 'Selecione Só áudio, abra o arquivo e escolha a qualidade. Para uma fala, 96 kbps ocupa pouco espaço. Para música, experimente 192 kbps. Um número maior não recupera detalhes perdidos na gravação.',

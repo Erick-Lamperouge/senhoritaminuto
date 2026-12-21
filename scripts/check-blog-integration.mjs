@@ -62,6 +62,18 @@ check('portal source protection',()=>{
   "util/extras.py",
   "package-lock.json",
   "util/suite.py",
+  "util/assets/art/leitura.webp",
+  "util/assets/art/papeis.webp",
+  "util/assets/art/recorte.webp",
+  "util/assets/imagens.js",
+  "util/assets/leitura.js",
+  "util/assets/paginas.js",
+  "util/assets/recorte-worker.js",
+  "util/assets/recorte.js",
+  "util/assets/studio.css",
+  "util/assets/studio.js",
+  "util/onnx-license.txt",
+  "util/studio.py",
   "util/assets/art/estudio.webp",
   "util/assets/art/medidas.webp",
   "util/assets/suite.css",
@@ -177,9 +189,9 @@ check('share links and scoped instructions',()=>{
    if(html.includes('data-page="converter"'))assert.doesNotMatch(html,/moeda|currency|calculadora|calculator/i,file);
  }
 });
-check('sixteen utilities share a complete public index and local scripts',()=>{
+check('twenty-two utilities share a complete public index and local scripts',()=>{
  const tools=Object.entries(JSON.parse(text('util/catalog.json')));
- assert.equal(tools.length,16);
+ assert.equal(tools.length,22);
  const map=text('dist/util/sitemap.xml');
  for(const [lang,prefix] of [['pt-BR','/util/'],['en','/util/en/']]){
    const home=text('dist'+prefix+'index.html');
@@ -187,13 +199,13 @@ check('sixteen utilities share a complete public index and local scripts',()=>{
      const route=prefix+entry[lang].slug+'/';
      const html=text('dist'+route+'index.html');
      assert.ok(home.includes('href="'+route+'"')&&map.includes('<loc>https://senhoritaminuto.com.br'+route+'</loc>'),route);
-     assert.equal(html.includes('wasm-unsafe-eval'),key==='midia');
+     assert.equal(html.includes('wasm-unsafe-eval'),['midia','heic','fundo','ocr'].includes(key));
      assert.equal(html.includes('id="clock-mode"'),key==='relogio');
      assert.ok(html.includes('data-portal-invite'),route);
      for(const [,src] of html.matchAll(/<script[^>]* src="([^"]+)"/g))assert.ok(src.startsWith('/')&&existsSync('dist'+src),route+' '+src);
    }
  }
- for(const item of ['mediabunny.mjs','mp3.mjs','media-licenses.txt'])assert.ok(existsSync('dist/util/lib/'+item));
+ for(const item of ['mediabunny.mjs','mp3.mjs','media-licenses.txt','studio-licenses.txt','u2netp.onnx','ort-wasm-simd-threaded.wasm','heic-to.min.js','tesseract.min.js','eng.traineddata.gz','por.traineddata.gz'])assert.ok(existsSync('dist/util/lib/'+item));
 });
 check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html');assert.ok(h.includes('id="jack-character"')&&h.includes('id="mascotButton"')&&h.includes('data-mascot-species="alligator"'));assert.ok(!h.includes('id="archive-character"'));assert.ok(!h.includes('data-mascot-motion')&&!h.includes('project-scene-controls'));assert.ok(h.includes('jack-crutch')&&h.includes('jack-ball')&&h.includes('jack-cap')&&h.includes('project-speech'));});
 check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&!c.includes('href="/engenharia/"'));});

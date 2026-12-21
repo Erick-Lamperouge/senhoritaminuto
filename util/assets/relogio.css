@@ -24,7 +24,7 @@ body[data-page="relogio"] .desk{
 .clock-friend,.chips,.clock-actions,#sounds,#awake,#focus-choices,#focus-choices label{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap}
 .clock-friend{gap:.8rem;flex-wrap:nowrap;text-align:left}
 #minuto{flex:none;border-radius:50%}
-#minuto img{display:block;filter:drop-shadow(0 3px 9px #0018)}
+
 #speech{position:relative;line-height:1.35;max-width:24rem;background:#fff4d8;border-radius:.95rem;padding:.7rem 1rem;color:#153539;font-size:.98rem;text-wrap:pretty}
 #speech::before{content:"";position:absolute;top:43%;left:-.32rem;width:.78rem;height:.78rem;background:inherit;transform:rotate(45deg)}
 .clock-stage{display:grid;justify-items:center;gap:.6rem}
@@ -59,12 +59,6 @@ body[data-page="relogio"] .desk{
 #clock-error:empty,#laps:empty,#time-note:empty{display:none}
 [data-page="relogio"] #work :focus-visible{outline:3px solid #f5c570;outline-offset:3px}
 [data-page="relogio"] #work[data-state="done"]{border-color:#ffda96;box-shadow:0 0 40px #ffc7554f}
-@media(prefers-reduced-motion:no-preference){
- #work[data-state="running"] #minuto img{animation:minute-hop 3s ease-in-out infinite}
- #work[data-state="done"] #minuto img{animation:minute-ring .5s ease-in-out 8}
- @keyframes minute-hop{50%{transform:translateY(-4px) rotate(4deg)}}
- @keyframes minute-ring{25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}
-}
 @media(max-width:680px){
  body[data-page="relogio"] .desk{background-image:linear-gradient(#061a24aa,#09272c99 40%,#091f23 99%),url("/assets/ceus/jade-celular.svg")}
  [data-page="relogio"] .desk .pitch h1{font-size:clamp(1.85rem,8vw,2.35rem);max-width:100%;min-height:0;line-height:1.05}
@@ -72,7 +66,7 @@ body[data-page="relogio"] .desk{
  [data-page="relogio"] .pitch .benefit{font-size:1rem}
  [data-page="relogio"] .pitch .privacy-line{font-size:.9rem}
  [data-page="relogio"] .pitch .promise{font-size:.82rem}
- #minuto img{width:62px;height:62px}
+
  #work #presets{gap:.25rem}
  #work #presets button{font-size:.82rem;padding:.35rem .45rem}
  #set-duration input,#set-duration b{font-size:clamp(2rem,10.8vw,3.4rem)}
@@ -83,3 +77,62 @@ body[data-page="relogio"] .desk{
 }
 html.large [data-page="relogio"] .desk .pitch :is(h1,p,.promise){background:transparent}
 @media(forced-colors:active){#work button[aria-pressed=true]{outline:2px solid Highlight}}
+
+/* A reserved seat for the host. Her gestures never move the clock controls. */
+#minuto{border-radius:50% 50% 1.2rem 1.2rem;isolation:isolate}
+.lookout{position:relative;display:block;width:clamp(88px,16vw,130px);aspect-ratio:1.25;overflow:hidden;border-radius:50% 50% 1.2rem 1.2rem;
+ background:radial-gradient(70% 75% at 50% 100%,#307773,#082532 93%);box-shadow:inset 0 0 0 1px #8bd8c257,0 4px 7px #0016}
+.lookout::before,.lookout::after,.sky,.sky::before,.sky::after{content:"";position:absolute}
+.lookout::before{inset:auto -10% -8% -10%;height:40%;background:#0b4046;clip-path:polygon(0 10%,28% 63%,67% 41%,88% 17%,100% 59%,100% 100%,0 100%)}
+.lookout::after{inset:auto 12% 6%;height:8%;border-radius:50%;background:#164953;border-top:2px solid #a8e5cd;box-shadow:0 3px 0 #09252e,0 1px 9px #fdd49b55}
+.sky{left:14%;top:29%;height:13%;aspect-ratio:1;box-shadow:-3px 2px #ffd692;border-radius:50%;transform:rotate(-20deg)}
+.sky::before{width:2px;height:2px;left:40%;top:165%;background:white;box-shadow:1.8em -2.6em #fff,3.95em -1.5em #fff,4.2em .6em #ffdfbb,1em -.8em #ffdb9b,3em 1.7em #ffdb9b}
+.lookout svg{position:absolute;width:79%;max-height:100%;bottom:-1%;left:10.5%;overflow:visible;filter:drop-shadow(0 4px 5px #021f26)}
+.lookout svg circle:first-child{display:none}
+.lookout svg circle:nth-child(2){opacity:.4}
+.lookout svg g,.lookout svg path,.lookout svg circle{transform-box:fill-box;transform-origin:center}
+.lookout svg .wave{transform-origin:4% 8%}
+.lookout svg .sprout,.lookout svg>g{transform-origin:center bottom}
+.lookout svg .tap{transform-origin:80% top}
+.aside-clock{display:grid;justify-items:start;gap:.18rem;min-width:0}
+#motion{color:#c3e1d9;font-size:.8rem;line-height:1.25;padding:.35rem .65rem;min-height:30px;border-radius:1rem;text-decoration:underline;text-underline-offset:.2em}
+#motion:hover{background:#18494e}
+#work:not(.still) .lookout .eyes{animation:blink 5.8s infinite}
+#work:not(.still) .lookout .wave{animation:greet 8.5s ease-in-out infinite}
+#work:not(.still) .lookout .sprout{animation:sway 3.7s ease-in-out infinite}
+#work:not(.still) .lookout .glints{animation:shine 3s ease-in-out infinite}
+#work:not(.still) .lookout svg>g{animation:breathe 3.8s ease-in-out infinite}
+#work:not(.still) #minuto.hello .wave{animation:wave-fast 1.3s ease-in-out 1}
+#work:not(.still)[data-state=running] .tap{animation:tapping 1s ease-in-out infinite}
+#work:not(.still)[data-state=running] .lookout svg circle:nth-child(2){animation:minutes 60s linear infinite;opacity:.95}
+#work:not(.still):is(.listening,[data-state=done]) .lookout svg>g{animation:dance .62s ease-in-out 12}
+#work:not(.still):is(.listening,[data-state=done]) .lookout .wave{animation:wave-fast 1s ease-in-out 6}
+#work[data-state=done] .lookout{box-shadow:inset 0 0 15px #df8b3e99,0 0 17px #fdc46366}
+@keyframes blink{0%,69%,74%,100%{transform:scaleY(1)}71%,72%{transform:scaleY(.1)}}
+@keyframes greet{0%,29%,55%,100%{transform:rotate(0deg)}35%,45%{transform:rotate(-100deg)}40%,50%{transform:rotate(-65deg)}}
+@keyframes wave-fast{0%,100%{transform:rotate(0deg)}20%,60%{transform:rotate(-105deg)}40%,80%{transform:rotate(-65deg)}}
+@keyframes tapping{50%{transform:rotate(25deg)}}
+@keyframes sway{50%{transform:rotate(-14deg)}}
+@keyframes shine{50%{opacity:.45;transform:scale(.94)}}
+@keyframes breathe{50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes minutes{to{transform:rotate(360deg)}}
+@keyframes dance{25%{transform:rotate(5deg) translateY(-5px)}75%{transform:rotate(-5deg) translateY(-4px)}}
+#sounds{display:grid;grid-template-columns:auto minmax(0,1fr) auto;width:min(100%,29rem);align-self:center}
+#sounds select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+#sounds #own{grid-column:1/-1;text-align:left;font-size:.9rem;font-weight:400;line-height:1.5}
+#my-tone{display:block;width:100%;padding:.5rem;color:white;font-size:.92rem}
+#hear[aria-pressed=true]{background:#225354}
+#audio-level{display:grid;grid-template-columns:auto minmax(60px,1fr) 3.4em;align-items:center;gap:.75rem;width:min(100%,29rem);align-self:center;color:#d4ede8;font-size:.96rem}
+#audio-level #volume{margin:0;width:100%;cursor:pointer;min-height:32px;padding:0;accent-color:#ffda96;background:transparent}
+#audio-level output{color:#ffdb97}
+#muted{grid-column:1/-1;color:#ffda96;font-weight:700}
+@media(max-width:505px){
+ #sounds{grid-template-columns:minmax(0,1fr) auto;text-align:left}
+ #sounds label[for=tone]{grid-column:1/-1}
+ #sounds #hear{padding:.55rem .58rem;min-height:44px}
+ .clock-friend{gap:.65rem}
+ #minuto .lookout{width:87px;aspect-ratio:1.09}
+ .lookout svg{width:94%;left:3%}
+ #speech{font-size:.9rem}
+ #motion{font-size:.78rem;padding-left:.28rem}
+}

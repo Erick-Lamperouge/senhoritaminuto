@@ -20,42 +20,162 @@ function startClock(){
  const baseTitle=document.title,error=el('clock-error'),alarm=el('ring-at'),stay=el('stay');
  let mode='timer',state='idle',stage='focus',startAt=0,deadline=0,elapsed=0,duration=0,lastLap=0,lapCount=0,round=1,delayed=false;
  let loop,ringLoop,stopSound,context,wake=null,requestingWake=false,pendingChime=0,voice=0;
- const tones={
-   bell:[[659,0,.64],[988,.22,.72],[1319,.5,1.3]],
-   tide:[[392,0,1.15],[494,.32,1.1],[587,.6,1.2],[784,.95,1.45]],
-   pixel:[[523,0,.12],[659,.13,.12],[784,.26,.13],[1047,.41,.32],[784,.76,.22]],
-   pulse:[[880,0,.17],[880,.24,.17],[880,.48,.17],[1175,.83,.3]]
+ const tone=el('tone'),hear=el('hear'),volume=el('volume'),local=el('my-tone'),motion=el('motion');
+ // Each score specifies seconds per step, the voice, MIDI notes (0 = a rest) and optional bass.
+ // Chimes and fantasy themes are original. The last six are short, newly played classical phrases.
+ const scores={
+   bell:[.24,'bell',[76,83,[88,4]]],
+   tide:[.46,'harp',[67,71,74,79,[78,2],74,71,[69,3],0,66,69,[71,2],[67,4]],[[43,4],[50,4],[40,4],[50,4],[43,4]]],
+   pixel:[.13,'pixel',[72,76,79,[84,2],0,79,84,[88,3]]],
+   pulse:[.24,'pulse',[81,81,81,0,[86,2],0,81,81,81]],
+   crystal:[.265,'celesta',[78,81,85,[88,2],83,86,81,78,[76,2],73,76,80,83,[90,2],88,85,81,80,[78,5]],
+      [[42,3],[49,3],[38,3],[45,3],[40,3],[47,3],[49,3],[42,5]]],
+   forest:[.225,'flute',[[74,3],76,78,81,[83,3],81,[78,2],0,74,71,74,[76,3],78,76,73,[74,5]],
+      [[50,2],57,62,[66,2],[55,2],62,67,[59,2],[52,2],59,64,[57,2],61,64,[50,5]]],
+   moon:[.32,'harp',[[69,2],72,76,79,77,[76,2],72,[71,2],67,69,71,72,76,71,68,[69,4]],[[45,3],[52,3],[41,3],[48,3],[50,3],[40,3],[45,4]]],
+   harbor:[.205,'bell',[69,74,76,[78,3],0,76,74,71,69,[73,3],71,69,66,69,[74,4]],[[50,6],[55,5],[57,5],[50,4]]],
+   dew:[.39,'glass',[83,0,78,0,81,76,0,74,78,[76,3],0,71,[74,4]]],
+   sun:[.34,'piano',[60,64,67,71,72,76,[79,2],77,76,72,69,[67,3],[72,4]],[[48,4],[52,4],[41,4],[43,3],[48,4]]],
+   breeze:[.305,'flute',[[71,2],69,66,[64,3],0,66,69,71,[76,2],74,71,[69,5]],[[47,4],[40,4],[50,4],[45,4]]],
+   garden:[.252,'wood',[72,67,69,0,76,72,74,0,79,76,72,0,69,67,64,67,[72,3]]],
+   joy:[.3,'piano',[64,64,65,67,67,65,64,62,60,60,62,64,[64,1.5],[62,.5],[62,2],64,64,65,67,67,65,64,62,60,60,62,64,[62,1.5],[60,.5],[60,2]],
+      [[48,4],[43,4],[48,4],[43,4],[48,4],[43,4],[48,4],[43,2],[48,2]]],
+   elise:[.215,'piano',[76,75,76,75,76,71,74,72,[69,3],0,60,64,69,[71,3],0,64,68,71,[72,4]],
+      [[0,8],45,52,57,[0,4],40,52,56,[0,4],45,52,57]],
+   star:[.34,'glass',[72,72,79,79,81,81,[79,2],77,77,76,76,74,74,[72,3]],[[48,4],[41,2],[48,2],[41,2],[48,2],[43,2],[48,3]]],
+   brahms:[.285,'harp',[64,64,[67,4],64,64,[67,4],64,67,[72,2],[71,2],[69,2],[69,2],[67,4]],[[0,2],[48,6],[48,6],[41,6],[48,6]]],
+   autumn:[.42,'harp',[[78,2],[76,2],[74,2],[73,2],[71,2],[69,2],[71,2],[73,2],[74,3]],[[50,2],[45,2],[47,2],[42,2],[43,2],[38,2],[43,2],[45,2],[50,3]]],
+   morning:[.286,'flute',[79,76,74,72,74,76,79,76,74,72,[74,.5],[76,.5],[74,.5],[76,.5],79,76,79,81,76,81,[79,4]],[[48,6],[43,6],[48,6],[48,4]]]
  };
- let nodes=[];
+ // Attack, tail, gain, overtone ratios and relative levels.
+ const voices={
+   bell:[.008,1.06,.22,[[2.01,.22],[3.01,.07]]],
+   celesta:[.009,1.33,.21,[[2.01,.17],[3.97,.13],[5.36,.038]]],
+   glass:[.016,1.75,.17,[[2.7,.13],[4.06,.03]]],
+   harp:[.013,1.14,.20,[[2,.26],[3,.1]]],
+   piano:[.008,.67,.22,[[2,.32],[3,.12],[4,.05]]],
+   wood:[.007,.33,.26,[[3.9,.23]]],
+   flute:[.052,.24,.19,[[2,.11],[3,.045]]],
+   pulse:[.012,.052,.26,[]],pixel:[.008,.034,.062,[]]
+ };
+ let master,personal=null,request=0,decoding=false,repeat=3,preview=false,timeout;
+ let nodes=new Set();
+ function adjust(){
+   const v=+volume.value;el('percent').textContent=v+'%';
+   el('muted').hidden=v>0;
+   if(master)master.gain.setTargetAtTime((v/100)**1.6,context.currentTime,.012);
+ }
+ volume.oninput=adjust;adjust();
+ function previewLabel(on){
+   preview=on;hear.textContent=on?t('■ Parar','■ Stop'):t('▷ Ouvir','▷ Listen');
+   hear.setAttribute('aria-pressed',String(on));
+   el('work').classList.toggle('listening',on);
+ }
  function hush(){
-   clearInterval(ringLoop);clearTimeout(stopSound);
+   clearInterval(ringLoop);clearTimeout(stopSound);clearTimeout(timeout);
    pendingChime=0;
    for(const n of nodes){try{n.stop()}catch{}n.disconnect()}
-   nodes=[];
+   nodes.clear();previewLabel(false);
  }
  function enableAudio(){
    try{
-     if(!context||context.state==='closed')context=new (window.AudioContext||window.webkitAudioContext)();
+     if(!context||context.state==='closed'){
+       context=new (window.AudioContext||window.webkitAudioContext)();
+       master=context.createGain();master.gain.value=(+volume.value/100)**1.6;master.connect(context.destination);
+     }
      if(context.state!=='running')context.resume().catch(soundIssue);
    }catch{soundIssue()}
  }
  function soundIssue(){error.textContent=t('O navegador bloqueou o som. Toque em Ouvir para testar.','Sound is blocked. Press Listen to test it.')}
- function chime(delay=0){
-   if(!context)return;
-   const tone=el('tone').value;
-   for(const [freq,offset,len] of tones[tone]){
-     const osc=context.createOscillator(),gain=context.createGain(),when=context.currentTime+delay+offset;
-     osc.type=tone==='pixel'?'square':tone==='pulse'?'triangle':'sine';
-     osc.frequency.value=freq;
-     gain.gain.setValueAtTime(.0001,when);
-     gain.gain.exponentialRampToValueAtTime(tone==='pixel'?.055:.22,when+.012);
-     gain.gain.exponentialRampToValueAtTime(.0001,when+len);
-     osc.connect(gain);gain.connect(context.destination);
-     nodes.push(osc);
-     osc.onended=()=>{nodes=nodes.filter(n=>n!==osc);osc.disconnect();gain.disconnect()};
-     osc.start(when);osc.stop(when+len+.02);
-   }
+ function soundNode(n,gain,when,until){
+   n.connect(gain);gain.connect(master);nodes.add(n);
+   n.onended=()=>{nodes.delete(n);n.disconnect();gain.disconnect()};
+   n.start(when);n.stop(until+.015);
  }
+ function voiceNote(key,pitch,when,duration,level){
+   const [attack,tail,peak,overtones]=voices[key];
+   const held=key==='flute'||key==='pulse'||key==='pixel';
+   const length=duration*(held?.81:.62)+tail;
+   for(const [ratio,strength] of [[1,1],...overtones]){
+     const osc=context.createOscillator(),amp=context.createGain(),g=amp.gain;
+     const hz=440*2**((pitch-69)/12)*ratio;
+     if(hz>context.sampleRate*.45)continue;
+     osc.type=key==='pixel'?'square':key==='pulse'?'triangle':'sine';
+     osc.frequency.value=hz;
+     const max=peak*strength*level,end=when+length*(ratio===1||held?1:.57);
+     g.setValueAtTime(.00001,when);
+     g.linearRampToValueAtTime(max,when+attack);
+     if(held)g.setValueAtTime(max*.83,when+duration*.76);
+     else g.exponentialRampToValueAtTime(max*.22,when+attack+(end-when-attack)*.32);
+     g.exponentialRampToValueAtTime(.00001,end);
+     soundNode(osc,amp,when,end);
+   }
+   return length;
+ }
+ function chime(delay=0){
+   if(!context||!master)return;
+   const start=context.currentTime+delay+.012;
+   if(tone.value==='custom'){
+     if(!personal)return;
+     const node=context.createBufferSource(),amp=context.createGain(),len=Math.min(15,personal.duration);
+     node.buffer=personal;
+     amp.gain.setValueAtTime(0,start);
+     amp.gain.linearRampToValueAtTime(.82,start+Math.min(.025,len/4));
+     amp.gain.setValueAtTime(.82,start+Math.max(len-.18,len*.55));
+     amp.gain.linearRampToValueAtTime(0,start+len);
+     soundNode(node,amp,start,start+len);repeat=len+.65;return;
+   }
+   const [step,key,melody,bass]=scores[tone.value];
+   let final=0;
+   function playLine(line,voice,level){
+     let offset=0;
+     for(const event of line){
+       const [note,count]=Array.isArray(event)?event:[event,1];
+       if(note)final=Math.max(final,offset+voiceNote(voice,note,start+offset,step*count,level));
+       offset+=step*count;
+     }
+   }
+   playLine(melody,key,1);
+   if(bass)playLine(bass,'harp',.48);
+   repeat=Math.max(2.6,final+.48);
+ }
+ function soundReady(){
+   if(tone.value!=='custom'||personal)return true;
+   error.textContent=decoding?t('Só um instante, estou preparando o áudio.','Still preparing your audio.'):t('Escolha seu áudio ou outro toque.','Choose an audio file or another sound.');
+   return false;
+ }
+ tone.onchange=()=>{
+   hush();error.textContent='';el('own').hidden=tone.value!=='custom';
+   if(el('own').hidden){request++;personal=null;decoding=false;local.value=''}
+ };
+ local.onchange=async()=>{
+   const file=local.files[0];if(!file)return;
+   const token=++request;hush();personal=null;error.textContent='';decoding=true;
+   try{
+     if(file.size>10000000||!file.size)throw Error();
+     enableAudio();
+     const clip=await context.decodeAudioData(await file.arrayBuffer());
+     if(token!==request)return;
+     if(clip.duration<.1)throw Error();
+     personal=clip;
+   }catch{
+     if(token===request){local.value='';error.textContent=t('Tente outro áudio curto de até 10 MB.','Try another short audio file up to 10 MB.')}
+   }finally{if(token===request)decoding=false}
+ };
+ hear.onclick=()=>{
+   if(preview){hush();return}
+   error.textContent='';hush();if(!soundReady())return;
+   enableAudio();if(!context)return;
+   previewLabel(true);chime();timeout=setTimeout(()=>previewLabel(false),Math.max(.1,repeat-.45)*1000);
+ };
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function rest(quiet){
+   el('work').classList.toggle('still',quiet);
+   motion.textContent=quiet?t('Animar','Animate'):t('Pausar animação','Pause animation');
+ }
+ rest(reduced.matches);reduced.addEventListener('change',()=>rest(reduced.matches));
+ motion.onclick=()=>rest(!el('work').classList.contains('still'));
+
  function schedule(){
    if(mode==='stopwatch'||!context)return;
    pendingChime=context.currentTime+Math.max(0,(deadline-Date.now())/1000);
@@ -74,7 +194,7 @@ function startClock(){
    finally{requestingWake=false}
  }
  el('awake').hidden=!navigator.wakeLock;stay.onchange=keepAwake;
- el('hear').onclick=()=>{error.textContent='';hush();enableAudio();chime()};
+
  const localTime=at=>new Date(at).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'});
  function dayTime(at){
    return (new Date(at).toDateString()===new Date().toDateString()?t('Hoje, ','Today, '):t('Amanhã, ','Tomorrow, '))+localTime(at);
@@ -96,6 +216,7 @@ function startClock(){
    el('set-alarm').hidden=!(ready&&mode==='alarm');
    el('focus-choices').hidden=!(ready&&focus);
    face.hidden=ready&&!watch&&!focus;
+   el('audio-level').hidden=watch;
    el('sounds').hidden=watch||state==='running'||ringing;
    meter.hidden=watch||ready||state==='next'||ringing;
    lap.hidden=!watch||state!=='running';
@@ -136,7 +257,7 @@ function startClock(){
    if(!pendingChime||context.currentTime<pendingChime-.15||context.currentTime>pendingChime+2){
      hush();chime();
    }
-   ringLoop=setInterval(()=>chime(),3000);stopSound=setTimeout(hush,45000);
+   ringLoop=setInterval(()=>chime(),repeat*1000);stopSound=setTimeout(hush,45000);
  }
  const passed=()=>elapsed+Math.max(0,Date.now()-startAt);
  function tick(){
@@ -148,6 +269,7 @@ function startClock(){
  function begin(snooze=false){
    const now=Date.now();
    error.textContent='';
+   if(mode!=='stopwatch'&&!soundReady())return;
    if(state==='done'&&mode==='focus'){
      if(stage==='break')round++;
      stage=stage==='break'?'focus':'break';
@@ -200,9 +322,13 @@ function startClock(){
  const inTen=new Date(Date.now()+600000);
  alarm.value=[inTen.getHours(),inTen.getMinutes()].map(x=>String(x).padStart(2,'0')).join(':');
  alarm.oninput=()=>{error.textContent='';setup()};el('focus-length').onchange=setup;
- hero.onclick=()=>{speak.textContent=[t('Agora são ','It’s ')+localTime(Date.now())+'.',t('Um minuto também é um começo.','One minute is a start, too.'),t('Já tomou uma água?','Time for a sip of water?')][voice++%3]};
+ hero.onclick=()=>{
+   if(!el('work').classList.contains('still')){
+     hero.classList.remove('hello');void hero.offsetWidth;hero.classList.add('hello');
+   }
+   speak.textContent=[t('Agora são ','It’s ')+localTime(Date.now())+'.',t('Um minuto também é um começo.','One minute is a start, too.'),t('Já tomou uma água?','Time for a sip of water?')][voice++%3]};
  document.addEventListener('visibilitychange',()=>{tick();keepAwake()});
- window.addEventListener('pagehide',clear);
+ window.addEventListener('pagehide',()=>{request++;personal=null;local.value='';decoding=false;clear()});
  setup();
 }
 startClock();

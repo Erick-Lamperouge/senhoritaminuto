@@ -43,7 +43,7 @@ O botão de apoio é opcional e não condiciona o acesso. O convite ao baixar é
 
 ## Texto, datas, porcentagens e QR Codes
 
-O catálogo bilíngue reúne 16 ferramentas. Cada entrada define uma chamada, uma explicação de privacidade e termos de busca. As capas usam ilustrações locais de papel dobrado. Cada WebP novo contém duas cenas, posicionadas por paper.css. As duas versões do catálogo e as vinte páginas das ferramentas entram no sitemap de /util/.
+O catálogo bilíngue reúne 22 ferramentas. Cada entrada define uma chamada, uma explicação de privacidade e termos de busca. As capas usam ilustrações locais de papel dobrado. Cada WebP novo contém duas cenas, posicionadas por paper.css. As duas versões do catálogo e as vinte páginas das ferramentas entram no sitemap de /util/.
 
 O navegador executa as cinco ferramentas de everyday.js sem enviar o conteúdo digitado. As datas usam dias inteiros em UTC, com referência inicial no dia local. A contagem de segunda a sexta inclui feriados. Aniversários de 29 de fevereiro são contados em 28 de fevereiro em anos comuns. O contador usa Intl.Segmenter quando disponível. O gerador usa qrcode-generator 2.0.4, com licença MIT reproduzida em lib/LICENSES.txt, e cria arquivos PNG e SVG sem um link intermediário. O gerador aceita até 1.200 bytes em UTF-8 por código. Quem escanear o código poderá ler o conteúdo escolhido.
 
@@ -53,10 +53,21 @@ A gratuidade vale para usos repetidos. Os limites de tamanho, formato e memória
 
 As seis ferramentas de suite.py têm uma página por idioma e um script local por ferramenta. A busca sempre volta a pesquisar no catálogo inteiro. O filtro por assunto limpa a consulta anterior.
 
-O relógio da Senhorita Minuto usa a hora local, quatro toques sintetizados com Web Audio e, a pedido do visitante, a API de bloqueio de suspensão da tela quando disponível. A contagem usa o horário de término. Não depende da quantidade de atualizações da tela. O navegador pode suspender o áudio e os temporizadores. Fechar ou recarregar a página interrompe a sessão.
+O relógio da Senhorita Minuto usa a hora local, 18 toques sintetizados com Web Audio, controle de volume ao vivo e um arquivo opcional do visitante e, a pedido do visitante, a API de bloqueio de suspensão da tela quando disponível. A contagem usa o horário de término. Não depende da quantidade de atualizações da tela. O navegador pode suspender o áudio e os temporizadores. Fechar ou recarregar a página interrompe a sessão.
 
 O editor usa o Canvas para salvar uma imagem estática. Os limites são 100 MB, 32 megapixels e 16 mil pixels por lado. O sorteador usa números aleatórios do navegador sem repetir resultados dentro da rodada quando solicitado. A calculadora interpreta apenas operações conhecidas. O conversor de unidades não consulta serviços externos.
 
 O conversor de mídia usa apenas arquivos locais. Os links do Studio e do Takeout abrem o Google a pedido da pessoa. Nenhum link de vídeo é processado. Durante a compilação, o projeto copia as versões fixadas de Mediabunny e da extensão MP3. A página carrega os módulos do próprio domínio sob demanda. A política de conteúdo permite compilar WebAssembly somente nessa página para o codificador LAME. O aviso, as licenças e os caminhos para o código-fonte acompanham a publicação em /util/lib/media-licenses.txt.
 
 O suporte a formatos depende dos codecs do navegador. A ferramenta tenta MP4 com H.264 e áudio AAC, depois WebM com VP9 ou VP8 e áudio Opus. Só grava a faixa principal e rejeita qualquer conversão que descarte o som sem autorização. O limite de entrada é 500 MB e o de saída é 250 MB. Resolução, duração e memória disponível também afetam o resultado.
+
+
+## PDF e imagens
+
+As seis páginas de studio.py reutilizam o seletor, a prévia e a geração do link local de studio.js. O navegador carrega cada motor só quando necessário. O limite de entrada é 100 MB por arquivo. A memória disponível também limita os resultados.
+
+- O editor de PDF mantém a página original e aplica a anotação transparente por cima. Não serve para ocultar dados nem para assinar digitalmente. Aceita até 100 páginas. O organizador mostra miniaturas sob demanda e copia até 300 páginas.
+- O recorte usa ONNX Runtime Web em um worker. A compilação do site baixa o U²-Net pequeno publicado pelo rembg, confere o SHA-256 fixado em studio.py e guarda uma cópia em node_modules/.cache. Nenhum modelo vem de terceiros durante o uso. O pincel também funciona sem o modelo.
+- O leitor usa Tesseract.js com português e inglês hospedados no site. Lê fotos ou grupos de até dez páginas de um PDF. Confira o conteúdo extraído.
+- A conversão de HEIC usa o módulo CSP de heic-to. O editor de fotos permite posicionar o recorte por toque, mouse ou controles de posição. Créditos em /util/lib/studio-licenses.txt.
+- O relógio usa melodias próprias e trechos de composições clássicas. O áudio escolhido pelo visitante permanece na memória da aba e toca por até 15 segundos por repetição. O volume inicial é 70%. Não há persistência de faixas ou volume.

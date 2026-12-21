@@ -6,5 +6,5 @@ export const portfolioProjects=Object.freeze([
  entry('fernando','FERNANDO','EDTECH / ACLS','Simulador educacional para treinamento de parada cardiorrespiratória e raciocínio em ACLS.','/projetos/fernando','Conhecer o projeto','PRONTO'),
  entry('jack','Jack-UP','JOGO EDUCACIONAL / SAÚDE','Um jogo educacional em inglês voltado à área da saúde, com desafios e perguntas clínicas sobre fraturas.','/projetos/jack-up','Jogar Jack-UP','PRONTO'),
  entry('blogs','Rede de Blogs','PUBLICAÇÕES / CONHECIMENTO','Uma coleção de publicações independentes sobre diferentes temas, com pesquisa, análise e aprendizado.','/projetos/blogs/','Explorar os blogs',footballPublished?'PUBLICADO':'PRÉVIA'),
- entry('util','Minuto Útil','UTILITÁRIOS / DIA A DIA','Converta arquivos, crie QR Codes e faça contas do dia a dia. 16 ferramentas grátis, sem cadastro.','/util/','Abrir ferramentas','PRONTO')
+ entry('util','Minuto Útil','UTILITÁRIOS / DIA A DIA','Converta arquivos, crie QR Codes e faça contas do dia a dia. 22 ferramentas grátis, sem cadastro.','/util/','Abrir ferramentas','PRONTO')
 ]);
