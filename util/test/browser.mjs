@@ -190,10 +190,19 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await open(16);await p.click('[data-pair="2"]');await p.fill('#amount','32');
  assert.equal(await p.innerText('#converted'),'0 °C');await p.click('#swap-units');await p.fill('#amount','100');
  assert.equal(await p.innerText('#converted'),'212 °F');
+ // A clear multi-page sample catches flips, partial first pages and ordering errors.
+ const print=await PDFLib.PDFDocument.create();
+ for(const text of ['FIRST PAGE','SECOND PAGE']){
+   const sheet=print.addPage([540,760]);
+   sheet.drawText(text,{x:30,y:650,size:48});
+   sheet.drawText('HELLO WORLD',{x:30,y:570,size:48});
+   sheet.drawText('MINUTO UTIL',{x:30,y:480,size:42});
+ }
+ const readable={name:'read.pdf',mimeType:'application/pdf',buffer:Buffer.from(await print.save())};
  const still={name:'test.webp',mimeType:'image/webp',buffer:readFileSync('util/assets/art/trena.webp')};
  for(const n of [17,18,19,20,21,22]){
    await open(n);
-   await p.setInputFiles('#local-file',n===18||n===20?sample:still);
+   await p.setInputFiles('#local-file',n===18||n===20?sample:n===22?readable:still);
    if(n===19){await p.waitForSelector('#problem:visible');continue}
    await p.waitForSelector('#studio:visible');assert.equal(await p.isVisible('#picker'),false);
    if(n===17){await p.click('#view');await p.click('#undo')}
@@ -201,13 +210,12 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    if(n===20){await p.click('#later');await p.click('#rotate');await p.click('#remove');await p.click('#undo')}
    if(n===21){await p.selectOption('#ratio','1');await p.click('#spin');await p.click('#flip')}
    if(n===22){
-     await p.click('#read');
+     await p.selectOption('#language','eng');await p.click('#read');
      await p.waitForFunction(()=>!document.getElementById('studio').inert,null,{timeout:30000});
-     assert.ok(await p.isVisible('#transcript')||/palavras/.test(await p.textContent('#problem')));
+     const words=await p.inputValue('#transcript');
+     assert.match(words,/FIRST PAGE[\s\S]+HELLO WORLD[\s\S]+SECOND PAGE[\s\S]+HELLO WORLD/);
    }
-   if(n!==22||await p.isVisible('#transcript')){
-     await p.click('#save');await p.waitForSelector('#download[href^="blob:"]');await checkWidth();
-   }
+   await p.click('#save');await p.waitForSelector('#download[href^="blob:"]');await checkWidth();
    await p.click('#discard');assert.ok(await p.isVisible('#picker'));assert.equal(await p.isVisible('#studio'),false);
  }
  await p.goto(origin+'/util/converter/?ignore=private#private');

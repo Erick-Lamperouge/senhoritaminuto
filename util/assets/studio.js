@@ -65,7 +65,10 @@ function startStudio(init){
    const scale=side/Math.max(original.width,original.height);
    const viewport=sheet.getViewport({scale,rotation:angle});
    target.width=Math.max(1,Math.round(viewport.width));target.height=Math.max(1,Math.round(viewport.height));
-   await sheet.render({canvasContext:target.getContext('2d'),viewport}).promise;
+   // Use a pixel-readable, opaque backing store. WebKit can otherwise tile and
+   // invert the first page when PDF.js paints a large canvas before OCR.
+   const pixels=target.getContext('2d',{willReadFrequently:true,alpha:false});
+   await sheet.render({canvasContext:pixels,viewport}).promise;
    sheet.cleanup();return target;
  }
  function drag(target,begin,move,end){
