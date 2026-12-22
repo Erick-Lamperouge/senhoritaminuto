@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {preview} from 'astro';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
+import {checkVotes} from './test-feedback.mjs';
 const origin='http://127.0.0.1:4321';
 const profile=JSON.parse(readFileSync('.blog-core-source/v2/config/futebolando-trust.json','utf8'));
 const support=JSON.parse(readFileSync('.blog-core-source/v2/config/futebolando-support.json','utf8'));
@@ -11,6 +12,7 @@ let browser;
 try{
  for(let i=0;i<60;i++){try{if((await fetch(origin+'/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:process.env.CHROMIUM_PATH?['--no-sandbox']:[]});mkdirSync('review-shots',{recursive:true});
+ await checkVotes(browser,origin);
  // Exercise one page across all local periods. Each capture uses the production background.
  for(const [width,height] of [[1440,800],[390,844],[820,900],[320,800]]){
   const mobile=width<=720, suffix=mobile?'-celular':'';
@@ -201,7 +203,11 @@ try{
   }
   await p.locator('.blog-languages a[hreflang="en"]').click();
   await p.screenshot({path:'review-shots/blog-'+name+'.png',fullPage:true,animations:'disabled'});
-  await p.locator('[data-trust-link]').click();assert.equal(await p.locator('[data-trust-page]').count(),1);assert.equal(await p.locator('[data-contact-pending]').count(),profile.operator?0:1);assert.equal(await p.locator('form').count(),0);assert.equal(await p.locator('a[href^="mailto:"]').count(),profile.operator?1:0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await p.locator('[data-trust-link]').click();assert.equal(await p.locator('[data-trust-page]').count(),1);assert.equal(await p.locator('[data-contact-pending]').count(),profile.operator?0:1);assert.equal(await p.locator('form').count(),0);
+  const trustMail=await p.locator('a[href^="mailto:"]').evaluateAll(links=>links.map(a=>({to:new URL(a.href).pathname,feedback:a.matches('[data-part=email]')})));
+  assert.deepEqual(trustMail,profile.operator?[{to:profile.operator.contactEmail,feedback:false},
+    ...(await p.locator('[data-sm-vote]').count()?[{to:profile.operator.contactEmail,feedback:true}]:[])]:[]);
+  assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.screenshot({path:'review-shots/trust-'+name+'.png',fullPage:true,animations:'disabled'});
   await p.locator('[data-support-link]').click();assert.equal(await p.locator('[data-support-page]').count(),1);assert.equal(await p.locator('[data-financial-support]').count(),support.methods.length?1:0);assert.equal(await p.locator('#mascotButton,#archive-character').count(),0);
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copied=value;}}}));

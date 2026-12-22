@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import feedback from '../../feedback/config.json';
 ---
 <BaseLayout title="Privacidade e transparência — Senhorita Minuto" description="Saiba como o portal Senhorita Minuto utiliza o armazenamento local, serviços externos e a verificação de publicidade.">
   <Header />
@@ -8,7 +9,7 @@ import Header from '../components/Header.astro';
     <p class="eyebrow" data-i18n="privacy.eyebrow">TRANSPARÊNCIA DO PORTAL</p>
     <h1 data-i18n="privacy.heading">Privacidade e transparência</h1>
     <p class="privacy-intro" data-i18n="privacy.intro">Este aviso explica como o portal funciona hoje. Os blogs e projetos vinculados podem ter informações próprias de privacidade.</p>
-    <p class="privacy-date"><span data-i18n="privacy.version">Versão do aviso:</span> <time datetime="2026-12-17">2026-12-17</time></p>
+    <p class="privacy-date"><span data-i18n="privacy.version">Versão do aviso:</span> <time datetime="2026-12-22">2026-12-22</time></p>
     <section>
       <h2 data-i18n="privacy.storageTitle">Dados no seu navegador</h2>
       <p data-i18n="privacy.storage">O portal guarda localmente a preferência de idioma e um indicador de que a saudação da Senhorita Minuto já foi exibida. O contador de cliques e o estado do reparo da personagem são guardados na sessão do navegador, com reinício ao recarregar a página. Essas funções não enviam o histórico de cliques para um servidor do portal.</p>
@@ -26,9 +27,15 @@ import Header from '../components/Header.astro';
       <p data-i18n="privacy.future">Antes de uma futura ativação, este aviso deverá ser atualizado para explicar os dados coletados, compartilhados e utilizados pelos serviços de publicidade, incluindo cookies, identificadores e endereços IP. Também será necessário implementar os controles de privacidade e consentimento aplicáveis.</p>
       <p><a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" rel="noopener noreferrer" data-i18n="privacy.google">Como o Google usa dados de sites parceiros</a></p>
     </section>
+    <section id="avaliacoes">
+      <h2 data-i18n="privacy.votesTitle">Avaliações rápidas</h2>
+      {feedback.endpoint && <p data-i18n="privacy.votes">Você escolhe se quer votar. Só quando você confirma uma opção, o site envia o código da página, o idioma e a resposta escolhida. Somamos os votos por dia para decidir o que melhorar. A contagem não inclui seu nome, e-mail, IP, histórico, arquivos nem o que você digitou nas ferramentas.</p>}
+      {feedback.endpoint && <p data-i18n="privacy.infra">O contador usa a Vercel e o Neon nos Estados Unidos. Ao transmitir o voto, esses serviços podem processar dados técnicos de conexão, como o endereço IP, e manter registros operacionais. Não usamos cookies ou identificadores para contar votos.</p>}
+      <p data-i18n="privacy.message">O link de e-mail abre um rascunho. Se você enviar a mensagem, vamos receber seu endereço e o que escrever. Usamos a mensagem para responder e avaliar a sugestão. Evite enviar documentos ou dados sensíveis.</p>
+    </section>
     <section>
       <h2 data-i18n="privacy.contactTitle">Direitos e contato</h2>
-      <p data-i18n="privacy.contact">Para exercer seus direitos de acesso, correção ou exclusão, fale com o responsável pelo projeto no endereço abaixo. Evite enviar dados sensíveis. As avaliações de matérias são voluntárias e chegam por e-mail. A política do Futebolando explica como contamos as respostas.</p>
+      <p data-i18n="privacy.contact">Para exercer seus direitos de acesso, correção ou exclusão, fale com o responsável pelo projeto no endereço abaixo. Evite enviar dados sensíveis. A política do Futebolando explica como contamos as respostas.</p>
       <p>Erick Lamperouge · <a href="mailto:geymison.erick@ufpe.br">geymison.erick@ufpe.br</a></p>
       <p><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm" rel="noopener noreferrer">LGPD</a> · <a href="/futebolando/transparencia/" data-i18n="privacy.football">Transparência do Futebolando</a></p>
     </section>
