@@ -11,6 +11,9 @@ new_keys.update(studio.MODULES)
 new_keys.add('bingo')
 src=Path(__file__).resolve().parent
 root=src.parent
+room=json.loads((root/'bingo-room/config.json').read_text())['endpoint']
+if room not in (None,'https://senhorita-minuto-bingo.vercel.app/api/room'):
+    raise ValueError('Unexpected bingo service')
 dist=root/'dist'
 out=dist/'util'
 # The two entrances use the same Astro shell and shared mascots as the portfolio.
@@ -83,7 +86,7 @@ def page(k,content,title,desc):
     if k=='relogio': extra_css+='<link rel="stylesheet" href="/util/relogio.css">'
     if k in studio.MODULES: extra_css+='<link rel="stylesheet" href="/util/studio.css">'
     scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
-    if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo']
+    if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo-print','bingo-live','bingo']
     if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
@@ -91,7 +94,7 @@ def page(k,content,title,desc):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'{media_permissions}; {local_media} style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'{media_permissions}; {local_media} style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'{(' '+room) if room and k=='bingo' else ''}; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>{esc(name)}</title><meta name="description" content="{esc(desc)}">
 <meta name="author" content="Erick Lamperouge">
 <meta name="robots" content="{'index,follow' if public else 'noindex,follow'}">
@@ -360,7 +363,7 @@ for en in (0,1):
         tool(key,form,guide)
     for key,form,guide in studio.tools(t):
         tool(key,form,guide)
-    tool('bingo',*bingo.game(t))
+    tool('bingo',*bingo.game(t,room))
     donate()
     for key in catalog:
         if not (out/paths[key][en]/'index.html').is_file():

@@ -1,7 +1,7 @@
 'use strict';
 // The invitation describes the cards only. Calls use fresh randomness from the picker.
 const BingoModel=(()=>{
- const themes=['natal','ano','junina','festa','pascoa','classico'];
+ const themes=['natal','ano','junina','festa','pascoa','carnaval','amor','classico'];
  const rules=['line','full','corners'];
  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
  const size=c=>5*c.rows-(c.free?1:0);
