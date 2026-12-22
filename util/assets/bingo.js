@@ -1,7 +1,9 @@
 'use strict';
 (()=>{
  const M=BingoModel,$=id=>el('bg-'+id),desk=document.querySelector('.desk');
- const invitation=M.read(location.hash),guest=!!invitation;
+ const envelope=BingoLive.split(location.hash);
+ const invitation=M.read(envelope.hash),guest=!!invitation;
+ if(guest)invitation.view=envelope.view;
  const key='mu-bingo-v1-'+(guest?invitation.c.seed:'host');
  const label=n=>t('Cartela ','Card ')+String(n).padStart(2,'0');
  const options=()=>cards.map((_,i)=>new Option(label(i+1),i+1));
@@ -10,9 +12,61 @@
  const note=message=>{$('error').textContent=message;$('error').hidden=false};
  const defaultTheme=()=>({0:'ano',3:'pascoa',5:'junina',11:'natal'}[new Date().getMonth()]||'classico');
  let c,active,cards,called,marks,sound=false,audio;
+ let localNames=[],heading='',liveRound=0;
+ const live=BingoLive.mount({
+   invite:invitation,qr,session:()=>({seed:c.seed,max:c.max,calls:[...called]}),
+   update:({round,calls})=>{
+     if(round<liveRound||round===liveRound&&calls.length<called.size)return;
+     if(liveRound&&liveRound!==round)marks=cards.map(()=>new Set());
+     liveRound=round;called=new Set(calls);
+     $('current').textContent=calls.at(-1)??'—';
+     $('recent').textContent=calls.length?calls.length+' / '+c.max+' · '+calls.slice(-6,-1).reverse().join(' · '):t('Aguardando sorteio','Waiting for a call');
+     $('progress').textContent=calls.length+' / '+c.max+t(' sorteados',' called');
+     if($('history').open)showPanel();
+     stamp();save();
+   }
+ });
+ function displayHeading(){
+   const name=localNames[active-1]||heading;
+   $('name').hidden=!active;
+   $('custom-name').textContent=name||t('Adicionar nome','Add a name');
+   $('name').setAttribute('aria-label',t('Personalizar nome da cartela ','Edit card name ')+active);
+   for(let i=0;i<cards.length;i++){
+     const option=$('card').options[i+Number(guest)],alias=localNames[i]||heading;
+     if(option)option.textContent=alias?'#'+String(i+1).padStart(2,'0')+' · '+alias:label(i+1);
+   }
+ }
+ const resetPaper=BingoPrint.mount(()=>{
+   const style=getComputedStyle(desk);
+   return {c,active,cards,guest,localNames,theme:themeName(),rule:pattern(),
+     colors:['--deep','--accent','--gold','--pale'].map(v=>style.getPropertyValue(v).trim())};
+ },(caption,names)=>{heading=caption;localNames=names;displayHeading()});
+ $('name').onclick=()=>{
+   $('title-naming').textContent=label(active);
+   $('alias').value=localNames[active-1]||'';
+   $('name-error').textContent='';
+   $('naming').showModal();$('alias').focus();
+ };
+ $('alias').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('name-ok').click()};
+ $('name-ok').onclick=()=>{
+   const name=BingoPrint.clean($('alias').value);
+   if(!BingoPrint.validName(name)){
+     $('name-error').textContent=t('Use até duas palavras e 20 caracteres.','Use up to two words and 20 characters.');
+     return;
+   }
+   if(guest){
+     localNames[active-1]=name;displayHeading();save();
+   }else{
+     const list=localNames.slice();
+     list[active-1]=name;
+     $('names').value=list.join('\n');
+     $('names').dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   $('naming').close();
+ };
  function save(){
    try{
-     sessionStorage.setItem(key,JSON.stringify({c,active,called:[...called],marks:marks.map(m=>[...m])}));
+     sessionStorage.setItem(key,JSON.stringify({c,active,liveRound,aliases:guest?localNames:[],called:[...called],marks:marks.map(m=>[...m])}));
    }catch{
      note(t('Esta aba não consegue guardar a rodada. Deixe a página aberta.','This tab can’t save your round. Keep the page open.'));
    }
@@ -20,8 +74,13 @@
  function start(config,saved){
    c=config;
    cards=M.pack(c);
+   if(guest)localNames=cards.map((_,i)=>{
+     const value=saved?.aliases?.[i];
+     return typeof value==='string'&&BingoPrint.validName(value)?value:'';
+   });
    active=invitation?.id||(Number.isInteger(saved?.active)&&saved.active>0&&saved.active<=c.count?saved.active:guest?0:1);
-   called=new Set(!guest&&Array.isArray(saved?.called)?saved.called.filter(n=>Number.isInteger(n)&&n>=1&&n<=c.max):[]);
+   liveRound=Number.isSafeInteger(saved?.liveRound)?saved.liveRound:0;
+   called=new Set((!guest||invitation.view)&&Array.isArray(saved?.called)?saved.called.filter(n=>Number.isInteger(n)&&n>=1&&n<=c.max):[]);
    marks=cards.map((card,i)=>{
      const stored=saved?.marks?.[i];
      return new Set(Array.isArray(stored)?stored.filter(n=>n&&card.includes(n)&&(guest||called.has(n))):[]);
@@ -33,9 +92,11 @@
    for(const id of ['caller','toolbar','themes'])$(id).hidden=guest;
    for(const id of ['guest','host','clear'])$(id).hidden=!guest;
    $('welcome').textContent=t('Sua cartela de bingo','Your bingo card')+' · '+themeName();
+   $('preview').hidden=guest;
    $('clear').disabled=!active;
    $('prev').disabled=$('next').disabled=c.count===1||!active;
    setTheme(c.theme);
+   if(!guest)resetPaper();
    showCard();
    showCalls();
    save();
@@ -44,7 +105,8 @@
    c.theme=theme;
    desk.dataset.party=theme;
    for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
-   for(const graphic of document.querySelectorAll('.bg-decor use'))graphic.setAttribute('href','#fold-'+theme);
+   for(const graphic of document.querySelectorAll('.bg-decor use,#bg-preview use'))graphic.setAttribute('href','#fold-'+theme);
+   $('overview').textContent='5 × '+c.rows+' · 1–'+c.max+' · '+c.count+t(' cartelas',' cards');
    $('summary').textContent=[themeName(),'5 × '+c.rows,'1–'+c.max,c.count+t(c.count===1?' cartela':' cartelas',c.count===1?' card':' cards'),pattern(),c.seed.slice(0,6).toUpperCase()].join(' · ');
  }
  for(const b of $('themes').children)b.onclick=()=>{setTheme(b.dataset.theme);save()};
@@ -58,17 +120,17 @@
  $('prev').onclick=()=>choose(active===1?c.count:active-1);
  $('next').onclick=()=>choose(active===c.count?1:active+1);
  $('card').onchange=()=>choose(+$('card').value);
- function grid(index,print=false){
+ function grid(index){
    const cells=[node('span','bg-star','✦')];
    for(const ch of 'BINGO')cells.push(node('strong','bg-letter',ch));
    cards[index].forEach((n,i)=>{
      const r='ABCDE'[Math.floor(i/5)];
      if(i%5===0)cells.push(node('span','bg-row',r));
-     const cell=node(!print&&n?'button':'span','bg-cell',n||'★');
+     const cell=node(guest&&n?'button':'span','bg-cell',n||'★');
      if(!n){
        cell.classList.add('bg-free');
        cell.setAttribute('aria-label',t('Centro livre','Free center'));
-     }else if(!print){
+     }else if(guest){
        cell.type='button';
        cell.dataset.number=n;
        cell.setAttribute('aria-label','BINGO'[i%5]+' '+r+', '+n);
@@ -89,6 +151,7 @@
    return cells;
  }
  function showCard(){
+   displayHeading();
    $('grid').replaceChildren(...(active?grid(active-1):[]));
    $('grid').hidden=!active;
    stamp();
@@ -97,6 +160,14 @@
    $('stamp').classList.remove('bg-complete');
    if(!active){
      $('stamp').textContent=t('Selecione o número que o anfitrião te deu.','Choose the number your host gave you.');
+     return;
+   }
+   if(!guest){
+     const values=cards[active-1];
+     $('grid').querySelectorAll('.bg-cell').forEach((e,i)=>e.classList.toggle('bg-hit-preview',called.has(values[i])));
+     $('stamp').textContent=called.size?
+       (M.wins(values,called,c.rule)?t('Bingo confirmado!','Bingo confirmed!'):values.filter(n=>called.has(n)).length+' / '+M.size(c)+t(' números sorteados aqui',' numbers called on this card')):
+       t('Use as setas para conferir o lote.','Use the arrows to preview the set.');
      return;
    }
    const marked=marks[active-1];
@@ -155,7 +226,7 @@
      if(!ids.length)return;
      const line=node('div','',text+' ');
      for(const id of ids){
-       const b=node('button','',label(id));
+       const b=node('button','',label(id)+(localNames[id-1]?' · '+localNames[id-1]:''));
        b.type='button';
        b.onclick=()=>{bigScreen(false);choose(id);$('card').focus()};
        line.append(b);
@@ -190,9 +261,10 @@
  $('draw').onclick=()=>{
    const n=M.draw(c.max,called);
    if(n===null)return;
-   called.add(n);save();showCalls(true);chime();
+   called.add(n);save();showCalls(true);chime();live.send();
  };
- $('panel').onclick=()=>{
+ $('panel').onclick=$('all-calls').onclick=showPanel;
+ function showPanel(){
    $('numbers').replaceChildren(...Array.from({length:c.max},(_,i)=>{
      const item=node('span',called.has(i+1)?'bg-hit':'',i+1);
      if(called.has(i+1))item.setAttribute('aria-label',t('Sorteado ','Called ')+(i+1));
@@ -200,13 +272,14 @@
    }));
    $('total').textContent=$('progress').textContent+' · '+(c.max-called.size)+t(' restantes',' left');
    $('order').textContent=t('Ordem do sorteio','Draw order')+' · '+([...called].join(', ')||'—');
-   $('history').showModal();
+   if(!$('history').open)$('history').showModal();
  };
  function bigScreen(on){
    $('board').classList.toggle('bg-big',on);
    document.body.classList.toggle('bg-presenting',on);
    $('exit').hidden=!on;
    $('ticket').hidden=on;
+   $('screen').hidden=on;
    for(const e of document.querySelectorAll('body > header,body > footer,.pitch,.tool-nav,#bg-toolbar,#bg-themes,#bg-notes,main > :not(.desk)'))e.inert=on;
    (on?$('draw').disabled?$('exit'):$('draw'):$('screen')).focus();
  }
@@ -224,7 +297,7 @@
  }
  $('again').onclick=()=>confirmRound(
    t('Zerar o sorteio e as marcações daqui? As cartelas e os convites continuam valendo. Peça a cada pessoa que limpe suas marcações.','Reset the draw and marks here? Cards and invitations stay the same. Ask each player to clear their marks.'),
-   t('Reiniciar sorteio','Restart draw'),()=>start(c));
+   t('Reiniciar sorteio','Restart draw'),()=>{start(c);live.send(true)});
  $('clear').onclick=()=>confirmRound(
    t('Apagar as marcações desta cartela?','Clear the marks on this card?'),
    t('Limpar marcações','Clear marks'),()=>{marks[active-1].clear();stamp();save()});
@@ -268,15 +341,16 @@
    if(!M.valid(next))return calculate();
    function create(){
      $('setup').close();
+     if(live.open())live.stop();
      start({...next,seed:M.seed()});
      $('draw').focus({preventScroll:true});
    }
-   if(!called.size)return create();
+   if(!called.size&&!live.open())return create();
    confirmRound(t('Descartar esta partida e gerar um novo lote? As cartelas já distribuídas deixam de valer.','Discard this game and make a new set? Cards already handed out will no longer match.'),
      t('Gerar novas cartelas','Make new cards'),create);
  };
  function qr(){
-   const link=location.origin+location.pathname+M.invite(c,+$('recipient').value);
+   const link=location.origin+location.pathname+M.invite(c,+$('recipient').value)+live.suffix();
    $('link').textContent=link;
    $('copied').textContent='';
    const code=qrcode(0,'M');
@@ -297,24 +371,6 @@
  $('recipient').onchange=qr;
  $('copy').onclick=()=>copyText($('link').textContent,$('link'),$('copied'));
 
- function printCards(){
-   const pages=$('pages');
-   pages.replaceChildren();
-   const ids=guest?[active||1]:cards.map((_,i)=>i+1);
-   let sheet;
-   ids.forEach((id,i)=>{
-     if(i%4===0){sheet=node('div','bg-sheet','');pages.append(sheet)}
-     const slip=node('div','bg-slip',''),numbers=node('div','bg-grid','');
-     const title=node('div','bg-slip-title',label(id)+' · '+themeName());
-     title.prepend(document.querySelector('.bg-decor svg').cloneNode(true));
-     numbers.append(...grid(id-1,true));
-     slip.append(title,numbers,node('div','',pattern()+' · 1–'+c.max+' · '+c.seed.slice(0,6).toUpperCase()),node('div','','senhoritaminuto.com.br/util/bingo'));
-     sheet.append(slip);
-   });
- }
- $('print').onclick=()=>window.print();
- window.addEventListener('beforeprint',printCards);
- window.addEventListener('afterprint',()=>$('pages').replaceChildren());
  let saved;
  try{saved=JSON.parse(sessionStorage.getItem(key))}catch{}
  if(!M.valid(saved?.c))saved=null;
@@ -328,7 +384,8 @@
  }else if(location.hash.startsWith('#b')){
    note(t('Convite inválido. Peça um novo link ao anfitrião. Você está no modo de organização.','Invalid invitation. Ask your host for a new link. You are in host mode.'));
  }
- start(invitation?.c||saved?.c||{theme:defaultTheme(),seed:M.seed(),max:75,rows:5,count:10,free:false,rule:'line'},saved);
+ start(invitation?.c||saved?.c||{theme:defaultTheme(),seed:M.seed(),max:75,rows:5,count:30,free:false,rule:'line'},saved);
+ live.init();
  window.addEventListener('hashchange',e=>{
    if([e.newURL,e.oldURL].some(url=>new URL(url).hash.startsWith('#b1.')))location.reload();
  });

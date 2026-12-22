@@ -31,9 +31,11 @@ export function integrate(output='dist',endpoint=config.endpoint){
     </section><noscript>${fallback}</noscript>`:fallback;
     html=html.replace('</head>','<link rel="stylesheet" href="/avaliar.css">'+(active?'<script defer src="/avaliar.js"></script>':'')+'</head>');
     if(active && html.includes('Content-Security-Policy')){
-      const before=tone==='orif'?"connect-src 'none';":"connect-src 'self';";
+      const room=key==='util.bingo' && html.includes("connect-src 'self' https://senhorita-minuto-bingo.vercel.app/api/room;")
+        ?' https://senhorita-minuto-bingo.vercel.app/api/room':'';
+      const before=tone==='orif'?"connect-src 'none';":"connect-src 'self'"+room+";";
       assert.ok(html.includes(before),route+' CSP');
-      html=html.replace(before,"connect-src "+(tone==='orif'?'':"'self' ")+endpoint+';');
+      html=html.replace(before,"connect-src "+(tone==='orif'?'':"'self' ")+endpoint+room+';');
     }
     if(active && tone==='util' && html.includes('id="privacy-content"')){
       html=html.replace(/(<template id="privacy-content"[^>]*>)/,'$1<p>'+t(

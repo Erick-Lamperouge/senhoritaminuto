@@ -1,0 +1,4 @@
+{
+  "regions": ["gru1"],
+  "functions": {"api/room.mjs": {"maxDuration": 250}}
+}
