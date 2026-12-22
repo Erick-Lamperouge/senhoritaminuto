@@ -10,7 +10,7 @@ assert.match(contact,/^[a-zA-Z0-9._+-]+@[a-z0-9.-]+$/);
 export function integrate(output='dist',endpoint=config.endpoint){
   // The counter is opt-in at deployment. A build with no backend offers email only.
   const active=Boolean(endpoint);
-  if(active) assert.match(endpoint,/^https:\/\/senhorita-minuto-avaliacoes(?:-[a-z0-9-]+)?\.vercel\.app\/api\/voto$/);
+  if(active) assert.equal(endpoint,'https://senhorita-minuto-avaliacoes.vercel.app/api/voto','Use only the verified production counter');
   const targets=buildTargets();
   for (const [route,{key,type,problem,ideas}] of targets) {
     const file=join(output,route,'index.html');
