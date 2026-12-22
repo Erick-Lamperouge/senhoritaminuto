@@ -14,6 +14,10 @@
   light=!light;change(light);
   try{localStorage.setItem('sm-blog-theme:orif',light?'light':'dark')}catch{}
  };
+ for(const panel of document.querySelectorAll('details.spoilers')){
+   const summary=panel.querySelector('summary'),closed=summary.textContent;
+   panel.addEventListener('toggle',()=>{summary.textContent=panel.open?t('Ocultar spoilers','Hide spoilers'):closed});
+ }
  const button=el('another');
  if(button){
    const prompt=el('prompt'),ideas=[prompt.textContent,
