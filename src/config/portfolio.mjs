@@ -1,4 +1,6 @@
-import {footballPublished} from './blog-catalog.mjs';
+import lock from '../../blog-engine.lock.json' with {type:'json'};
+// The mascot runs in the browser. Keep editorial data and date validation in the static build.
+const footballPublished=lock.policy.editorialPublished;
 /** Portfolio cards and mascot discovery use the same public registry. */
 const entry=(id,title,eyebrow,description,href,cta,status)=>Object.freeze({id,title,eyebrow,description,href,cta,status,eyebrowKey:'card.'+id+'.eyebrow',titleKey:'card.'+id+'.title',descriptionKey:'card.'+id+'.desc',ctaKey:'card.'+id+'.cta',statusKey:id==='blogs'&&footballPublished?'blogs.published':'card.'+id+'.status'});
 export const portfolioProjects=Object.freeze([

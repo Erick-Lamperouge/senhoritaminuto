@@ -117,6 +117,14 @@ check('portal source protection',()=>{
 ]) allow.add(file);
  assert.ok(changes.every(p=>allow.has(p)),'Unexpected paths: '+changes.filter(p=>!allow.has(p)).join(', '));
 });
+check('Orif article data and date checks stay out of the browser bundle',()=>{
+ const sample=JSON.parse(text('orif/resenhas.json')).resenhas.flatMap(r=>Object.values(r.edicoes))
+   .flatMap(v=>v.spoilers??[]).find(p=>p.length>45);
+ for(const file of walk('dist/_astro').filter(f=>f.endsWith('.js'))){
+   const js=text(file);
+   assert.ok(!js.includes('Data de publicação inválida')&&(!sample||!js.includes(sample)),file);
+ }
+});
 check('each public portal page and converter has one canonical URL',()=>{
  assert.equal(existsSync('dist/sitemap.xml'),lock.policy.indexing);
  if(lock.policy.indexing)assert.equal(text('dist/sitemap.xml'),portalSitemap());

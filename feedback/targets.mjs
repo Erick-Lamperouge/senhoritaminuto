@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {prepare,pathFor} from '../orif/editorial.mjs';
 const read = path => JSON.parse(readFileSync(path,'utf8'));
 export function buildTargets(){
   const targets = new Map();
@@ -26,6 +27,11 @@ export function buildTargets(){
     const cinema = locale==='en'?'/orif/en/':'/orif/';
     for (const [key,part] of [['home',''],['support',locale==='en'?'support/':'apoie/'],['about',locale==='en'?'about/':'sobre/']])
       add(cinema+part, 'orif.'+key,'cinema',['clarity','correction','stuck','other'],['movie','topic','design','accessibility']);
+  }
+  for(const row of prepare(read('orif/resenhas.json'))){
+    const key='orif.'+row.edicoes['pt-BR'].slug;
+    for(const lang of Object.keys(row.edicoes))
+      add(pathFor(lang,row),key,'cinema',['clarity','correction','stuck','other'],['movie','topic','design','accessibility']);
   }
   const inventory=read('.blog-core-source/v2/review-shots/seo-inventory.json');
   for(const {path,id,kind} of inventory.pages)

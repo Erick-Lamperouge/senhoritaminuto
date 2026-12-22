@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {cover} from './views.mjs';
 import {readFileSync} from 'node:fs';
-import {prepare,editions,forLanguage,home,support,about,origin as canonical} from './editorial.mjs';
+import {prepare,editions,forLanguage,home,support,about,pathFor,origin as canonical} from './editorial.mjs';
 export async function checkCinema(browser,origin){
  const data=JSON.parse(readFileSync('orif/resenhas.json','utf8')),rows=prepare(data),bad=[];
  const p=await browser.newPage({reducedMotion:'reduce'});
@@ -34,6 +34,13 @@ export async function checkCinema(browser,origin){
        assert.equal(await p.locator('[data-orif-ad]').count(),route===home?1:0);
        if(route===home){
          assert.equal(await p.locator('[data-review]').count(),forLanguage(rows,lang).length);
+         if(forLanguage(rows,lang).length>1){
+           await p.fill('#search',forLanguage(rows,lang)[0].edicoes[lang].titulo);
+           assert.ok(await p.locator('[data-review]').first().isVisible());
+           await p.fill('#search','xyz-orif-empty-search');
+           assert.ok(await p.locator('#empty').isVisible());
+           await p.fill('#search','');
+         }
          assert.ok(await p.locator('.hero img').evaluate(el=>el.complete&&el.naturalWidth>0));
          if(width>760)assert.ok(await p.evaluate(()=>{
             const hero=document.querySelector('.hero').getBoundingClientRect();
@@ -57,6 +64,20 @@ export async function checkCinema(browser,origin){
        }
        await fits();
      }
+     for(const row of forLanguage(rows,lang).slice(0,2)){
+       const path=pathFor(lang,row);
+       await go(path);await fits();
+       assert.equal(await p.getAttribute('link[rel="canonical"]','href'),canonical+path);
+       assert.equal(await p.getAttribute('meta[name="robots"]','content'),(data.indexar?'index':'noindex')+',follow');
+       assert.equal(await p.locator('h1').textContent(),row.edicoes[lang].titulo);
+       const reveal=p.locator('details.spoilers');
+       if(await reveal.count()){
+         assert.ok(!(await reveal.locator('[data-nosnippet]').isVisible()));
+         await reveal.locator('summary').click();
+         assert.ok(await reveal.locator('[data-nosnippet]').isVisible());await fits();
+         await reveal.locator('summary').click();
+       }
+     }
    }
  }
  await p.setViewportSize({width:1120,height:820});
@@ -67,7 +88,7 @@ export async function checkCinema(browser,origin){
  await go('/orif/');await p.locator('.ticket').first().click({position:{x:14,y:34}});
  await p.waitForURL(u=>u.pathname.startsWith('/orif/')&&u.pathname!=='/orif/');
  // A test-only document verifies the complete ticket target even before the first article.
- const preview=cover('pt-BR',[{ano:2025,data:'2026-01-01',edicoes:{'pt-BR':{filme:'Sessão de teste',titulo:'Uma cena para lembrar',chamada:'Uma pergunta antes dos créditos.',slug:'ensaio-de-ingresso'}}}],false);
+ const preview=cover('pt-BR',[{ano:2025,data:'2026-01-01',edicoes:{'pt-BR':{filme:'Sessão de teste',titulo:'Uma cena para lembrar',chamada:'Uma pergunta antes dos créditos.',texto:['Uma cena.'],slug:'ensaio-de-ingresso'}}}],false);
  await p.route(origin+'/orif/teste-local/',route=>route.fulfill({body:preview,contentType:'text/html'}));
  await p.route(origin+'/orif/resenhas/ensaio-de-ingresso/',route=>route.fulfill({body:'OK',contentType:'text/plain'}));
  await go('/orif/teste-local/');

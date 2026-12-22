@@ -2,7 +2,7 @@
 import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { SITE_ORIGIN, PORTAL_PATHS, portalSitemap, portalCanonical } from '../src/config/portal-seo.mjs';
+import { SITE_ORIGIN, PORTAL_PATHS, portalSitemap, orifPaths, portalCanonical } from '../src/config/portal-seo.mjs';
 import catalog from '../util/catalog.json' with {type:'json'};
 
 const utilityRoutes = ['pt-BR','en'].map(lang=>({
@@ -100,6 +100,13 @@ export function defaultChecks(policy) {
   }
   for(const [language,base,pages] of [['pt-BR','/orif/',['','sobre/','apoie/']],['en','/orif/en/',['','about/','support/']]]){
     for(const sub of pages)checks.push({path:base+sub,kind:'html',language,publisherMeta:true,markers:['Orif','Erick Lamperouge','href="'+SITE_ORIGIN+base+sub+'"',...(!sub?['data-orif-ad','id="resenhas"']:sub==='apoie/'||sub==='support/'?['data-support-qr="btc"','data-support-qr="eth"','data-support-qr="xrp"','data-copy="pix"']:['/privacidade/'])]});
+  }
+  if (policy.indexing) for (const path of orifPaths()) {
+    const markers = ['name="robots" content="index,follow"','rel="canonical" href="'+SITE_ORIGIN+path+'"'];
+    const cover = checks.find(spec=>spec.path===path);
+    if (cover) cover.markers.push(...markers,'data-review');
+    else checks.push({path,kind:'html',language:path.startsWith('/orif/en/')?'en':'pt-BR',publisherMeta:true,
+      markers:[...markers,'data-orif="review"','"@type":"BlogPosting"','Erick Lamperouge']});
   }
   if (policy.indexing) checks.push(
     { path: '/sitemap.xml', kind:'portal-map' },

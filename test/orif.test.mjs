@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {prepare,pathFor,author,editions,home,forLanguage} from '../orif/editorial.mjs';
 import {cover,review} from '../orif/views.mjs';
+import {orifPaths,portalSitemap} from '../src/config/portal-seo.mjs';
 import {availableBlogs} from '../src/config/blog-catalog.mjs';
 
 function record(){
@@ -49,3 +50,30 @@ test('review byline, spoiler boundary, plain text escaping, publication opt-in a
  assert.doesNotMatch(JSON.stringify(schema),/Trecho reservado|Uma hipótese/);
 });
 
+
+test('only approved and released language editions can appear in the sitemap',()=>{
+ const r=record(),data={indexar:false,resenhas:[r]};
+ assert.deepEqual(orifPaths(data),[]);
+ data.indexar=true;
+ assert.deepEqual(orifPaths(data),[home('pt-BR'),pathFor('pt-BR',r)]);
+ r.edicoes.en={...r.edicoes['pt-BR'],slug:'movie'};
+ assert.deepEqual(orifPaths(data),[home('pt-BR'),pathFor('pt-BR',r),home('en'),pathFor('en',r)]);
+ r.aprovada=false;
+ assert.throws(()=>orifPaths(data));
+ const urls=orifPaths();
+ assert.equal(new Set(urls).size,urls.length);
+ const map=portalSitemap();
+ for(const path of urls)assert.ok(map.includes('https://senhoritaminuto.com.br'+path+'</loc>'));
+ assert.doesNotMatch(map,/\/orif\/(?:en\/)?(?:about|support|sobre|apoie)\//);
+});
+test('related reviews stay in the current language and all plot details stay behind the spoiler gate',()=>{
+ const a=record(),b=record();
+ b.edicoes['pt-BR'].slug='outra-leitura';
+ a.edicoes.en={...a.edicoes['pt-BR'],slug:'movie'};
+ const rows=prepare({indexar:true,resenhas:[a,b]});
+ const page=review('pt-BR',a,true,rows);
+ assert.ok(page.includes('href="'+pathFor('pt-BR',b)+'"'));
+ assert.match(page,/<div data-nosnippet>[\s\S]*Trecho reservado\.[\s\S]*Uma hipótese\.[\s\S]*<\/div><\/details>/);
+ assert.ok(!review('en',a,true,rows).includes(pathFor('pt-BR',b)));
+ assert.ok(!cover('pt-BR',rows,true).includes('Trecho reservado'));
+});

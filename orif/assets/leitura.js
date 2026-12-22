@@ -14,6 +14,10 @@
   light=!light;change(light);
   try{localStorage.setItem('sm-blog-theme:orif',light?'light':'dark')}catch{}
  };
+ for(const panel of document.querySelectorAll('details.spoilers')){
+   const summary=panel.querySelector('summary'),closed=summary.textContent;
+   panel.addEventListener('toggle',()=>{summary.textContent=panel.open?t('Ocultar spoilers','Hide spoilers'):closed});
+ }
  const button=el('another');
  if(button){
    const prompt=el('prompt'),ideas=[prompt.textContent,
@@ -48,7 +52,7 @@
   el('lookup').hidden=false;
   search.oninput=()=>{
    const words=normalize(search.value).split(/\s+/);
-   for(const card of cards)card.hidden=!words.every(w=>normalize(card.textContent).includes(w));
+   for(const card of cards)card.hidden=!words.every(w=>normalize(card.querySelector('h3').textContent+' '+card.dataset.films).includes(w));
    el('empty').hidden=cards.some(c=>!c.hidden);
   };
  }
