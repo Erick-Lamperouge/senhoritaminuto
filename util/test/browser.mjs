@@ -65,6 +65,14 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
      await p.emulateMedia({reducedMotion});
      await open(0);
      await p.locator('#trena-mascot[data-motion-preference]').waitFor();
+     const pieces=await p.locator('#trena-character .piece').evaluateAll(parts=>parts.map(part=>({
+       visible:getComputedStyle(part).display!=='none',moving:part.getAnimations().length>0
+     })));
+     assert.equal(pieces.length,4);
+     for(const piece of pieces){
+       assert.equal(piece.visible,reducedMotion==='no-preference');
+       assert.equal(piece.moving,reducedMotion==='no-preference');
+     }
      const companion=await p.locator('#mascotButton').boundingBox();
      const toolbox=await p.locator('#trena-character').boundingBox();
      assert.ok(companion.y+companion.height<toolbox.y,'The two mascots have separate touch targets');
