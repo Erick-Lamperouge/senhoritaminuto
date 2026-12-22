@@ -41,7 +41,7 @@ test('the optional relay limits the API to numeric calls and opaque room credent
   const send=(body,origin='https://senhoritaminuto.com.br')=>fetch(endpoint,{method:'POST',headers:{origin},body:JSON.stringify(body)});
   const owner=randomBytes(16).toString('hex'),state={round:1,calls:[],closed:false};
   assert.equal((await send({owner,state},'https://example.invalid')).status,403);
-  for(const bad of [{calls:[1,1]},{calls:['5']},{calls:[0]},{calls:[201]},{calls:[1.5]},{name:'person'},{round:-1}]){
+  for(const bad of [{calls:[1,1]},{calls:['5']},{calls:[-1]},{calls:[0,200]},{calls:[201]},{calls:[1.5]},{name:'person'},{round:-1}]){
     assert.equal((await send({owner,state:{...state,...bad}})).status,400);
   }
   const {id}=await (await send({owner,state})).json();
@@ -62,7 +62,7 @@ test('the optional relay limits the API to numeric calls and opaque room credent
     }
   };
   await receive(state);
-  state.calls.push(12,45);
+  state.calls.push(0,12,45);
   assert.equal((await send({owner,state})).status,200);await receive(state);
   assert.equal((await send({owner,state:{...state,calls:[1]}})).status,409);
   state.round++;state.calls=[];

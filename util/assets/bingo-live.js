@@ -126,8 +126,8 @@ const BingoLive=(()=>{
                return;
              }
              if(!Number.isSafeInteger(state.round)||state.round<1||!Array.isArray(state.calls)||
-               state.calls.length>session().max||new Set(state.calls).size!==state.calls.length||
-               !state.calls.every(n=>Number.isInteger(n)&&n>=1&&n<=session().max))throw Error();
+               state.calls.length>invite.c.max||new Set(state.calls).size!==state.calls.length||
+               !state.calls.every(n=>BingoModel.contains(invite.c,n)))throw Error();
              update(state);
              status(t('Ao vivo · conectado','Live · connected'));
              backoff=1000;

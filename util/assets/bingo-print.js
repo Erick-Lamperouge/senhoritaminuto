@@ -77,9 +77,11 @@ const BingoPrint=(()=>{
    }
    text(heading,w*.49,top*.61,6.25*unit,minimal?main:'#fff',w-36*unit);
    text('#'+String(id).padStart(2,'0'),w-12*unit,top*.61,4.45*unit,minimal?accent:gold,12*unit);
-   const startX=m+5*unit,dx=(w-startX-m)/5,begin=top+11*unit;
+   const bands=BingoModel.columns(c);
+   const startX=m+5*unit,dx=(w-startX-m)/5,begin=top+(bands?15:11)*unit;
    for(let i=0;i<5;i++){
      text('BINGO'[i],startX+dx*(i+.5),top+5.6*unit,8.3*unit,i%2?main:accent,dx*.9,700,retro?'Georgia, serif':'Arial, sans-serif');
+     if(bands)text(bands[i].label,startX+dx*(i+.5),top+11.8*unit,3.5*unit,main,dx*.93);
    }
    const dy=(h-begin-footer)/c.rows;
    for(let i=0;i<c.rows;i++){
@@ -87,9 +89,9 @@ const BingoPrint=(()=>{
      for(let j=0;j<5;j++){
        const n=cards[id-1][i*5+j],x=startX+j*dx,y=begin+i*dy;
        const pad=retro?.04*unit:.63*unit;
-       const fill=minimal?'#fff':!n?gold:(i+j)%2&&garden?'#fffaec':'#fff';
+       const fill=minimal?'#fff':n===null?gold:(i+j)%2&&garden?'#fffaec':'#fff';
        rect(x+pad,y+pad,dx-pad*2,dy-pad*2,fill,retro?0:garden?Math.min(dx,dy)/3:1.65*unit,main,.35);
-       if(n)text(n,x+dx/2,y+dy/2,Math.min(dx*.55,dy*.65),o.mono?'#111':'#192e2c',dx*.86);
+       if(n!==null)text(n,x+dx/2,y+dy/2,Math.min(dx*.55,dy*.65),o.mono?'#111':'#192e2c',dx*.86);
        else if(o.mono)text('★',x+dx/2,y+dy/2,Math.min(dx,dy)*.65,main,dx*.78);
        else{
          const side=Math.min(dx,dy)*.82;
@@ -97,7 +99,7 @@ const BingoPrint=(()=>{
        }
      }
    }
-   text([rule,'1–'+c.max,c.seed.slice(0,6).toUpperCase()].join('  ·  '),w/2,h-footer+4*unit,3.9*unit,main,w-m*2);
+   text([rule,BingoModel.range(c),c.seed.slice(0,6).toUpperCase()].join('  ·  '),w/2,h-footer+4*unit,3.9*unit,main,w-m*2);
    if(o.credit)text('senhoritaminuto.com.br/util/bingo',w/2,h-5*unit,3.5*unit,main,w-m*2,400);
  }
  function sheet(game,o,p,index){

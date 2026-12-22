@@ -134,10 +134,16 @@ def game(t,room=None):
         <div class="bg-fields">
           <label>{t('Tamanho da cartela','Card size')}<select id="bg-rows"><option value="5">5 × 5 · A–E</option><option value="4">5 × 4 · A–D</option><option value="3">5 × 3 · A–C</option></select></label>
           <label>{t('Quantas cartelas?','How many cards?')}<input id="bg-count" min="1" max="100" step="1" type="number" inputmode="numeric" required></label>
-          <label>{t('Números de 1 até','Numbers from 1 to')}<input id="bg-max" type="number" inputmode="numeric" min="15" max="200" step="1" required></label>
+          <label><span id="bg-max-label">{t('Números de 1 até','Numbers from 1 to')}</span><input id="bg-max" type="number" inputmode="numeric" min="15" max="200" step="1" required></label>
           <label>{t('Como ganhar','Win with')}<select id="bg-rule"><option value="line">{t('Uma linha','One line')}</option><option value="full">{t('Cartela cheia','Full card')}</option><option value="corners">{t('Quatro cantos','Four corners')}</option></select></label>
         </div>
-        <div class="bg-presets">{''.join(f'<button type="button" data-max="{n}">1–{n}</button>' for n in (50,75,90,99))}</div>
+        <div class="bg-presets">{''.join(f'<button type="button" data-max="{n}">1–{n}</button>' for n in (50,75,90,99,100))}</div>
+        <label class="check"><input type="checkbox" id="bg-organize" aria-controls="bg-order-options">{t('Organizar por coluna','Sort by column')}</label>
+        <div id="bg-order-options" hidden>
+          <label>{t('Começar em','Start at')}<select id="bg-start"><option value="0">0</option><option value="1">1</option></select></label>
+          <div id="bg-ranges" aria-live="polite"></div>
+          <small>{t('Cada letra tem uma faixa. Os números crescem de cima para baixo.','Each letter has its own range. Numbers increase from top to bottom.')}</small>
+        </div>
         <label class="check"><input type="checkbox" id="bg-free">{t('Centro livre na cartela 5 × 5','Free center on 5 × 5 cards')}</label>
         <p id="bg-rule-note"></p>
         <div class="bg-math"><strong id="bg-possible" aria-live="polite"></strong>
@@ -220,13 +226,13 @@ def game(t,room=None):
       <div id="bg-pages" aria-hidden="true"></div>'''
     guide=t([
       'Como organizar um bingo em casa',
-      'Escolha o tema e abra Configurar. Cada coluna leva uma letra de BINGO e cada linha vai de A até E na cartela de 5 × 5. Qualquer número da faixa pode sair em qualquer coluna. Basta cantar o número.',
+      'Escolha o tema e abra Configurar. Os números vêm misturados. Se quiser uma faixa para cada letra de BINGO, marque Organizar por coluna. Com 50 números começando em 0, o B vai de 0 a 9, o I de 10 a 19 e assim por diante. Cada coluna fica em ordem crescente.',
       'Gere até 100 cartelas diferentes por rodada. Em Imprimir, escolha o intervalo de cartelas, o tamanho no papel e a quantidade por folha. Você pode dar um nome à festa ou a cada cartela e baixar o PDF. Para jogar no celular, abra Convidar, mostre o QR Code e combine quem fica com cada número de cartela.',
       'Para ganhar com uma linha, complete uma horizontal ou vertical. Na cartela quadrada também valem as duas diagonais principais. Você ainda pode escolher os quatro cantos ou a cartela cheia. A estrela no centro, quando ativada, já vale como marcada.',
       'O anfitrião confere todas as cartelas pelo sorteio, inclusive as que ficaram sem jogador. Para repetir com as mesmas cartelas, toque em Reiniciar e peça que cada pessoa limpe as marcações. Para trocar o lote, gere novas cartelas e distribua o novo convite.'
     ],[
       'How to host a bingo party',
-      'Pick a theme and open Settings. The five columns spell BINGO and the rows on a 5 × 5 card run from A to E. Any number in the range can appear in any column. Just call the number.',
+      'Pick a theme and open Settings. Numbers are shuffled by default. Select Sort by column to give each letter its own range. With 50 numbers starting at 0, B runs from 0 to 9, I from 10 to 19 and so on. Numbers increase down each column.',
       'Make up to 100 different cards per round. Choose Print, set a range, pick a card size and decide how many to fit on a sheet. Add a heading for everyone or each card and download a PDF. For phones, select Invite, show the QR code and give each person their own card number.',
       'A line is a complete row or column. Both main diagonals count on square cards. You can also choose four corners or a full card. If enabled, the center star is already marked.',
       'The host checks all generated cards against the draw, including unassigned cards. To play another round with the same cards, use Restart and ask everyone to clear their marks. If you make a new set, send the new invitation.'

@@ -10,7 +10,8 @@ const ttl=7200;
 export function validState(v){
   return v&&only(v,['round','calls','closed'])&&Number.isSafeInteger(v.round)&&v.round>0
     &&typeof v.closed==='boolean'&&Array.isArray(v.calls)&&v.calls.length<=200
-    &&(!v.closed||!v.calls.length)&&v.calls.every(n=>Number.isInteger(n)&&n>=1&&n<=200)
+    &&(!v.closed||!v.calls.length)&&v.calls.every(n=>Number.isInteger(n)&&n>=0&&n<=200)
+    &&!(v.calls.includes(0)&&v.calls.includes(200))
     &&new Set(v.calls).size===v.calls.length;
 }
 
