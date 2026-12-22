@@ -548,5 +548,30 @@
       "searchDescription": "Extract English or Portuguese text from a JPG, PNG, WebP or scanned PDF. Review, copy or download a TXT file without uploading your document.",
       "privacy": "Your device reads the words. The file and text stay on your device."
     }
+  },
+  "bingo": {
+    "keywords": "bingo cartela imprimir bolinhas sorteador sorteio números festa natal ano novo aniversário festa junina páscoa família cartelas pdf cards generator caller print christmas new year birthday easter party",
+    "pt-BR": {
+      "slug": "bingo",
+      "name": "Bingo",
+      "description": "Crie cartelas de festa, imprima ou jogue no celular e sorteie sem repetir.",
+      "action": "Jogar bingo",
+      "title": "Bingo de festa",
+      "lead": "Chame a turma, distribua as cartelas e dê o primeiro grito de bingo!",
+      "privacy": "Jogue no celular ou imprima. O sorteio fica no seu aparelho.",
+      "searchTitle": "Bingo grátis com cartelas para imprimir e sorteador",
+      "searchDescription": "Crie cartelas de bingo de Natal, Ano Novo e outras festas. Imprima, salve em PDF ou distribua por QR Code. Sorteie números sem repetir e confira os vencedores."
+    },
+    "en": {
+      "slug": "bingo",
+      "name": "Bingo",
+      "description": "Make party cards, print or play on a phone and call numbers without repeats.",
+      "action": "Play bingo",
+      "title": "Party bingo",
+      "lead": "Get everyone together, hand out the cards and get ready to shout bingo!",
+      "privacy": "Play on your phone or print the cards. The draw stays on your device.",
+      "searchTitle": "Free printable bingo card generator and bingo caller",
+      "searchDescription": "Make bingo cards for Christmas, New Year and more. Print, save as PDF or share by QR code. Draw numbers without repeats and check winning cards on your device."
+    }
   }
 }

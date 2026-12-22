@@ -43,7 +43,7 @@ O botão de apoio é opcional e não condiciona o acesso. O convite ao baixar é
 
 ## Texto, datas, porcentagens e QR Codes
 
-O catálogo bilíngue reúne 22 ferramentas. Cada entrada define uma chamada, uma explicação de privacidade e termos de busca. As capas usam ilustrações locais de papel dobrado. Cada WebP novo contém duas cenas, posicionadas por paper.css. As duas versões do catálogo e as vinte páginas das ferramentas entram no sitemap de /util/.
+O catálogo bilíngue reúne 23 ferramentas. Cada entrada define uma chamada, uma explicação de privacidade e termos de busca. As capas usam ilustrações locais de papel dobrado. Cada WebP novo contém duas cenas, posicionadas por paper.css. As duas versões do catálogo e as vinte páginas das ferramentas entram no sitemap de /util/.
 
 O navegador executa as cinco ferramentas de everyday.js sem enviar o conteúdo digitado. As datas usam dias inteiros em UTC, com referência inicial no dia local. A contagem de segunda a sexta inclui feriados. Aniversários de 29 de fevereiro são contados em 28 de fevereiro em anos comuns. O contador usa Intl.Segmenter quando disponível. O gerador usa qrcode-generator 2.0.4, com licença MIT reproduzida em lib/LICENSES.txt, e cria arquivos PNG e SVG sem um link intermediário. O gerador aceita até 1.200 bytes em UTF-8 por código. Quem escanear o código poderá ler o conteúdo escolhido.
 
@@ -71,3 +71,9 @@ As seis páginas de studio.py reutilizam o seletor, a prévia e a geração do l
 - O leitor usa Tesseract.js com português e inglês hospedados no site. Lê fotos ou grupos de até dez páginas de um PDF. Confira o conteúdo extraído.
 - A conversão de HEIC usa o módulo CSP de heic-to. O editor de fotos permite posicionar o recorte por toque, mouse ou controles de posição. Créditos em /util/lib/studio-licenses.txt.
 - O relógio usa melodias próprias e trechos de composições clássicas. O áudio escolhido pelo visitante permanece na memória da aba e toca por até 15 segundos por repetição. O volume inicial é 70%. Não há persistência de faixas ou volume.
+
+### Bingo de festa
+
+A página bilíngue usa o gerador de QR local e o sorteador do Minuto Útil. O organizador escolhe de 3 a 5 linhas, 5 colunas, centro livre opcional no 5 × 5, faixa de 1 até 200 e até 100 cartelas. A quantidade de conjuntos de números é calculada exatamente com BigInt. A geração escolhe índices de combinações sem reposição e depois embaralha as casas. Os números do sorteio usam a aleatoriedade do aparelho separadamente.
+
+O fragmento do convite b1 permite reproduzir o lote inteiro e selecionar uma cartela. Mudanças futuras no algoritmo precisam preservar essa versão para os convites antigos. O trecho final na impressão identifica o lote. Quem organiza distribui os números de cartela e anuncia as chamadas em voz alta. A conferência local considera todas as cartelas geradas. Não há transmissão entre aparelhos nem reserva de números. O progresso fica em sessionStorage e a rodada pode ser reiniciada sem mudar o lote. A impressão agrupa quatro cartelas limpas por folha A4.

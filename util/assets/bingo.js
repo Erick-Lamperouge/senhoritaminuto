@@ -1,0 +1,335 @@
+'use strict';
+(()=>{
+ const M=BingoModel,$=id=>el('bg-'+id),desk=document.querySelector('.desk');
+ const invitation=M.read(location.hash),guest=!!invitation;
+ const key='mu-bingo-v1-'+(guest?invitation.c.seed:'host');
+ const label=n=>t('Cartela ','Card ')+String(n).padStart(2,'0');
+ const options=()=>cards.map((_,i)=>new Option(label(i+1),i+1));
+ const themeName=()=>document.querySelector('[data-theme="'+c.theme+'"] span').textContent;
+ const pattern=()=>Array.from($('rule').options).find(o=>o.value===c.rule).textContent;
+ const note=message=>{$('error').textContent=message;$('error').hidden=false};
+ const defaultTheme=()=>({0:'ano',3:'pascoa',5:'junina',11:'natal'}[new Date().getMonth()]||'classico');
+ let c,active,cards,called,marks,sound=false,audio;
+ function save(){
+   try{
+     sessionStorage.setItem(key,JSON.stringify({c,active,called:[...called],marks:marks.map(m=>[...m])}));
+   }catch{
+     note(t('Esta aba não consegue guardar a rodada. Deixe a página aberta.','This tab can’t save your round. Keep the page open.'));
+   }
+ }
+ function start(config,saved){
+   c=config;
+   cards=M.pack(c);
+   active=invitation?.id||(Number.isInteger(saved?.active)&&saved.active>0&&saved.active<=c.count?saved.active:guest?0:1);
+   called=new Set(!guest&&Array.isArray(saved?.called)?saved.called.filter(n=>Number.isInteger(n)&&n>=1&&n<=c.max):[]);
+   marks=cards.map((card,i)=>{
+     const stored=saved?.marks?.[i];
+     return new Set(Array.isArray(stored)?stored.filter(n=>n&&card.includes(n)&&(guest||called.has(n))):[]);
+   });
+   $('card').replaceChildren(...options());
+   if(guest)$('card').prepend(new Option(t('Escolha a cartela','Choose your card'),'0'));
+   $('card').value=String(active);
+   $('board').classList.toggle('is-guest',guest);
+   for(const id of ['caller','toolbar','themes'])$(id).hidden=guest;
+   for(const id of ['guest','host','clear'])$(id).hidden=!guest;
+   $('welcome').textContent=t('Sua cartela de bingo','Your bingo card')+' · '+themeName();
+   $('clear').disabled=!active;
+   $('prev').disabled=$('next').disabled=c.count===1||!active;
+   setTheme(c.theme);
+   showCard();
+   showCalls();
+   save();
+ }
+ function setTheme(theme){
+   c.theme=theme;
+   desk.dataset.party=theme;
+   for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
+   for(const graphic of document.querySelectorAll('.bg-decor use'))graphic.setAttribute('href','#fold-'+theme);
+   $('summary').textContent=[themeName(),'5 × '+c.rows,'1–'+c.max,c.count+t(c.count===1?' cartela':' cartelas',c.count===1?' card':' cards'),pattern(),c.seed.slice(0,6).toUpperCase()].join(' · ');
+ }
+ for(const b of $('themes').children)b.onclick=()=>{setTheme(b.dataset.theme);save()};
+ function choose(id){
+   active=id;
+   $('card').value=String(id);
+   $('prev').disabled=$('next').disabled=c.count===1||!active;
+   $('clear').disabled=!active;
+   showCard();save();
+ }
+ $('prev').onclick=()=>choose(active===1?c.count:active-1);
+ $('next').onclick=()=>choose(active===c.count?1:active+1);
+ $('card').onchange=()=>choose(+$('card').value);
+ function grid(index,print=false){
+   const cells=[node('span','bg-star','✦')];
+   for(const ch of 'BINGO')cells.push(node('strong','bg-letter',ch));
+   cards[index].forEach((n,i)=>{
+     const r='ABCDE'[Math.floor(i/5)];
+     if(i%5===0)cells.push(node('span','bg-row',r));
+     const cell=node(!print&&n?'button':'span','bg-cell',n||'★');
+     if(!n){
+       cell.classList.add('bg-free');
+       cell.setAttribute('aria-label',t('Centro livre','Free center'));
+     }else if(!print){
+       cell.type='button';
+       cell.dataset.number=n;
+       cell.setAttribute('aria-label','BINGO'[i%5]+' '+r+', '+n);
+       cell.onclick=()=>{
+         const marked=marks[index];
+         if(!guest&&!called.has(n)){
+           $('stamp').textContent=n+t(' ainda não saiu.',' has not been called yet.');
+           return;
+         }
+         const won=M.wins(cards[index],marked,c.rule);
+         if(marked.has(n))marked.delete(n);else marked.add(n);
+         stamp();save();
+         if(!won&&M.wins(cards[index],marked,c.rule))celebrate($('ticket'));
+       };
+     }
+     cells.push(cell);
+   });
+   return cells;
+ }
+ function showCard(){
+   $('grid').replaceChildren(...(active?grid(active-1):[]));
+   $('grid').hidden=!active;
+   stamp();
+ }
+ function stamp(){
+   $('stamp').classList.remove('bg-complete');
+   if(!active){
+     $('stamp').textContent=t('Selecione o número que o anfitrião te deu.','Choose the number your host gave you.');
+     return;
+   }
+   const marked=marks[active-1];
+   let pending=0;
+   for(const b of $('grid').querySelectorAll('button')){
+     const n=+b.dataset.number,hit=marked.has(n),missed=called.has(n)&&!hit;
+     b.setAttribute('aria-pressed',String(hit));
+     b.classList.toggle('bg-missed',missed);
+     if(missed)pending++;
+   }
+   const won=M.wins(cards[active-1],marked,c.rule);
+   $('stamp').classList.toggle('bg-complete',won);
+   $('stamp').textContent=won?(guest?t('Bingo! Mostre a cartela para conferir.','Bingo! Show your card to the host.'):t('Bingo! Cartela completa para esta regra.','Bingo! You matched the pattern.')):
+     pending?t('Toque nos números destacados para marcar.','Tap highlighted numbers to mark them.'):
+     guest?t('Toque no número que ouvir.','Tap each number you hear.'):t('Marque os números que saírem.','Mark each number as it comes up.');
+ }
+ function celebrate(target){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!target.animate)return;
+   for(let i=0;i<22;i++){
+     const bit=node('i','bg-confetti','');
+     bit.setAttribute('aria-hidden','true');
+     bit.style.background=['#ffc048','#f96951','#63d8aa','#fff5cf','#db6aa8'][i%5];
+     target.append(bit);
+     const x=Math.round((i%11-5)*8);
+     const a=bit.animate([{transform:'scale(.3)'},{transform:'translate('+x/2+'px,-78px) rotate(120deg)',offset:.3},
+       {transform:'translate('+x*3+'px,95px) rotate(490deg)',opacity:0}],{duration:950+i*21,easing:'ease-out'});
+     a.finished.then(()=>bit.remove(),()=>bit.remove());
+   }
+ }
+ function showCalls(fresh=false){
+   if(guest)return;
+   const all=[...called],n=all.at(-1);
+   $('ball').textContent=n||'?';
+   $('ball').setAttribute('aria-label',n?t('Sorteado ','Called ')+n:t('Pronto para começar','Ready to start'));
+   $('progress').textContent=called.size+' / '+c.max+t(' sorteados',' called');
+   const last=all.slice(-6,-1).reverse();
+   $('last').replaceChildren(...Array.from({length:5},(_,i)=>node('span',last[i]?'':'empty',last[i]||'·')));
+   $('draw').disabled=called.size===c.max;
+   $('draw').querySelector('span').textContent=$('draw').disabled?t('Fim do sorteio','Draw complete'):t('Sortear número','Draw number');
+   $('again').disabled=!called.size;
+   stamp();
+   if(fresh&&$('ball').animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     $('ball').animate([{transform:'translateY(-10%) rotate(-18deg) scale(.75)'},{transform:'translateY(4%) scale(1.05)'},{transform:'none'}],{duration:355,easing:'ease-out'});
+   }
+   const before=new Set(called);
+   before.delete(n);
+   const winners=[],previous=[];
+   cards.forEach((card,i)=>{
+     if(M.wins(card,before,c.rule))previous.push(i+1);
+     else if(M.wins(card,called,c.rule))winners.push(i+1);
+   });
+   const results=$('winners');
+   results.hidden=!(winners.length||previous.length);
+   results.replaceChildren();
+   function list(text,ids){
+     if(!ids.length)return;
+     const line=node('div','',text+' ');
+     for(const id of ids){
+       const b=node('button','',label(id));
+       b.type='button';
+       b.onclick=()=>{bigScreen(false);choose(id);$('card').focus()};
+       line.append(b);
+     }
+     results.append(line);
+   }
+   list(t('Bingo agora!','Bingo now!'),winners);
+   list(t('Já completaram','Already won'),previous);
+   if(winners.length&&fresh)celebrate($('caller'));
+ }
+ function chime(){
+   if(!sound)return;
+   try{
+     audio??=new AudioContext();
+     if(audio.state==='suspended')audio.resume().catch(()=>{});
+     [659,988].forEach((freq,i)=>{
+       const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+i*.105;
+       osc.frequency.value=freq;
+       gain.gain.setValueAtTime(.001,at);
+       gain.gain.exponentialRampToValueAtTime(.115,at+.012);
+       gain.gain.exponentialRampToValueAtTime(.001,at+.42);
+       osc.connect(gain).connect(audio.destination);
+       osc.start(at);osc.stop(at+.45);
+     });
+   }catch{
+     sound=false;
+     $('sound').setAttribute('aria-pressed','false');
+     note(t('Som indisponível neste aparelho.','Audio is unavailable on this device.'));
+   }
+ }
+ $('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));chime()};
+ $('draw').onclick=()=>{
+   const n=M.draw(c.max,called);
+   if(n===null)return;
+   called.add(n);save();showCalls(true);chime();
+ };
+ $('panel').onclick=()=>{
+   $('numbers').replaceChildren(...Array.from({length:c.max},(_,i)=>{
+     const item=node('span',called.has(i+1)?'bg-hit':'',i+1);
+     if(called.has(i+1))item.setAttribute('aria-label',t('Sorteado ','Called ')+(i+1));
+     return item;
+   }));
+   $('total').textContent=$('progress').textContent+' · '+(c.max-called.size)+t(' restantes',' left');
+   $('order').textContent=t('Ordem do sorteio','Draw order')+' · '+([...called].join(', ')||'—');
+   $('history').showModal();
+ };
+ function bigScreen(on){
+   $('board').classList.toggle('bg-big',on);
+   document.body.classList.toggle('bg-presenting',on);
+   $('exit').hidden=!on;
+   $('ticket').hidden=on;
+   for(const e of document.querySelectorAll('body > header,body > footer,.pitch,.tool-nav,#bg-toolbar,#bg-themes,#bg-notes,main > :not(.desk)'))e.inert=on;
+   (on?$('draw').disabled?$('exit'):$('draw'):$('screen')).focus();
+ }
+ $('screen').onclick=()=>bigScreen(true);
+ $('exit').onclick=()=>bigScreen(false);
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!$('exit').hidden)bigScreen(false);
+ });
+ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+ function confirmRound(question,action,yes){
+   $('question').textContent=question;
+   $('yes').textContent=action;
+   $('yes').onclick=()=>{$('confirm').close();yes()};
+   $('confirm').showModal();
+ }
+ $('again').onclick=()=>confirmRound(
+   t('Zerar o sorteio e as marcações daqui? As cartelas e os convites continuam valendo. Peça a cada pessoa que limpe suas marcações.','Reset the draw and marks here? Cards and invitations stay the same. Ask each player to clear their marks.'),
+   t('Reiniciar sorteio','Restart draw'),()=>start(c));
+ $('clear').onclick=()=>confirmRound(
+   t('Apagar as marcações desta cartela?','Clear the marks on this card?'),
+   t('Limpar marcações','Clear marks'),()=>{marks[active-1].clear();stamp();save()});
+ function pending(){
+   return {...c,rows:+$('rows').value,max:$('max').valueAsNumber,count:$('count').valueAsNumber,
+     rule:$('rule').value,free:$('free').checked};
+ }
+ function calculate(){
+   $('free').disabled=$('rows').value!=='5';
+   if($('free').disabled)$('free').checked=false;
+   const next=pending(),k=M.size(next),possible=M.combinations(next.max,k);
+   $('rule-note').textContent=next.rule==='full'?t('Marque todos os números.','Mark every number.'):
+     next.rule==='corners'?t('Marque os quatro cantos da cartela.','Mark the four corner squares.'):
+     next.rows===5?t('Vale uma linha na horizontal, vertical ou diagonal.','Complete a row, column or main diagonal.'):
+     t('Vale uma linha na horizontal ou vertical.','Complete a row or column.');
+   $('max').min=k;
+   const max=M.limit(next);
+   $('count').max=max||100;
+   $('possible').textContent=possible?possible.toLocaleString(locale)+
+     (possible===1n?t(' cartela possível',' possible card'):t(' cartelas possíveis',' possible cards')):'—';
+   $('compare').replaceChildren(...[...new Set([50,75,90,99,...(possible?[next.max]:[])])].map(n=>{
+     const item=node('div','',M.combinations(n,k).toLocaleString(locale));
+     item.prepend(node('b','','1–'+n));
+     return item;
+   }));
+   for(const b of document.querySelectorAll('[data-max]'))b.setAttribute('aria-pressed',String(+b.dataset.max===next.max));
+   $('invalid').textContent=!possible?t('Escolha um número inteiro de ','Enter a whole number from ')+k+t(' a 200.',' to 200.'):
+     !M.valid(next)?(max===1?t('Com essa faixa só cabe 1 cartela.','Only 1 card is possible for this range.'):
+     t('Escolha de 1 a ','Choose 1 to ')+max+t(' cartelas por rodada.',' cards per round.')):'';
+   $('create').disabled=!M.valid(next);
+ }
+ $('settings').onclick=()=>{
+   for(const name of ['rows','rule','max','count'])$(name).value=c[name];
+   $('free').checked=c.free;
+   calculate();$('setup').showModal();
+ };
+ $('setup').oninput=calculate;
+ for(const b of document.querySelectorAll('[data-max]'))b.onclick=()=>{$('max').value=b.dataset.max;calculate()};
+ $('create').onclick=()=>{
+   const next=pending();
+   if(!M.valid(next))return calculate();
+   function create(){
+     $('setup').close();
+     start({...next,seed:M.seed()});
+     $('draw').focus({preventScroll:true});
+   }
+   if(!called.size)return create();
+   confirmRound(t('Descartar esta partida e gerar um novo lote? As cartelas já distribuídas deixam de valer.','Discard this game and make a new set? Cards already handed out will no longer match.'),
+     t('Gerar novas cartelas','Make new cards'),create);
+ };
+ function qr(){
+   const link=location.origin+location.pathname+M.invite(c,+$('recipient').value);
+   $('link').textContent=link;
+   $('copied').textContent='';
+   const code=qrcode(0,'M');
+   code.addData(link,'Byte');code.make();
+   const count=code.getModuleCount(),canvas=$('qr'),scale=8;
+   canvas.width=canvas.height=(count+8)*scale;
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle='#0e2927';
+   for(let r=0;r<count;r++)for(let col=0;col<count;col++){
+     if(code.isDark(r,col))ctx.fillRect((col+4)*scale,(r+4)*scale,scale,scale);
+   }
+ }
+ $('invite').onclick=()=>{
+   $('recipient').replaceChildren(new Option(t('Toda a turma','The whole group'),0),...options());
+   qr();$('sharing').showModal();
+ };
+ $('recipient').onchange=qr;
+ $('copy').onclick=()=>copyText($('link').textContent,$('link'),$('copied'));
+
+ function printCards(){
+   const pages=$('pages');
+   pages.replaceChildren();
+   const ids=guest?[active||1]:cards.map((_,i)=>i+1);
+   let sheet;
+   ids.forEach((id,i)=>{
+     if(i%4===0){sheet=node('div','bg-sheet','');pages.append(sheet)}
+     const slip=node('div','bg-slip',''),numbers=node('div','bg-grid','');
+     const title=node('div','bg-slip-title',label(id)+' · '+themeName());
+     title.prepend(document.querySelector('.bg-decor svg').cloneNode(true));
+     numbers.append(...grid(id-1,true));
+     slip.append(title,numbers,node('div','',pattern()+' · 1–'+c.max+' · '+c.seed.slice(0,6).toUpperCase()),node('div','','senhoritaminuto.com.br/util/bingo'));
+     sheet.append(slip);
+   });
+ }
+ $('print').onclick=()=>window.print();
+ window.addEventListener('beforeprint',printCards);
+ window.addEventListener('afterprint',()=>$('pages').replaceChildren());
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(key))}catch{}
+ if(!M.valid(saved?.c))saved=null;
+ if(guest){
+   if(saved&&M.invite({...saved.c,theme:invitation.c.theme})!==M.invite(invitation.c))saved=null;
+   document.querySelector('.switch').hash=location.hash;
+   document.querySelector('.skip').onclick=e=>{
+     e.preventDefault();
+     $('card').focus();
+   };
+ }else if(location.hash.startsWith('#b')){
+   note(t('Convite inválido. Peça um novo link ao anfitrião. Você está no modo de organização.','Invalid invitation. Ask your host for a new link. You are in host mode.'));
+ }
+ start(invitation?.c||saved?.c||{theme:defaultTheme(),seed:M.seed(),max:75,rows:5,count:10,free:false,rule:'line'},saved);
+ window.addEventListener('hashchange',e=>{
+   if([e.newURL,e.oldURL].some(url=>new URL(url).hash.startsWith('#b1.')))location.reload();
+ });
+})();

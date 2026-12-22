@@ -9,6 +9,7 @@
 [data-page="palavras"],[data-paper="palavras"]{--picture:url("/util/art/escrita.webp");--wash:#ffe6bd;--ink-title:#492b1a;--side:bottom;--tile:83%;--cut:100%}
 [data-page="porcentagem"],[data-paper="porcentagem"]{--picture:url("/util/art/calculo.webp");--wash:#ffddae;--ink-title:#4b301f}
 [data-page="apoie"]{--picture:url("/util/art/calculo.webp");--wash:#ffd1c7;--ink-title:#53231d;--side:bottom}
+[data-paper="bingo"],[data-page="bingo"]{--picture:url("/util/art/bingo.svg");--wash:#cce4d6;--ink-title:#113f37;--scale:cover;--tile:50%;--cut:50%}
 [data-paper="converter"]{--picture:url("/util/art/origami.webp");--cut:100%;--tile:39%;--scale:485% auto}
 [data-paper]{display:block;background:var(--picture) var(--cut,0%) var(--tile,17%) / var(--scale,383% auto) no-repeat}
 body[data-page]:has(.paper){background:#fffdf8}

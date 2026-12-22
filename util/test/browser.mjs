@@ -9,8 +9,8 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const pdf=await PDFLib.PDFDocument.create();
  pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
  const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
- const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','apoie/'];
- const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/support/'];
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','bingo/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/bingo/','en/support/'];
  const supportIndex=pt.length-1;
  const errors=[],third=[],blocked=[];
  const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
@@ -141,6 +141,48 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
        await p.keyboard.press('Escape');
      }
    }
+ }
+ // One pack is shared across both languages. Guests mark independently from the caller.
+ for(const eng of [false,true]){
+   await p.setViewportSize({width:360,height:840});
+   await open(pt.indexOf('bingo/'),eng);
+   assert.equal(await p.locator('#bg-grid .bg-letter').allTextContents().then(v=>v.join('')),'BINGO');
+   assert.equal(await p.locator('#bg-grid .bg-row').allTextContents().then(v=>v.join('')),'ABCDE');
+   await p.click('[data-theme=ano]');
+   await p.click('#bg-settings');
+   await p.fill('#bg-max','24');assert.equal(await p.isDisabled('#bg-create'),true);
+   await p.click('[data-max="50"]');assert.match(await p.innerText('#bg-possible'),/126[.,]410[.,]606/);
+   await p.selectOption('#bg-rows','3');
+   await p.fill('#bg-count','2');await p.fill('#bg-max','16');
+   await p.click('#bg-create');
+   if(await p.isVisible('#bg-yes'))await p.click('#bg-yes');
+   await p.click('#bg-next');
+   const cells=await p.locator('#bg-grid button').allTextContents();
+   assert.equal(new Set(cells).size,15);
+   await p.click('#bg-invite');
+   await p.selectOption('#bg-recipient','2');
+   const link=await p.textContent('#bg-link');
+   assert.ok(link.startsWith(p.url()+'#b1.'));
+   await checkWidth();await p.keyboard.press('Escape');
+   await p.click('#bg-screen');await p.click('#bg-draw');await p.keyboard.press('Escape');
+   await p.evaluate(()=>{for(let i=1;i<16;i++)document.getElementById('bg-draw').click()});
+   assert.equal(await p.isDisabled('#bg-draw'),true);
+   assert.equal(await p.locator('#bg-winners button').count(),2);
+   await p.click('#bg-panel');
+   assert.equal(await p.locator('#bg-numbers .bg-hit').count(),16);
+   await p.keyboard.press('Escape');await p.click('#bg-again');await p.click('#bg-yes');
+   assert.equal(await p.isVisible('#bg-winners'),false);
+   await p.goto(link);await p.waitForSelector('#bg-guest:visible');
+   assert.equal(await p.isVisible('#bg-caller'),false);
+   assert.deepEqual(await p.locator('#bg-grid button').allTextContents(),cells);
+   for(let n=0;n<5;n++)await p.locator('#bg-grid button').nth(n).click();
+   assert.ok(await p.isVisible('#bg-stamp.bg-complete'));
+   await p.reload();
+   assert.equal(await p.locator('#bg-grid [aria-pressed=true]').count(),5);
+   await p.click('#bg-clear');await p.click('#bg-yes');
+   assert.equal(await p.locator('#bg-grid [aria-pressed=true]').count(),0);
+   await p.click('#bg-host');await p.waitForSelector('#bg-caller:visible');
+   await p.evaluate(()=>sessionStorage.removeItem('mu-bingo-v1-host'));
  }
  await p.setViewportSize({width:320,height:850});
  await open(11);
@@ -513,5 +555,5 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  await set({name:'teste.docx',mimeType:'application/octet-stream',buffer:Buffer.from('corrupt')});
  await p.click('#go');await p.locator('#failure').waitFor();assert.equal(await p.locator('#output a[download]').count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
- await p.close();console.log('PASS Minuto Util | 48 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+ await p.close();console.log('PASS Minuto Util | 50 pages | 3 widths | local downloads | no upload, ads or remote lookups');
 }

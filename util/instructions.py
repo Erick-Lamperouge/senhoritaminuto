@@ -25,6 +25,10 @@ PAGES = {
         ('Escolha o que quer medir. Selecione as unidades de origem e de destino.','Pick a measurement type, then the units you want to convert from and to.'),
         ('Digite o valor. Use as duas setas para inverter o sentido da conta.','Enter a value. Use the two arrows to reverse the conversion.'),
         ('As contas são feitas no aparelho. O site não recebe nem guarda as medidas que você digita.','Calculations run on your device. We do not receive or store the measurements you enter.')),
+    'bingo': (
+        ('Em Configurar, escolha o tamanho, os números e como ganhar. Distribua uma cartela por pessoa em Convidar ou Imprimir.','Choose a size, number range and winning pattern in Settings. Hand out one card per person via Invite or Print.'),
+        ('O anfitrião sorteia e lê os números. Toque na cartela para marcar ou desmarcar. O anfitrião confere os vencedores pelo sorteio.','The host draws and calls the numbers. Tap a square to mark or unmark it. The host checks winners using the draw.'),
+        ('O jogo fica nesta aba durante a sessão. Convites permitem reconstruir as cartelas, sem nomes, marcações ou sorteios. Quem recebe o link pode ver as cartelas do grupo.','Your game stays in this tab for the session. Invitations recreate the cards without names, marks or draws. Anyone with the link can view the group’s cards.')),
     'sorteio': (
         ('Escolha números, nomes, dado ou moeda. Na lista, use uma linha para cada pessoa.','Pick numbers, names, die or coin. For names, enter one person per line.'),
         ('Informe quantos resultados quer e toque no botão de sortear.','Choose how many results you want, then start the draw.'),
