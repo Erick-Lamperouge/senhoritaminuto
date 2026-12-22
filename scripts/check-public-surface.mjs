@@ -4,6 +4,8 @@ import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 const forbiddenPath=/(?:^|\/)(?:\.git|\.env(?:\.[^/]*)?|\.venv|\.npmrc|\.netrc|\.pypirc|__pycache__|node_modules|(?:id_rsa|id_ed25519)(?:\.pub)?|[^/]+\.(?:pem|p12|pfx|key|ppk|keystore|jks|sqlite3?|db|bak|map))$/i;
 const checks=[
+ ['db-connection',/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?):\/\/[^\/\s:@]+:[^\/\s@]+@/i],
+ ['service-credential',/\b(?:DATABASE_URL|VOTE_DATABASE_URL|PGPASSWORD|POSTGRES_PASSWORD|NEON_API_KEY)\s*[:=]\s*["'][^"'$\s]{10,}["']/i],
  ['private-key',/-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/],
  ['github-token',/\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/],
  ['cloud-api-key',/\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{30,}|sk_live_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{35}|AKIA[A-Z0-9]{16})\b/]
