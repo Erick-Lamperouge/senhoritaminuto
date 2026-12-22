@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {portalSitemap} from '../src/config/portal-seo.mjs';
+import {integrate} from '../feedback/install.mjs';
 import {crawlerRules} from './site-health.mjs';
 const root=process.cwd(), core=path.join(root,'.blog-core-source'), editorial=path.join(root,'.blog-editorial-source');
 const lock=JSON.parse(readFileSync('blog-engine.lock.json','utf8'));
@@ -62,6 +63,7 @@ function copyTree(from,to){
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));
 execFileSync('python3',['-B','util/build.py'],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,['orif/build.mjs'],{cwd:root,stdio:'inherit'});
+integrate(target);
 const robots=path.join(target,'robots.txt');
 assert.equal(readFileSync(robots,'utf8').replaceAll('\r','').trim(),crawlerRules(false));
 if(lock.policy.indexing){

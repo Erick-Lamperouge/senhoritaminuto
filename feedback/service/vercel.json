@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "regions": ["iad1"],
+  "functions": { "api/voto.js": { "maxDuration": 10 } },
+  "headers": [{ "source": "/(.*)", "headers": [
+    { "key": "X-Content-Type-Options", "value": "nosniff" },
+    { "key": "Cache-Control", "value": "no-store" },
+    { "key": "X-Robots-Tag", "value": "noindex" }
+  ] }]
+}
