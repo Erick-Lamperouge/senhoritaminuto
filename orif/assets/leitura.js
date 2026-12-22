@@ -48,7 +48,7 @@
   el('lookup').hidden=false;
   search.oninput=()=>{
    const words=normalize(search.value).split(/\s+/);
-   for(const card of cards)card.hidden=!words.every(w=>normalize(card.textContent).includes(w));
+   for(const card of cards)card.hidden=!words.every(w=>normalize(card.querySelector('h3').textContent+' '+card.dataset.films).includes(w));
    el('empty').hidden=cards.some(c=>!c.hidden);
   };
  }

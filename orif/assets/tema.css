@@ -42,7 +42,7 @@ footer{border-top:1px solid var(--line)}.foot{padding:2rem 0;flex-wrap:wrap;gap:
 .reader{width:min(100%,715px);margin:2rem auto 5rem;overflow-wrap:anywhere}
 .reader h1{font-size:clamp(2.7rem,6vw,4.4rem);margin:1rem 0}.reader h2{margin:2.3rem 0 1rem}
 .reader p{margin:1.1rem 0}.reader section p,.spoilers p{font:1.28rem/1.72 Georgia,serif}.reader .lead{color:var(--muted);font-size:1.2rem;margin-bottom:2rem}
-.reader a,.review-card h3 a{color:var(--deep)}.reader .note{font:1rem/1.65 DM,system-ui,sans-serif;color:var(--muted)}
+.reader a{color:var(--accent)}.review-card h3 a{color:var(--deep)}.reader .note{font:1rem/1.65 DM,system-ui,sans-serif;color:var(--muted)}
 .method,.spoilers{margin:1.2rem 0;border-radius:7px}.method>div,.spoilers>div{padding:.2rem 1.5rem 1.5rem}
 summary{cursor:pointer;color:var(--accent);font-size:1.12rem;font-weight:700;padding:1.25rem 1.5rem}
 .method[open] summary,.spoilers[open] summary{border-bottom:1px solid var(--line)}
@@ -77,3 +77,24 @@ code{display:block;user-select:all;overflow-wrap:anywhere;white-space:pre-wrap;f
 .conversation button{margin-top:0}.share-status{overflow-wrap:anywhere;user-select:all;color:var(--muted)}.share-status:empty{display:none}
 #depois-dos-creditos{scroll-margin-top:3rem}
 @media(prefers-reduced-motion:no-preference){.ticket{transition:transform .18s,background .18s,box-shadow .18s}.ticket:hover{transform:translateY(-3px)}.ticket:active{transform:none}}
+
+/* The two halves of a screening share a byline and a spoiler gate. */
+.feature h1{font-size:clamp(2.08rem,5.4vw,3.8rem);letter-spacing:-.04em}
+.feature .lead{margin-bottom:1.35rem;text-wrap:pretty}
+.feature .meta{padding-block:1rem;border-block:1px solid var(--line);gap:.5rem 1rem}
+.feature time{margin-left:auto}
+.feature section h2{font:700 .83rem/1.6 DM,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--tag)}
+.feature p.speech{font-style:italic;padding-left:1rem;box-shadow:inset 2px 0 var(--accent);margin-block:1.4rem}
+.feature p.speech:has(+.speech){margin-bottom:0;padding-bottom:.32rem}
+.feature p.speech+.speech{margin-top:0}
+.feature .alternate{padding-top:1.75rem;border-top:1px dashed var(--line);color:var(--accent)}
+.double{margin-top:2rem;padding:1.25rem 0 0;border-top:1px dashed var(--line)}
+.double .tag{color:var(--tag);margin-bottom:.65rem}
+.double a{display:block;width:fit-content;font:700 clamp(1.3rem,3vw,1.6rem)/1.2 var(--serif);text-decoration:none;text-wrap:balance}
+.double a:is(:hover,:focus-visible){text-decoration:underline}
+.feature .end{margin-top:1.7rem}
+.review-card .meta .line{margin-left:auto}
+.programme:has(.reviews) .what{flex:0 1 auto;min-height:16rem}
+.programme:has(.reviews) .extra{align-self:start;position:sticky;top:1.5rem}
+@media(max-width:760px),(max-height:500px){.programme:has(.reviews) .extra{position:static}.feature time{margin-left:0}.feature .meta{justify-content:flex-start}.feature p.speech{padding-left:.8rem}.feature .lead{font-size:1.1rem}}
+@media(max-width:500px){.review-card .meta .line{margin-left:0}.review-card .meta{justify-content:flex-start}.feature .meta :is(a,strong){flex-basis:100%}}

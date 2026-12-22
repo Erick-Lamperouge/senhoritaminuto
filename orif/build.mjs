@@ -31,7 +31,7 @@ for(const lang of editions){
  save(home(lang),cover(lang,rows,data.indexar));
  save(about(lang),aboutPage(lang,operator.contactEmail));
  save(support(lang),supportPage(lang,methods,checkedCode));
- for(const r of forLanguage(rows,lang))save(pathFor(lang,r),review(lang,r,data.indexar));
+ for(const r of forLanguage(rows,lang))save(pathFor(lang,r),review(lang,r,data.indexar,rows));
 }
 for(const [path,html] of generated){
  const dir=resolve('dist',path.slice(1));
@@ -41,4 +41,3 @@ for(const [path,html] of generated){
  writeFileSync(resolve(dir,'index.html'),html+'\n',{flag:'wx'});
 }
 console.log('PASS Orif | pages',generated.size,'| reviews',rows.length,'| index',data.indexar,'| support verified, no active ads');
-

@@ -2,13 +2,17 @@ import {author,origin,forLanguage,home,about,support,pathFor} from './editorial.
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const json=x=>JSON.stringify(x).replaceAll('<','\\u003c').replaceAll('>','\\u003e');
 const say=lang=>(pt,en)=>lang==='en'?en:pt;
-const paras=list=>list.map(p=>`<p>${escape(p)}</p>`).join('');
+const paras=list=>list.map(p=>`<p${p.startsWith('— ')?' class="speech"':''}>${escape(p)}</p>`).join('');
+function duration(v){
+ const words=[...v.texto,...(v.spoilers||[]),...(v.eSe||[])].join(' ').split(/\s+/).length;
+ return Math.max(1,Math.round(words/200))+' min';
+}
 const date=(iso,lang)=>`<time datetime="${iso}">${new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(iso))}</time>`;
 const reel=`<svg class="reel" aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="20" cy="21" r="17"/><path d="M20 38h21"/><g fill="currentColor" stroke="none"><circle cx="20" cy="21" r="1.9"/><circle cx="20" cy="12" r="4.1"/><circle cx="20" cy="30" r="4.1"/><circle cx="11" cy="21" r="4.1"/><circle cx="29" cy="21" r="4.1"/></g></svg>`;
 const heart=`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21 3.7 13A5.8 5.8 0 0 1 12 5a5.8 5.8 0 0 1 8.3 8Z"/></svg>`;
 function shell({lang,kind,url,alternate,title,desc,content,index=false,article}){
  const en=lang==='en',other=en?'pt-BR':'en',t=say(lang);
- const mainUrl=origin+url,fullTitle=title+' · Orif';
+ const mainUrl=origin+url,fullTitle=[title,article?.edicoes[lang].filme,'Orif'].filter(Boolean).join(' · ');
  const switcher=alternate?`<a class="language" lang="${other}" href="${alternate}" hreflang="${other}" aria-label="${t('English','Português')}">${t('EN','PT')}</a>`:'';
  const label=t('Apoiar','Support'),help=`<a class="button" href="${support(lang)}">${heart}${label}</a>`;
  const editorial=kind==='home'||kind==='review';
@@ -62,13 +66,13 @@ export function cover(lang,all,index){
  const title=t('Resenhas dos filmes da Marvel','Marvel movie reviews');
  const desc=t('Resenhas independentes dos filmes da Marvel por Erick Lamperouge. Uma leitura sem spoilers e um espaço para imaginar outros desfechos.','Independent Marvel movie reviews by Erick Lamperouge. Start with a spoiler-free take, then explore other ways the story might have ended.');
  const stub=(label='ORIF')=>`<div class="stub" aria-hidden="true">${reel}<span>${label}</span><i></i></div>`;
- const cards=posts.map(r=>{
+ const cards=posts.map((r,i)=>{
    const v=r.edicoes[lang];
-   return `<article class="review-card ticket" data-review>
+   return `<article class="review-card ticket" data-review data-films="${escape(Object.values(r.edicoes).map(x=>x.filme).join(' '))}">
    <div><span class="tag">${escape(v.filme)} · ${r.ano}</span>
     <h3><a class="ticket-link" href="${pathFor(lang,r)}">${escape(v.titulo)}</a></h3><p>${escape(v.chamada)}</p>
-    <div class="meta">${date(r.data,lang)}<span class="line">${t('Ler resenha','Read review')} <span aria-hidden="true">→</span></span></div></div>
-    ${stub(r.ano)}</article>`;
+    <div class="meta">${date(r.data,lang)}<span>${duration(v)}</span><span class="line">${t('Ler resenha','Read review')} <span aria-hidden="true">→</span></span></div></div>
+    ${stub(String(i+1).padStart(2,'0'))}</article>`;
  }).join('');
  const listing=posts.length?`${posts.length>1?`<div hidden id="lookup"><label for="search">${t('Buscar por filme ou título','Search films and reviews')}</label><input id="search" type="search" autocomplete="off"><p id="empty" role="status" hidden>${t('Nenhuma resenha encontrada.','No reviews found.')}</p></div>`:''}<div class="reviews">${cards}</div>`:
  `<div class="ticket">
@@ -96,15 +100,17 @@ export function cover(lang,all,index){
  </div>`;
  return shell({lang,kind:'home',url:home(lang),alternate:home(other),title,desc,content,index:index&&posts.length>0});
 }
-export function review(lang,r,index){
+export function review(lang,r,index,all=[]){
  const t=say(lang),v=r.edicoes[lang],alt=t('en','pt-BR');
+ const related=forLanguage(all,lang).find(x=>x.edicoes[lang].slug!==v.slug&&x.edicoes[lang].filme===v.filme);
+ const next=related?`<aside class="double"><span class="tag">${t('Na mesma sessão','Double feature')}</span><a href="${pathFor(lang,related)}">${escape(related.edicoes[lang].titulo)} <span aria-hidden="true">→</span></a></aside>`:'';
  const reveal=v.spoilers||v.eSe?`<details class="spoilers">
  <summary>${t('Continuar com spoilers','Continue with spoilers')}</summary>
- <div>${v.spoilers?paras(v.spoilers):''}${v.eSe?`<h2>${t('E se…?','What if…?')}</h2>${paras(v.eSe)}`:''}</div></details>`:'';
- const content=`<article class="reader"><span class="tag">${escape(v.filme)} · ${r.ano}</span>
+ <div data-nosnippet>${v.spoilers?paras(v.spoilers):''}${v.eSe?`<h2 class="alternate">${t('E se…?','What if…?')}</h2>${paras(v.eSe)}`:''}</div></details>`:'';
+ const content=`<article class="reader feature"><span class="tag">${escape(v.filme)} · ${r.ano}</span>
  <h1>${escape(v.titulo)}</h1><p class="lead">${escape(v.chamada)}</p>
- <div class="meta"><a href="${about(lang)}">${author}</a>${date(r.data,lang)}</div>
- <section><h2>${t('Sem spoilers','Spoiler-free')}</h2>${paras(v.texto)}</section>${reveal}
+ <div class="meta"><a href="${about(lang)}">${author}</a>${date(r.data,lang)}<span>${duration(v)}</span></div>
+ <section><h2>${t('Sem spoilers','Spoiler-free')}</h2>${paras(v.texto)}</section>${reveal}${next}
  <div class="end"><a href="${home(lang)}#resenhas">← ${t('Todas as resenhas','All reviews')}</a>
  <a href="${about(lang)}#contato">${t('Enviar uma correção','Suggest a correction')}</a></div></article>`;
  return shell({lang,kind:'review',url:pathFor(lang,r),alternate:r.edicoes[alt]?pathFor(alt,r):null,title:v.titulo,desc:v.chamada,content,index,article:r});

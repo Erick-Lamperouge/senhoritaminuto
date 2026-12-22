@@ -1,4 +1,195 @@
 {
-  "indexar": false,
-  "resenhas": []
+  "indexar": true,
+  "resenhas": [
+    {
+      "ano": 2026,
+      "data": "2026-12-22",
+      "edicoes": {
+        "pt-BR": {
+          "slug": "thor-forca-de-odin-vingadores-doomsday",
+          "filme": "Vingadores: Doutor Destino",
+          "titulo": "A Força de Odin só mudou a cor do raio do Thor?",
+          "chamada": "Fui ver Vingadores: Doutor Destino pra saber como Thor ia enfrentar o vilão. Saí do cinema pensando numa menina com um coelho de pelúcia.",
+          "texto": [
+            "— Tu viu alguma coisa da Força de Odin? Fala a verdade.",
+            "— O raio amarelo.",
+            "Fui eu que dei essa resposta. E, pelo tamanho da confusão que ela arrumou, era melhor eu ter ficado calado.",
+            "Agora, me diga uma coisa. Se tu me perguntar o que Thor faz em Amor e Trovão quando se vê cercado de menino, eu sei explicar direitinho. Ele empresta o poder dele às crianças. Uma delas, armada com um coelho de pelúcia, desce a porrada nos monstros.",
+            "Eu gosto demais dessa ideia. A menina podia ter ganhado uma espadinha, um martelinho, qualquer coisa. Mas ela já tinha o coelho. Então pronto, vai com o coelho mesmo.",
+            "Pois eu passei um pedaço de Doomsday esperando que Thor aprontasse alguma que me fizesse rir de nervoso e falar alto, como a gente faz quando esquece que tem mais gente no cinema.",
+            "— E agora, meu amigo? Tu vai fazer o quê com esse homem?"
+          ],
+          "spoilers": [
+            "Quem me deu esse gosto foi a Sue Storm.",
+            "Quando Sue começa a sufocar o Doutor Destino com o campo de força, eu acreditei que ela ia matar o homem. Ainda pensei que, se as bruxas demorassem mais um pouquinho, o filme acabava ali mesmo.",
+            "É um negócio curioso. Pra eu entender o perigo que o Destino corria, bastou ver o ar faltando. Já com Thor, eu estava fazendo conta. Se ele recebeu a Força de Odin, se a Rompe-Tormentas abre a Bifrost, se a gente já viu aquela ponte arrancar a cabeça de um dragão em Ragnarok… quanto tempo mais ele vai passar batendo na bexiga daquela máscara?",
+            "E olhe que eu vi Thor carregar o Mjölnir pra Steve, botar o Destino no chão e arrancar à força uma máscara que até Magneto teve dificuldade de tirar. Retiro, portanto, a injustiça que cometi com o raio amarelo.",
+            "Agora, o que eu queria tirar mesmo era a mão do Thor da cara do homem e botar em cima das mãos dele. Criatura, é dali que sai a desgraça da magia!",
+            "E aí veio a discussão.",
+            "— Depois do que aconteceu com Thanos, tu acha que Thor ia dar outra chance? Com uma filha esperando por ele em casa?",
+            "— É, ele deveria ter acabado logo com aquilo.",
+            "— Deveria, não. Ele ia!",
+            "É verdade que dessa vez ele mirou na cabeça. E eu compro aquele segundo de hesitação quando aparece o rosto de Tony Stark. O meu problema é o tempo todo que o filme gastou até chegar a esse segundo. A certa altura, eu já estava mais curioso pra ver quem havia debaixo da máscara do que preocupado com quem ia ganhar a briga.",
+            "O Homem-Formiga morreu e eu fiquei comovido. Ia até dizer que eu nem gostava tanto dele. Mentira, eu gosto de Scott. Thor morreu e eu fiquei foi com raiva. Tinha acabado de vê-lo se apoiar no machado, lembrando da promessa de voltar pra casa, e já estava refazendo a luta todinha na cabeça.",
+            "Nerfaram meu herói! E olhe que eu costumava sair de filme dos Vingadores querendo ver de novo. Dessa vez achei tão medíocre a despedida que perdi a vontade.",
+            "Aí o Destino pega a Rompe-Tormentas ensanguentada e sobe a escada usando o machado de Thor como bengala.",
+            "Pronto. Era aí."
+          ],
+          "eSe": [
+            "E se Thor tivesse encantado o machado antes de morrer?",
+            "Eu deixava o Destino subir o primeiro degrau. Na hora em que ele batesse o cabo da Rompe-Tormentas no segundo, abria a Bifrost. Bem debaixo dos pés dele.",
+            "Do outro lado da ponte, a Terra se acabando. De repente, no meio da zoada, quem tinha caído ouvia a voz de Thor.",
+            "— Ergam-se.",
+            "Menino, eu queria a minha cena de Solo Leveling. E, já que sou eu que estou inventando, todo mundo que se levantasse ia atravessar aquela ponte com o poder de Thor. Igualzinho aos meninos de Amor e Trovão.",
+            "Quem estivesse segurando uma arma, ótimo. Quem estivesse com um pedaço de concreto na mão, ia com o pedaço de concreto mesmo.",
+            "Na minha sessão, o Doutor Destino ia ter que se teletransportar dali às pressas. Ia chegar lá em cima sem a bengala, olhar pra escada e esperar um pouquinho pra ver se vinha mais alguém.",
+            "Eu queria esse pouquinho.",
+            "Agora, se tu me perguntar de que cor era o raio que saía do coelho, eu não faço a menor ideia."
+          ]
+        },
+        "en": {
+          "slug": "thor-odinforce-avengers-doomsday",
+          "filme": "Avengers: Doomsday",
+          "titulo": "Did the Odinforce just turn Thor’s lightning yellow?",
+          "chamada": "I went to see Avengers: Doomsday to find out how Thor would take on Doctor Doom. I walked out thinking about a little girl with a stuffed bunny.",
+          "texto": [
+            "— Be honest. What did you actually see the Odinforce do?",
+            "— Yellow lightning.",
+            "That was my answer. Judging by the argument it started, I’d have been better off keeping my mouth shut.",
+            "Now, ask me what Thor does in Love and Thunder when he finds himself surrounded by kids. I can tell you exactly. He lends them his powers. One little girl proceeds to beat the daylights out of a bunch of monsters with a stuffed bunny.",
+            "I love that. They could’ve given her a little sword, a tiny hammer, anything. But she already had the bunny. All right, then. The bunny it is.",
+            "I spent a good chunk of Doomsday waiting for Thor to pull something like that. Something that would make me laugh nervously and say out loud, the way you do when you forget there are other people in the theater,",
+            "— Well, buddy? What are you gonna do about him now?"
+          ],
+          "spoilers": [
+            "Sue Storm gave me that moment.",
+            "When Sue starts choking Doctor Doom with her force field, I believe she’s going to kill him. I actually thought, give those witches another few seconds to get here and we can all go home early.",
+            "Funny how that works. All it took for me to fear for Doom’s life was the sight of him gasping for air. With Thor, I was doing math. If he’s got the Odinforce, if Stormbreaker can summon the Bifrost, if we’ve already seen that bridge take a dragon’s head clean off in Ragnarok… how much longer is he going to keep banging away at that damn mask?",
+            "And yes, I saw Thor charge up Mjolnir for Steve, knock Doom to the ground and rip off a mask even Magneto had trouble removing. I owe the yellow lightning an apology.",
+            "What I really wanted was to reach into the screen, take Thor’s hand off the man’s face and put it on his hands. Buddy, that’s where the damn magic comes from!",
+            "Which brings us to the argument.",
+            "— After Thanos, you think Thor would give anybody a second chance? With his little girl waiting for him back home?",
+            "— Sure, he should’ve finished the job right away.",
+            "— Should’ve? He would’ve!",
+            "This time, he did go for the head. And I buy that split second of hesitation when he sees Tony Stark’s face. It’s all the time the movie spent getting to that second that bothers me. At some point I became more curious about who was under the mask than about who was going to win the fight.",
+            "Ant-Man died and it got to me. I was about to say I never even liked him that much. That’s a lie. I like Scott. Thor died and I was mad. He’d barely had time to lean on his axe and remember his promise to come home, and I was already replaying the entire fight in my head.",
+            "They nerfed my guy! I used to leave an Avengers movie wanting to see it all over again. This time, that lousy send-off killed the urge.",
+            "Then Doom picks up the bloodied Stormbreaker and heads up the stairs, using Thor’s axe as a walking stick.",
+            "Right there. That’s the moment."
+          ],
+          "eSe": [
+            "What if Thor had put an enchantment on the axe before he died?",
+            "I’d let Doom take the first step. The second the handle of Stormbreaker tapped the next one, the Bifrost would open. Right under his feet.",
+            "On the other side of the bridge, the Earth is coming apart. Suddenly, above the racket, everyone who’s fallen hears Thor’s voice.",
+            "— Arise.",
+            "Look, I wanted my Solo Leveling moment. And since I’m making this up, everyone who gets back up gets to cross that bridge with the power of Thor. Just like the kids in Love and Thunder.",
+            "If you’ve got a weapon, great. If all you’ve got is a chunk of concrete, the chunk of concrete will do just fine.",
+            "In my cut, Doctor Doom has to teleport out of there in a hurry. He makes it to the top without his walking stick, looks back down the stairs and waits a beat to see if anyone else is coming.",
+            "That’s the beat I wanted.",
+            "Now, if you ask me what color the lightning coming out of the bunny was, I couldn’t tell you."
+          ]
+        }
+      },
+      "aprovada": true
+    },
+    {
+      "ano": 2026,
+      "data": "2026-12-22",
+      "edicoes": {
+        "pt-BR": {
+          "slug": "e-se-loki-fosse-herdeiro-de-asgard",
+          "filme": "Vingadores: Doutor Destino",
+          "titulo": "E se Odin tivesse escolhido Loki para o trono de Asgard?",
+          "chamada": "Doomsday me fez voltar a uma conversa de Thor com o pai. Passei anos achando graça no fim daquela cena. Dessa vez, deu foi pena de Loki.",
+          "texto": [
+            "— E tu acha que o herdeiro de Asgard tinha que ter sido quem?",
+            "— Loki! E tu tem dúvida disso, é?",
+            "— Eu queria escutar de você.",
+            "Pois pronto, escutou. Agora me deixe explicar antes que apareça alguém com as imagens de Nova York.",
+            "Eu estava discutindo a Força de Odin em Vingadores: Doutor Destino quando me dei conta de que, pra defender o poder do homem, eu estava fazendo uma propaganda danada da competência dele como rei. Aí fui tentar defender a competência de Odin como pai.",
+            "Acabou a propaganda.",
+            "O sujeito passou uma vida tomando conta de nove reinos e, na hora de passar o bastão dentro de casa, conseguiu arrumar confusão com os três filhos. Com a mais velha, a confusão foi tão grande que ele precisou mandar pintar o teto.",
+            "Daqui em diante, vou falar dos filmes do Thor, do fim da segunda temporada de Loki e de uma cena de Doomsday."
+          ],
+          "spoilers": [
+            "Eu queria ter visto a cara de quem recebeu a encomenda daquela pintura.",
+            "Em Thor: Ragnarok, Hela derruba a camada bonita do teto do palácio e lá estão ela e Odin, juntos, conquistando o que depois o pai ia chamar de paz. Quando resolveu que já tinha terra suficiente, Odin quis parar. A filha, que aprendeu o ofício com ele, quis continuar.",
+            "Eu não entregava Asgard a Hela nem amarrado. Mas também não sei com que cara Odin ia sentar com aquela mulher pra explicar que invadir o reino dos outros era feio.",
+            "E Thor? Eu ia jurar que Thor nunca quis o trono. Aí me lembrei do tamanho do sorriso da criatura entrando pra própria coroação no primeiro filme. Quis, e muito. A graça é que, quando ele finalmente aprende o que custa governar, perde a vontade.",
+            "É aí que eu sempre volto a Thor: O Mundo Sombrio.",
+            "Thor está diante do pai, recusando a coroa. Acredita que o irmão morreu. E, sem precisar agradar a Loki, sem pedir favor nenhum a ele, admite que o irmão entendia de governar de um jeito que ele próprio jamais entenderia.",
+            "Thor vai embora. O rosto de Odin desaparece. Quem estava sentado ali, ouvindo tudo, era Loki.",
+            "Na primeira vez, eu ri porque o miserável tinha enganado todo mundo de novo. Hoje fico olhando pra porta por onde Thor saiu. Rapaz, volte aqui. Diga de novo. Olhando pra ele.",
+            "Loki cresceu ouvindo que era filho de Odin. Depois descobriu que era filho de Laufey, rei dos gigantes de gelo, e que o pai que o criou sabia disso o tempo inteiro. Eu fico imaginando Loki repassando, uma por uma, todas as vezes em que Odin escolheu Thor. E se a disputa que ele passou a vida tentando ganhar já estivesse resolvida desde o dia em que nasceu?",
+            "Isso dá a ele o direito de invadir Nova York? Diga aí a um nova-iorquino que o problema era falta de atenção em casa, pra tu ver a resposta.",
+            "Mas aí a Marvel foi lá e fez uma experiência danada de interessante com o Loki que escapou de Nova York. Deu tempo a ele. Tempo pra ter amigos, pra ter medo de perdê-los e pra tentar, uma vez atrás da outra, encontrar uma saída que deixasse todo mundo junto.",
+            "No fim da segunda temporada, ele segura as linhas do tempo com as próprias mãos. Conseguiu um trono. Agora procure uma pessoa do lado dele.",
+            "É por isso que eu escolheria Loki. Ele passou a vida querendo ser escolhido e, na hora em que finalmente pôde decidir a vida de todo mundo, deu aos outros o direito de escolher. Até de ir embora.",
+            "Quando Thor e Steve chegam ao fim do tempo em Doomsday e encontram Loki morto, eu só conseguia pensar na quantidade de conversa que esses dois irmãos me ficaram devendo."
+          ],
+          "eSe": [
+            "E se o verdadeiro Odin tivesse voltado a Asgard a tempo de ouvir aquela conversa?",
+            "Na minha versão, Thor já está de costas quando escuta o pai mandá-lo voltar. Só que a voz vem da porta.",
+            "Agora tem um Odin em pé e outro sentado. Eu pagava o ingresso de novo só pra ver a cara de Thor olhando de um pro outro.",
+            "Antes que alguém saque uma arma, o Odin da porta pede ao outro que, por gentileza, saia do lugar dele.",
+            "Loki desfaz o disfarce. Já vai descendo os degraus quando o pai o segura pelo braço, tira a própria coroa e entrega a ele.",
+            "— Quando eu me for, é tu quem vai governar Asgard.",
+            "Eu deixava o silêncio durar até Loki desconfiar de que o irmão estava calado demais.",
+            "— E tu, Thor? Acha mesmo que devia ser eu?",
+            "— Acabei de dizer a nosso pai. Tu não estava aí, sentado no lugar dele?",
+            "— Estava.",
+            "— E pra que tu está me perguntando?",
+            "— Eu queria escutar de você. Olhando pra mim."
+          ]
+        },
+        "en": {
+          "slug": "what-if-odin-chose-loki-to-rule-asgard",
+          "filme": "Avengers: Doomsday",
+          "titulo": "What if Odin had chosen Loki to rule Asgard?",
+          "chamada": "Doomsday sent me back to a conversation between Thor and his father. The ending used to crack me up. This time, I felt sorry for Loki.",
+          "texto": [
+            "— So who do you think should’ve been heir to the throne of Asgard?",
+            "— Loki! Do you even have to ask?",
+            "— I wanted to hear it from you.",
+            "Well, there you go. Now let me explain before someone pulls up the footage from New York.",
+            "I was in the middle of an argument about the Odinforce in Avengers: Doomsday when I realized that, in trying to make a case for how powerful Odin was, I’d put together a pretty impressive sales pitch for Odin the king. Then I tried to do the same for Odin the father.",
+            "That was a short pitch.",
+            "The man spent a lifetime looking after nine realms and still managed to make a mess of the succession with all three of his children. Things got so bad with his eldest that he had to get the ceiling repainted.",
+            "From here on, I’ll get into the Thor movies, the end of Loki’s second season and a scene in Doomsday."
+          ],
+          "spoilers": [
+            "I’d love to have seen the painter’s face when that commission came in.",
+            "In Thor: Ragnarok, Hela tears down the pretty top layer of the palace ceiling and there they are, father and daughter, side by side, conquering what Odin would later call peace. Once he decided he had enough land, Odin wanted to stop. His daughter, who’d learned the trade from him, wanted to keep going.",
+            "I wouldn’t put Hela in charge of Asgard if you paid me. But how was Odin going to sit that woman down and tell her it’s rude to invade other people’s kingdoms?",
+            "And Thor? I was ready to swear Thor never wanted the throne. Then I remembered the size of that grin as he walked into his own coronation in the first movie. He wanted it all right. By the time he finally learns what ruling costs, he’s lost the appetite for it.",
+            "Which brings me back, every time, to Thor: The Dark World.",
+            "Thor stands before his father, turning down the crown. He believes his brother is dead. With no need to flatter Loki, with no favors left to ask of him, Thor admits that his brother understood what it meant to rule in a way he never will.",
+            "Thor walks out. Odin’s face dissolves. Loki was sitting there listening the whole time.",
+            "The first time, I laughed because the little bastard had fooled everyone again. Now I find myself staring at the door Thor just walked through. Get back in here. Say it again. Look him in the eye this time.",
+            "Loki grew up being told he was Odin’s son. Then he found out he was the son of Laufey, king of the Frost Giants, and the father who raised him had known all along. I picture him replaying every time Odin picked Thor over him. What if the contest he’d spent his whole life trying to win had been decided the day he was born?",
+            "Does that give him the right to invade New York? Try telling a New Yorker the poor boy didn’t get enough attention at home. See how that goes.",
+            "Then Marvel tried something interesting with the Loki who escaped from New York. They gave him time. Time to make friends, to be afraid of losing them and to try, over and over, to find a way to keep everyone together.",
+            "At the end of season two, he holds the timelines in his own hands. He finally has a throne. Now try to find a single person sitting beside him.",
+            "That’s why I’d pick Loki. He spent his whole life wanting to be chosen. And when he finally had the power to decide everyone’s fate, he gave them the freedom to choose. Even to leave.",
+            "When Thor and Steve reach the end of time in Doomsday and find Loki dead, all I can think about is how many conversations those brothers still owe me."
+          ],
+          "eSe": [
+            "What if the real Odin had made it back to Asgard in time to hear that conversation?",
+            "In my version, Thor has already turned his back when he hears his father calling him back. Only the voice is coming from the doorway.",
+            "Now there’s an Odin standing up and an Odin sitting down. I’d buy another ticket just to watch Thor look from one to the other.",
+            "Before anyone can draw a weapon, the Odin at the door asks the other one if he’d kindly get out of his seat.",
+            "Loki drops the disguise. He’s already heading down the steps when his father takes him by the arm, removes his own crown and hands it to him.",
+            "— When I’m gone, you’ll rule Asgard.",
+            "I’d let the silence hang just long enough for Loki to get suspicious about how quiet his brother’s being.",
+            "— What about you, Thor? Do you really think it should be me?",
+            "— I just told Father. Weren’t you sitting right there in his seat?",
+            "— I was.",
+            "— So why are you asking?",
+            "— I wanted to hear it from you. With you looking at me."
+          ]
+        }
+      },
+      "aprovada": true
+    }
+  ]
 }
