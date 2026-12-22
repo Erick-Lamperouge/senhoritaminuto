@@ -86,6 +86,7 @@ check('portal source protection',()=>{
   "util/assets/calculadora.js",
   "util/assets/unidades.js",
   "util/assets/sorteio.js",
+  "util/bingo.py", "util/assets/bingo-engine.js", "util/assets/bingo.js", "util/assets/bingo.css", "util/assets/art/bingo.svg",
   "util/assets/foto.js",
   "util/assets/midia.js",
   "util/assets/everyday.js",
@@ -217,9 +218,9 @@ check('share links and scoped instructions',()=>{
    if(html.includes('data-page="converter"'))assert.doesNotMatch(html,/moeda|currency|calculadora|calculator/i,file);
  }
 });
-check('twenty-two utilities share a complete public index and local scripts',()=>{
+check('twenty-three utilities share a complete public index and local scripts',()=>{
  const tools=Object.entries(JSON.parse(text('util/catalog.json')));
- assert.equal(tools.length,22);
+ assert.equal(tools.length,23);
  const map=text('dist/util/sitemap.xml');
  for(const [lang,prefix] of [['pt-BR','/util/'],['en','/util/en/']]){
    const home=text('dist'+prefix+'index.html');

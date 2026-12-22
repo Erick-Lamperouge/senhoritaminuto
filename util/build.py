@@ -5,9 +5,10 @@ from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
 from extras import extra_tools
-import studio
+import studio, bingo
 from suite import make_tools, new_keys, copy_media
 new_keys.update(studio.MODULES)
+new_keys.add('bingo')
 src=Path(__file__).resolve().parent
 root=src.parent
 dist=root/'dist'
@@ -78,9 +79,11 @@ def page(k,content,title,desc):
     media_permissions=" 'wasm-unsafe-eval'" if media or k in studio.WASM else ''
     local_media="media-src 'self' blob:;" if media else ''
     extra_css='<link rel="stylesheet" href="/util/suite.css">' if k in new_keys else ''
+    if k=='bingo': extra_css+='<link rel="stylesheet" href="/util/bingo.css">'
     if k=='relogio': extra_css+='<link rel="stylesheet" href="/util/relogio.css">'
     if k in studio.MODULES: extra_css+='<link rel="stylesheet" href="/util/studio.css">'
     scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
+    if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo']
     if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
@@ -357,6 +360,7 @@ for en in (0,1):
         tool(key,form,guide)
     for key,form,guide in studio.tools(t):
         tool(key,form,guide)
+    tool('bingo',*bingo.game(t))
     donate()
     for key in catalog:
         if not (out/paths[key][en]/'index.html').is_file():
@@ -365,6 +369,7 @@ if policy['indexing']:
     # Publication date of significant edits, independent of daily builds.
     changed=dict.fromkeys(['home',*catalog],'2026-12-20')
     changed.update(dict.fromkeys(['home','relogio','foto',*studio.MODULES],'2026-12-21'))
+    changed.update(dict.fromkeys(['home','bingo'],'2026-12-22'))
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

@@ -34,7 +34,7 @@ test('document conversion escapes XML, rejects invalid ZIP and checks PDF page b
  for(const p of ['0','2-1','3-100','','99999999'])if(p)assert.throws(()=>FilesLocal.parsePages(p,5));
 });
 test('tools avoid trackers and remote processing',()=>{
- for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert','midia','relogio','calculadora','unidades','foto','sorteio','studio','recorte','recorte-worker','paginas','imagens','leitura']){
+ for(const name of ['site','everyday','viagem','conta','precos','energia','calc','formats','word','sheets','documents','convert','midia','relogio','calculadora','unidades','foto','sorteio','bingo','bingo-engine','studio','recorte','recorte-worker','paginas','imagens','leitura']){
   const js=file(name+'.js');
   assert.doesNotMatch(js,/navigator\.sendBeacon|XMLHttpRequest|adsbygoogle|googlesyndication|innerHTML|window\.open\(/);
   if(name!=='viagem')assert.doesNotMatch(js,/\bfetch\(/);
@@ -174,4 +174,61 @@ test('draws support sparse ranges, selection without replacement and repeated it
  }
  assert.deepEqual([...drawIndexes(1,3,false,()=>0)],[0,0,0]);
  assert.throws(()=>drawIndexes(5,6,true));assert.throws(()=>drawIndexes(0,1,true));
+});
+
+const bingo=runInNewContext(file('sorteio.js').split('function startDraw')[0]+file('bingo-engine.js')+'\nBingoModel',{crypto});
+const bingoConfig={theme:'natal',seed:'6ec7678e452fde88aeb12591da97ab12',max:75,rows:5,count:100,free:false,rule:'line'};
+test('bingo counts distinct sets exactly, even when the pack takes the entire range',()=>{
+ assert.equal(bingo.combinations(50,25),126410606437752n);
+ assert.equal(bingo.combinations(99,25),181889452290252840761628n);
+ assert.equal(bingo.combinations(24,25),0n);
+ assert.equal(bingo.limit({...bingoConfig,max:25}),1);
+ for(const rows of [3,4,5]){
+   for(const free of (rows===5?[false,true]:[false])){
+     const k=rows*5-Number(free);
+     for(const [max,count] of [[k,1],[k+1,k+1],[50,100],[99,100],[200,100]]){
+       const c={...bingoConfig,rows,free,max,count},cards=bingo.pack(c);
+       assert.equal(cards.length,count);
+       assert.equal(new Set(cards.map(card=>[...card].sort((a,b)=>a-b).join(','))).size,count);
+       for(const card of cards){
+         assert.equal(card.length,rows*5);
+         assert.equal(card[12]===0,free);
+         assert.equal(new Set(card).size,card.length);
+         assert.ok(card.every(n=>n>=Number(!free)&&n<=max));
+       }
+     }
+   }
+ }
+});
+test('bingo invitations reproduce the pack, excluding calls and player marks',()=>{
+ const c={...bingoConfig,seed:bingo.seed()};
+ const shared=bingo.invite(c),privateCard=bingo.invite(c,92);
+ assert.equal(bingo.read(shared).id,0);
+ assert.equal(bingo.read(privateCard).id,92);
+ assert.deepEqual(bingo.pack(bingo.read(privateCard).c),bingo.pack(c));
+ assert.equal(bingo.invite({...c,called:[1,2],marks:[4,5]}),shared);
+ for(const bad of [shared+'x',shared+'.',shared.replace('natal','unknown'),shared.replace('.5.0.75.', '.4.1.75.'),shared.replace('.0.75.', '.0.201.'),shared.replace('line','bad'),privateCard.replace('.92','.101'),'#b1.','',null])assert.equal(bingo.read(bad),null);
+ for(const bad of [{rows:6},{max:23},{max:33.1},{count:101},{count:0},{rows:4,free:true},{max:25,count:2},{seed:'1'}])assert.throws(()=>bingo.pack({...c,...bad}));
+});
+test('bingo draw is independent, without repeats, and all patterns support ties',()=>{
+ const called=new Set();
+ for(let i=0;i<99;i++){
+   const value=bingo.draw(99,called);
+   assert.ok(!called.has(value)&&value>=1&&value<=99);
+   called.add(value);
+ }
+ assert.equal(bingo.draw(99,called),null);
+ const card=Array.from({length:25},(_,i)=>i+1);
+ for(const line of [[1,2,3,4,5],[1,6,11,16,21],[1,7,13,19,25],[5,9,13,17,21]]){
+   assert.ok(bingo.wins(card,new Set(line),'line'));
+   assert.ok(!bingo.wins(card,new Set(line.slice(1)),'line'));
+ }
+ assert.ok(bingo.wins(card,new Set([1,5,21,25]),'corners'));
+ assert.ok(bingo.wins(card,called,'full'));
+ assert.ok(!bingo.wins(card,new Set(card.slice(1)),'full'));
+ assert.ok(!bingo.wins(card.slice(0,15),new Set([1,7,13]),'line'));
+ assert.ok(bingo.wins(card.slice(0,15),new Set([1,6,11]),'line'));
+ card[12]=0;
+ assert.ok(bingo.wins(card,new Set([1,7,19,25]),'line'));
+ assert.ok(bingo.pack(bingoConfig).every(row=>bingo.wins(row,called,'full')));
 });

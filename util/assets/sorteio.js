@@ -62,4 +62,4 @@ function startDraw(){
  };
  el('draw-copy').onclick=()=>copyText(out.textContent,out,notice);
 }
-startDraw();
+if(page==='sorteio')startDraw();
