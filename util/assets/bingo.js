@@ -14,7 +14,7 @@
  let c,active,cards,called,marks,sound=false,audio;
  let localNames=[],heading='',liveRound=0;
  const live=BingoLive.mount({
-   invite:invitation,qr,session:()=>({seed:c.seed,max:c.max,calls:[...called]}),
+   invite:invitation,qr,session:()=>({seed:c.seed,calls:[...called]}),
    update:({round,calls})=>{
      if(round<liveRound||round===liveRound&&calls.length<called.size)return;
      if(liveRound&&liveRound!==round)marks=cards.map(()=>new Set());
@@ -80,10 +80,10 @@
    });
    active=invitation?.id||(Number.isInteger(saved?.active)&&saved.active>0&&saved.active<=c.count?saved.active:guest?0:1);
    liveRound=Number.isSafeInteger(saved?.liveRound)?saved.liveRound:0;
-   called=new Set((!guest||invitation.view)&&Array.isArray(saved?.called)?saved.called.filter(n=>Number.isInteger(n)&&n>=1&&n<=c.max):[]);
+   called=new Set((!guest||invitation.view)&&Array.isArray(saved?.called)?saved.called.filter(n=>M.contains(c,n)):[]);
    marks=cards.map((card,i)=>{
      const stored=saved?.marks?.[i];
-     return new Set(Array.isArray(stored)?stored.filter(n=>n&&card.includes(n)&&(guest||called.has(n))):[]);
+     return new Set(Array.isArray(stored)?stored.filter(n=>M.contains(c,n)&&card.includes(n)&&(guest||called.has(n))):[]);
    });
    $('card').replaceChildren(...options());
    if(guest)$('card').prepend(new Option(t('Escolha a cartela','Choose your card'),'0'));
@@ -106,8 +106,9 @@
    desk.dataset.party=theme;
    for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
    for(const graphic of document.querySelectorAll('.bg-decor use,#bg-preview use'))graphic.setAttribute('href','#fold-'+theme);
-   $('overview').textContent='5 × '+c.rows+' · 1–'+c.max+' · '+c.count+t(' cartelas',' cards');
-   $('summary').textContent=[themeName(),'5 × '+c.rows,'1–'+c.max,c.count+t(c.count===1?' cartela':' cartelas',c.count===1?' card':' cards'),pattern(),c.seed.slice(0,6).toUpperCase()].join(' · ');
+   const quantity=c.count+t(c.count===1?' cartela':' cartelas',c.count===1?' card':' cards');
+   $('overview').textContent='5 × '+c.rows+' · '+M.range(c)+' · '+quantity;
+   $('summary').textContent=[themeName(),'5 × '+c.rows,M.range(c),quantity,pattern(),c.seed.slice(0,6).toUpperCase()].join(' · ');
  }
  for(const b of $('themes').children)b.onclick=()=>{setTheme(b.dataset.theme);save()};
  function choose(id){
@@ -120,14 +121,22 @@
  $('prev').onclick=()=>choose(active===1?c.count:active-1);
  $('next').onclick=()=>choose(active===c.count?1:active+1);
  $('card').onchange=()=>choose(+$('card').value);
+ function letters(config){
+   const bands=M.columns(config);
+   return [...'BINGO'].map((ch,i)=>{
+     const letter=node('strong','bg-letter',ch);
+     if(bands)letter.append(node('small','bg-band',bands[i].label));
+     return letter;
+   });
+ }
  function grid(index){
    const cells=[node('span','bg-star','✦')];
-   for(const ch of 'BINGO')cells.push(node('strong','bg-letter',ch));
+   cells.push(...letters(c));
    cards[index].forEach((n,i)=>{
      const r='ABCDE'[Math.floor(i/5)];
      if(i%5===0)cells.push(node('span','bg-row',r));
-     const cell=node(guest&&n?'button':'span','bg-cell',n||'★');
-     if(!n){
+     const cell=node(guest&&n!==null?'button':'span','bg-cell',n??'★');
+     if(n===null){
        cell.classList.add('bg-free');
        cell.setAttribute('aria-label',t('Centro livre','Free center'));
      }else if(guest){
@@ -200,11 +209,14 @@
  function showCalls(fresh=false){
    if(guest)return;
    const all=[...called],n=all.at(-1);
-   $('ball').textContent=n||'?';
-   $('ball').setAttribute('aria-label',n?t('Sorteado ','Called ')+n:t('Pronto para começar','Ready to start'));
+   $('ball').textContent=n??'?';
+   const bands=M.columns(c);
+   const letter=bands&&n!==undefined?'BINGO'[bands.findIndex(b=>n<b.first+b.length)]:'';
+   if(letter)$('ball').append(node('span','bg-call-letter',letter));
+   $('ball').setAttribute('aria-label',n!==undefined?t('Sorteado ','Called ')+(letter?letter+' ':'')+n:t('Pronto para começar','Ready to start'));
    $('progress').textContent=called.size+' / '+c.max+t(' sorteados',' called');
    const last=all.slice(-6,-1).reverse();
-   $('last').replaceChildren(...Array.from({length:5},(_,i)=>node('span',last[i]?'':'empty',last[i]||'·')));
+   $('last').replaceChildren(...Array.from({length:5},(_,i)=>node('span',last[i]===undefined?'empty':'',last[i]??'·')));
    $('draw').disabled=called.size===c.max;
    $('draw').querySelector('span').textContent=$('draw').disabled?t('Fim do sorteio','Draw complete'):t('Sortear número','Draw number');
    $('again').disabled=!called.size;
@@ -259,15 +271,16 @@
  }
  $('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));chime()};
  $('draw').onclick=()=>{
-   const n=M.draw(c.max,called);
+   const n=M.draw(c,called);
    if(n===null)return;
    called.add(n);save();showCalls(true);chime();live.send();
  };
  $('panel').onclick=$('all-calls').onclick=showPanel;
  function showPanel(){
    $('numbers').replaceChildren(...Array.from({length:c.max},(_,i)=>{
-     const item=node('span',called.has(i+1)?'bg-hit':'',i+1);
-     if(called.has(i+1))item.setAttribute('aria-label',t('Sorteado ','Called ')+(i+1));
+     const n=M.start(c)+i;
+     const item=node('span',called.has(n)?'bg-hit':'',n);
+     if(called.has(n))item.setAttribute('aria-label',t('Sorteado ','Called ')+n);
      return item;
    }));
    $('total').textContent=$('progress').textContent+' · '+(c.max-called.size)+t(' restantes',' left');
@@ -303,12 +316,15 @@
    t('Limpar marcações','Clear marks'),()=>{marks[active-1].clear();stamp();save()});
  function pending(){
    return {...c,rows:+$('rows').value,max:$('max').valueAsNumber,count:$('count').valueAsNumber,
-     rule:$('rule').value,free:$('free').checked};
+     rule:$('rule').value,free:$('free').checked,first:$('organize').checked?+$('start').value:undefined};
  }
  function calculate(){
    $('free').disabled=$('rows').value!=='5';
    if($('free').disabled)$('free').checked=false;
-   const next=pending(),k=M.size(next),possible=M.combinations(next.max,k);
+   const next=pending(),k=M.size(next),possible=M.total(next),ordered=next.first!==undefined;
+   $('order-options').hidden=!ordered;
+   $('max-label').textContent=ordered?t('Total de números','Total numbers'):t('Números de 1 até','Numbers from 1 to');
+   $('ranges').replaceChildren(...(ordered&&possible?letters(next):[]));
    $('rule-note').textContent=next.rule==='full'?t('Marque todos os números.','Mark every number.'):
      next.rule==='corners'?t('Marque os quatro cantos da cartela.','Mark the four corner squares.'):
      next.rows===5?t('Vale uma linha na horizontal, vertical ou diagonal.','Complete a row, column or main diagonal.'):
@@ -318,12 +334,19 @@
    $('count').max=max||100;
    $('possible').textContent=possible?possible.toLocaleString(locale)+
      (possible===1n?t(' cartela possível',' possible card'):t(' cartelas possíveis',' possible cards')):'—';
-   $('compare').replaceChildren(...[...new Set([50,75,90,99,...(possible?[next.max]:[])])].map(n=>{
-     const item=node('div','',M.combinations(n,k).toLocaleString(locale));
-     item.prepend(node('b','','1–'+n));
+   const presets=[...document.querySelectorAll('[data-max]')];
+   for(const b of presets){
+     b.setAttribute('aria-pressed',String(+b.dataset.max===next.max));
+     b.textContent=ordered?b.dataset.max:'1–'+b.dataset.max;
+   }
+   const totals=new Set(presets.map(b=>+b.dataset.max));
+   if(possible)totals.add(next.max);
+   $('compare').replaceChildren(...[...totals].map(n=>{
+     const sample={...next,max:n};
+     const item=node('div','',M.total(sample).toLocaleString(locale));
+     item.prepend(node('b','',M.range(sample)));
      return item;
    }));
-   for(const b of document.querySelectorAll('[data-max]'))b.setAttribute('aria-pressed',String(+b.dataset.max===next.max));
    $('invalid').textContent=!possible?t('Escolha um número inteiro de ','Enter a whole number from ')+k+t(' a 200.',' to 200.'):
      !M.valid(next)?(max===1?t('Com essa faixa só cabe 1 cartela.','Only 1 card is possible for this range.'):
      t('Escolha de 1 a ','Choose 1 to ')+max+t(' cartelas por rodada.',' cards per round.')):'';
@@ -332,6 +355,8 @@
  $('settings').onclick=()=>{
    for(const name of ['rows','rule','max','count'])$(name).value=c[name];
    $('free').checked=c.free;
+   $('organize').checked=c.first!==undefined;
+   $('start').value=c.first??0;
    calculate();$('setup').showModal();
  };
  $('setup').oninput=calculate;
@@ -387,6 +412,6 @@
  start(invitation?.c||saved?.c||{theme:defaultTheme(),seed:M.seed(),max:75,rows:5,count:30,free:false,rule:'line'},saved);
  live.init();
  window.addEventListener('hashchange',e=>{
-   if([e.newURL,e.oldURL].some(url=>new URL(url).hash.startsWith('#b1.')))location.reload();
+   if([e.newURL,e.oldURL].some(url=>/^#b[12]\./.test(new URL(url).hash)))location.reload();
  });
 })();

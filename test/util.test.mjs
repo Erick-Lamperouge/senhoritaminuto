@@ -192,13 +192,82 @@ test('bingo counts distinct sets exactly, even when the pack takes the entire ra
        assert.equal(new Set(cards.map(card=>[...card].sort((a,b)=>a-b).join(','))).size,count);
        for(const card of cards){
          assert.equal(card.length,rows*5);
-         assert.equal(card[12]===0,free);
+         assert.equal(card[12]===null,free);
          assert.equal(new Set(card).size,card.length);
-         assert.ok(card.every(n=>n>=Number(!free)&&n<=max));
+         assert.ok(card.every(n=>n===null||n>=1&&n<=max));
        }
      }
    }
  }
+});
+test('bingo columns cover the pool once and produce distinct, sorted cards',()=>{
+ const c={...bingoConfig,first:0,max:50};
+ const ranges=config=>Array.from(bingo.columns(config),b=>b.label);
+ assert.deepEqual(ranges(c),['0–9','10–19','20–29','30–39','40–49']);
+ assert.deepEqual(ranges({...c,max:100}),['0–19','20–39','40–59','60–79','80–99']);
+ assert.deepEqual(ranges({...c,max:99,first:1}),['1–20','21–40','41–60','61–80','81–99']);
+ assert.equal(bingo.total(c),252n**5n);
+ assert.equal(bingo.total({...c,max:100}),15504n**5n);
+ assert.equal(bingo.total({...c,max:99}),15504n**4n*11628n);
+ assert.equal(bingo.total({...c,free:true}),252n**4n*210n);
+ assert.equal(bingo.total({...c,max:24}),0n);
+ assert.equal(bingo.total({...c,max:24,free:true}),1n);
+ assert.equal(bingo.limit({...c,max:26}),6);
+ assert.throws(()=>bingo.pack({...c,max:26,count:7}));
+ for(const first of [0,1])for(const rows of [3,4,5])for(const free of rows===5?[false,true]:[false]){
+   const min=5*rows-Number(free);
+   for(const max of [min,min+1,min+2,50,72,99,100,200]){
+     const config={...c,first,rows,free,max};
+     config.count=bingo.limit(config);
+     const bands=bingo.columns(config),cards=bingo.pack(config);
+     assert.equal(new Set(cards.map(card=>card.join(','))).size,config.count);
+     let next=first;
+     bands.forEach(({first:lo,length},i)=>{
+       assert.equal(lo,next);
+       next+=length;
+       assert.ok(length===Math.floor(max/5)||length===Math.ceil(max/5));
+       for(const card of cards){
+         const col=card.filter((n,j)=>j%5===i&&n!==null);
+         assert.equal(card.length,5*rows);
+         assert.equal(card[12]===null,free);
+         assert.equal(col.length,rows-Number(i===2&&free));
+         assert.ok(col.every((n,j)=>n>=lo&&n<next&&(!j||n>col[j-1])));
+       }
+     });
+     assert.equal(next,first+max);
+   }
+ }
+});
+test('zero is a normal bingo call, including on a card with a free center',()=>{
+ const c={...bingoConfig,first:0,max:24,free:true,count:1};
+ const [card]=bingo.pack(c),called=new Set();
+ assert.deepEqual(Array.from(card),[0,5,10,14,19,1,6,11,15,20,2,7,null,16,21,3,8,12,17,22,4,9,13,18,23]);
+ assert.ok(!bingo.wins(card,new Set([1,2,3,4]),'line'));
+ assert.ok(bingo.wins(card,new Set([0,1,2,3,4]),'line'));
+ assert.ok(bingo.wins(card,new Set([10,11,12,13]),'line'));
+ assert.ok(!bingo.wins(card,new Set([4,19,23]),'corners'));
+ assert.ok(bingo.wins(card,new Set([0,4,19,23]),'corners'));
+ for(let n=0;n<24;n++){
+   assert.equal(bingo.draw(c,called,()=>0),n);
+   called.add(n);
+ }
+ assert.equal(bingo.draw(c,called),null);
+ assert.ok(bingo.wins(card,called,'full'));
+ called.delete(0);
+ assert.ok(!bingo.wins(card,called,'full'));
+ assert.equal(bingo.draw(c,called),0);
+});
+test('bingo invitations preserve mixed layouts and specify the starting number for ordered cards',()=>{
+ const legacy='#b1.6ec7678e452fde88aeb12591da97ab12.natal.5.1.75.1.line.1';
+ assert.deepEqual(Array.from(bingo.pack(bingo.read(legacy).c)[0]),[70,27,2,6,65,32,41,52,19,38,34,12,null,66,69,14,50,44,37,17,15,51,25,39,9]);
+ for(const first of [0,1]){
+   const c={...bingoConfig,first,max:100,free:true},link=bingo.invite(c,13);
+   assert.ok(link.startsWith('#b2.'));
+   assert.equal(bingo.read(link).id,13);
+   assert.deepEqual(bingo.pack(bingo.read(link).c),bingo.pack(c));
+   for(const bad of [link.slice(0,-2),link+'x',link.slice(0,-1)+'2',link.replace('#b2','#b1'),link+'.0'])assert.equal(bingo.read(bad),null);
+ }
+ for(const first of [-1,2,'0',null])assert.throws(()=>bingo.pack({...bingoConfig,first}));
 });
 test('bingo invitations reproduce the pack, excluding calls and player marks',()=>{
  const c={...bingoConfig,seed:bingo.seed()};
@@ -213,11 +282,11 @@ test('bingo invitations reproduce the pack, excluding calls and player marks',()
 test('bingo draw is independent, without repeats, and all patterns support ties',()=>{
  const called=new Set();
  for(let i=0;i<99;i++){
-   const value=bingo.draw(99,called);
+   const value=bingo.draw({max:99},called);
    assert.ok(!called.has(value)&&value>=1&&value<=99);
    called.add(value);
  }
- assert.equal(bingo.draw(99,called),null);
+ assert.equal(bingo.draw({max:99},called),null);
  const card=Array.from({length:25},(_,i)=>i+1);
  for(const line of [[1,2,3,4,5],[1,6,11,16,21],[1,7,13,19,25],[5,9,13,17,21]]){
    assert.ok(bingo.wins(card,new Set(line),'line'));
@@ -228,7 +297,7 @@ test('bingo draw is independent, without repeats, and all patterns support ties'
  assert.ok(!bingo.wins(card,new Set(card.slice(1)),'full'));
  assert.ok(!bingo.wins(card.slice(0,15),new Set([1,7,13]),'line'));
  assert.ok(bingo.wins(card.slice(0,15),new Set([1,6,11]),'line'));
- card[12]=0;
+ card[12]=null;
  assert.ok(bingo.wins(card,new Set([1,7,19,25]),'line'));
  assert.ok(bingo.pack(bingoConfig).every(row=>bingo.wins(row,called,'full')));
 });
