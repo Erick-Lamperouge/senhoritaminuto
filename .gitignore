@@ -31,3 +31,13 @@ id_ed25519
 *.sqlite
 *.sqlite3
 *.db
+
+# Local credentials, configuration and archives
+.vercel/
+.neon/
+.neon
+*.env.local
+*.credentials.json
+*.sql.gz
+*.dump
+*.log
