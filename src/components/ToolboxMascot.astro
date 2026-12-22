@@ -4,7 +4,13 @@ import '../styles/project-mascot.css';
 <div class="workshop">
   <div id="trena-mascot" class="project-character-scene" data-sm-project-mascot="trena" data-pose="idle">
     <button id="trena-character" type="button" class="project-character" data-i18n-aria="util.mascot" aria-label="Conversar com a Trena">
-      <img src="/util/art/trena.webp" width="600" height="400" alt="" decoding="async" />
+      <span class="trena-art" aria-hidden="true">
+        <span class="piece wrench"></span>
+        <span class="piece driver"></span>
+        <img src="/util/art/trena.webp" width="600" height="400" alt="" decoding="async" />
+        <span class="piece star west"></span>
+        <span class="piece star east"></span>
+      </span>
     </button>
     <div class="project-speech" id="trena-speech" role="status" aria-live="polite" hidden></div>
   </div>
@@ -14,7 +20,7 @@ import '../styles/project-mascot.css';
   createProjectDialogue({
     root:document.querySelector('#trena-mascot'),character:document.querySelector('#trena-character'),
     speech:document.querySelector('#trena-speech'),source:'trena',
-    poses:{idle:0,check:1800,lift:1300},ambient:['check','lift'],
+    poses:{idle:0,check:3950,lift:3950},ambient:['check','lift'],
     entries:[
       {key:'util.hello',text:'Sou a Trena! Minha caixa é de papel. As ferramentas são de verdade!',replyKey:'util.welcome',reply:'E eu ajudo a achar a ferramenta certa!',pose:'lift'},
       {key:'util.split',text:'Sobrou um centavo na divisão? Deixa comigo.',replyKey:'util.change',reply:'Finalmente alguém fez a conta fechar!',pose:'check'},
@@ -27,15 +33,54 @@ import '../styles/project-mascot.css';
 .workshop{display:flex;align-items:center;justify-content:flex-end;padding-right:3%;min-width:0}
 #trena-mascot{width:50%;max-width:205px;height:170px;margin:0;padding:0;justify-content:center}
 #trena-character{height:auto}
-#trena-character img{width:100%;height:auto;display:block;filter:drop-shadow(0 11px 9px #041c1970);transform-origin:50% 96%}
+.trena-art{position:relative;display:block;pointer-events:none;filter:drop-shadow(0 11px 9px #041c1970)}
+.trena-art img{position:relative;display:block;width:100%;height:auto}
+.piece{display:none}
 #trena-speech{background:#fff7de;border:0;border-radius:1.18rem;box-shadow:0 6px 16px #041c1933;line-height:1.36;padding:14px 16px;top:21%;left:auto;transform:none;right:100%;width:min(188px,50vw);font-size:.88rem}
 #trena-speech::after{top:30px;right:-6px;bottom:auto;border:0;background:#fff7de}
+/* Reuse the original transparent artwork. Both hands turn behind the box at the
+   fold of the sleeve. Only the four moving pieces get a transform. */
 @media(prefers-reduced-motion:no-preference){
-  [data-pose="check"] img{animation:inspect 1.8s ease-in-out}
-  [data-pose="lift"] img{animation:hoist 1.3s ease-in-out}
+  @supports (clip-path:polygon(0 0,100% 0,0 100%)){
+    .trena-art img{clip-path:polygon(30.167% 0%,69% 0%,69% 20.5%,83.667% 20.5%,83.5% 42.5%,80.5% 45.75%,79.667% 53.75%,77.333% 58.25%,81.167% 64.5%,80.5% 68.25%,80.5% 100%,18.833% 100%,18% 71.75%,17.333% 65.25%,22% 58.75%,18.5% 54.5%,18% 45.25%,15.333% 42.25%,18.333% 27.5%,26.667% 20.75%,30.167% 20.75%)}
+    /* The inner fold stays behind each sleeve at the ends of the gesture. */
+    .trena-art::before{content:"";position:absolute;inset:0;background:#6b804a;
+      clip-path:polygon(16% 61%,19% 54.5%,23% 58.5%,17.6% 65.5%,16% 61%)}
+    .trena-art::after{content:"";position:absolute;inset:0;z-index:-1;background:#7c8953;
+      clip-path:polygon(76% 59%,79.4% 53.5%,83% 60%,81% 65.4%)}
+    .piece{display:block;position:absolute;inset:0;background:url("/util/art/trena.webp") center / 100% 100% no-repeat;
+      animation:paper-wave 4.65s ease-in-out both}
+    .wrench{clip-path:polygon(0% 0%,17.167% 0%,17.167% 23.5%,18.333% 24.5%,15.333% 36.75%,15.167% 43.25%,18.833% 54.25%,22.333% 58.5%,17.5% 66%,0% 67.5%);transform-origin:20.1% 59.8%;--lift:7deg;--return:-1deg}
+    .driver{clip-path:polygon(100% 0%,79.667% 0%,79.667% 25%,84.5% 37.75%,83.833% 44%,79.333% 54.5%,77% 58.25%,81% 65.5%,100% 67.75%);transform-origin:79% 59%;--lift:-5.5deg;--return:1deg;animation-delay:.28s}
+    .star{animation-name:paper-star;animation-duration:4.4s}
+    .west{clip-path:inset(0 70% 79.4% 17.4%);transform-origin:23.2% 10.9%;--drift:1.1%}
+    .east{clip-path:inset(0 20.4% 79.4% 69.2%);transform-origin:74.4% 12.6%;--drift:-1.3%;animation-delay:.46s}
+    /* Reuse the existing finite dialogue and viewport timers for later gestures. */
+    [data-pose=check] .piece,[data-pose=lift] .piece{animation-name:show-tools;animation-duration:3.3s}
+    [data-pose=check] .star,[data-pose=lift] .star{animation-name:paper-glint;animation-duration:3.25s}
+    [data-pose=lift] .driver{--lift:-8deg}
+    [data-pose=check] .wrench{--lift:9deg}
+  }
 }
-@keyframes inspect{25%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
-@keyframes hoist{20%{transform:scaleY(.92)}42%{transform:translateY(-13px)}65%{transform:translateY(0) scaleY(.95)}}
+@keyframes paper-wave{
+  0%,100%{transform:rotate(0)}
+  31%{transform:rotate(var(--lift))}
+  67%{transform:rotate(var(--return))}
+}
+@keyframes show-tools{
+  0%,100%{transform:rotate(0)}
+  32%,65%{transform:rotate(var(--lift))}
+  49%{transform:rotate(calc(var(--lift) * .58))}
+}
+@keyframes paper-star{
+  0%,100%{transform:none}
+  38%{transform:translate(var(--drift),-3.3%) rotate(9deg) scale(1.045)}
+  74%{transform:translate(0,-.8%) rotate(-4deg)}
+}
+@keyframes paper-glint{
+  0%,100%{transform:none;filter:brightness(1)}
+  50%{transform:translate(var(--drift),-3.6%) rotate(8deg);filter:brightness(1.17)}
+}
 @media(min-width:751px) and (max-width:1050px){#trena-speech{width:min(155px,17.5vw);right:100%;font-size:.8rem;padding:12px;top:15%}}
 @media(max-width:750px){
  .workshop{padding-right:0}
