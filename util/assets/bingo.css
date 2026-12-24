@@ -150,6 +150,21 @@ body.bg-presenting{overflow:hidden}
 #bg-numbers span{padding:.25rem .05rem;border-radius:.4rem;background:#f1f2ef}
 #bg-numbers .bg-hit{background:var(--deep);color:white;font-weight:bold}
 #bg-invalid:empty{display:none}
+#bg-setup .bg-math{background:color-mix(in srgb,var(--pale),white 55%)}
+#bg-setup .bg-math strong{display:block;color:var(--deep)}
+#bg-possible{margin-top:.55rem}
+#bg-setup [aria-invalid=true],#bg-printing [aria-invalid=true]{outline:2px solid #a33420;outline-offset:1px}
+#bg-fit-count,#bg-new-cards,#bg-print-fix,#bg-to-proof,#bg-to-inputs{color:var(--deep);text-decoration:underline;text-underline-offset:.17rem}
+#bg-new-cards{display:flex;margin:0 auto;font-size:.93rem}
+#bg-setup{scroll-padding-bottom:6rem}
+#bg-setup .bg-setup-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;position:sticky;bottom:-1.5rem;
+ padding:.8rem 0 1rem;margin:0 0 -.5rem;background:#fff;border-top:1px solid #19413224;z-index:1
+}
+#bg-setup .bg-setup-actions button{border-radius:.85rem;font-size:1rem;line-height:1.18;min-height:48px;padding:.55rem .45rem;margin:0}
+#bg-setup-print{background:var(--accent);color:white}
+#bg-setup-print .ico{flex-shrink:0}
+#bg-change-note:empty{display:none}
 @media(max-width:940px){
  .desk .tool-nav{margin-bottom:.18rem}
  .desk .pitch{max-width:90%}
@@ -277,17 +292,38 @@ body.bg-presenting{overflow:hidden}
 #bg-draw{font-size:1.4rem;min-height:60px}
 .bg-tools{flex-wrap:wrap;justify-content:space-around;font-size:.9rem}
 #bg-panel{text-decoration:underline;text-underline-offset:.22rem}
-#work #bg-printing{width:min(95vw,960px);max-height:94dvh;padding:0;background:#fffdf8}
+#work #bg-printing{width:min(95vw,960px);max-height:94dvh;padding:0;background:#fffdf8;scroll-padding-block:5rem 6rem}
 #bg-printing .bg-heading,.bg-print-buttons{background:#fffdf8;position:sticky;z-index:2;padding:.8rem 1.3rem;top:0;margin:0;border-bottom:1px solid #233b291a}
 .bg-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:1.55rem;padding:1rem 1.5rem}
-#bg-fields-print{display:grid;gap:.78rem;min-width:0}
-#bg-fields-print h3{margin:.24rem 0 0;color:var(--deep);font-size:1.05rem}
-#bg-fields-print h3:not(:first-child){padding-top:.75rem;border-top:1px dashed #23564244}
+#bg-fields-print{display:grid;grid-template-columns:minmax(0,1fr);gap:.72rem;min-width:0}
 #work #bg-fields-print label{font-size:.94rem}
 #work #bg-fields-print select,#work #bg-fields-print input:not([type=checkbox]){font-size:1rem;margin-top:.21rem;min-height:42px;padding-block:.45rem}
 #work #bg-fields-print .bg-presets,#work #bg-stock{margin:0}
 #work #bg-stock,#bg-fields-print small,#work .bg-paper-view p{font-size:.85rem;line-height:1.38;color:#48605a}
-#work #bg-fields-print .bg-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#work #bg-fields-print .bg-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#work #bg-fields-print .bg-main-inputs label{color:var(--deep);font-size:1rem}
+.bg-stepper{display:grid;grid-template-columns:2.7rem minmax(0,1fr) 2.7rem;border-radius:.75rem;overflow:hidden;border:1.5px solid #96aaa3;background:white;margin-top:.21rem}
+.bg-stepper button{min-height:44px;color:var(--deep);font-weight:700;background:var(--pale);font-size:1.36rem}
+.bg-stepper button:focus-visible{outline-offset:-4px}
+#work #bg-fields-print #bg-quantity{margin:0;min-height:44px;border:0;border-radius:0;text-align:center;font-size:1.28rem;font-weight:700;appearance:textfield;padding:.1rem;outline-offset:-3px}
+#bg-quantity::-webkit-inner-spin-button,#bg-quantity::-webkit-outer-spin-button{appearance:none;margin:0}
+#work #bg-fields-print #bg-layout{min-height:46px}
+#bg-amounts button{min-height:40px;font-size:.96rem}
+#bg-amounts [aria-pressed=true]{background:var(--deep);color:white}
+.bg-from{display:flex;align-items:center;gap:.48rem;flex-wrap:wrap}
+#work .bg-from label{display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+#work #bg-fields-print #bg-first{width:4.5rem;margin:0;padding-inline:.55rem}
+.bg-from button{flex:auto;border:1px solid #9db3aa;border-radius:.7rem;color:var(--deep);background:white;min-height:42px;padding:.2rem .42rem;font-size:.9rem}
+.bg-from button:hover,.bg-stepper button:hover{background:var(--pale)}
+#bg-stock{padding:.58rem .8rem;border-radius:.76rem;background:color-mix(in srgb,var(--pale),white 53%);line-height:1.34}
+#bg-stock:empty{display:none}
+#bg-stock strong{display:block;font-size:1.03rem;color:var(--deep);margin-bottom:.12rem}
+#bg-stock span{font-size:.91rem;color:#243c37}
+#bg-name-hint{margin-top:-.45rem}
+#work #bg-fields-print .bg-finish{grid-template-columns:1.2fr 1fr;gap:1rem}
+#work #bg-fields-print .check{margin:0}
+#bg-paper-options .bg-fields+.bg-fields{margin-top:.55rem}
+#bg-to-proof,#bg-to-inputs{display:none}
 #bg-fields-print details{border:0;border-radius:.65rem;padding:.6rem .72rem;background:#eaf1eb}
 #bg-fields-print summary{display:list-item;padding:0;min-height:0;list-style:revert;font-weight:700;font-size:.94rem}
 #bg-fields-print details[open] summary{margin-bottom:.52rem}
@@ -299,15 +335,21 @@ body.bg-presenting{overflow:hidden}
 #bg-measure{font-weight:700;line-height:1.3}
 #work .bg-paper-view p{margin:.6rem auto 0}
 .bg-print-buttons{top:auto;bottom:0;border:0;border-top:1px solid #19382733;justify-content:flex-end}
-.bg-print-buttons button{background:var(--deep);padding:.7rem 1.15rem;color:white;border-radius:.83rem;flex:none}
+.bg-print-buttons>button{background:var(--deep);padding:.7rem 1.15rem;color:white;border-radius:.83rem;flex:none}
 .bg-print-buttons #bg-print-now{background:var(--accent)}
-#bg-print-error{color:#9a201a;font-size:.9rem;margin-right:auto}
+.bg-tally{margin-right:auto;color:var(--deep);font-size:1.04rem;line-height:1.28}
+#bg-print-error{color:#9a201a;font-size:.9rem}
+#bg-print-fix{font-size:.92rem;min-height:36px}
 #bg-print-error:empty{display:none}
 @media(min-width:741px) and (max-width:915px){
  #bg-themes{display:grid;grid-template-columns:repeat(4,1fr)}
  #bg-toolbar small{font-size:.78rem}
+ #work .bg-from label{flex-basis:100%;justify-content:space-between}
+ #work #bg-fields-print #bg-first{width:50%}
 }
 @media(max-width:740px){
+ #bg-setup .bg-setup-actions{bottom:-1rem}
+ #bg-setup .bg-setup-actions button{font-size:.93rem}
  #bg-toolbar{gap:.42rem;margin:.09rem 0 .18rem}
  #bg-toolbar button{flex-direction:column;text-align:center;gap:.2rem;font-size:clamp(.86rem,3.7vw,1.05rem);border-radius:.86rem;padding:.58rem .1rem;overflow-wrap:anywhere}
  #bg-toolbar small{display:none}
@@ -324,12 +366,28 @@ body.bg-presenting{overflow:hidden}
  #work #bg-printing{width:min(98vw,490px);max-height:96dvh}
  #bg-printing .bg-heading{padding:.52rem .94rem}
  .bg-print-buttons{justify-content:center;gap:.4rem;padding:.57rem .5rem;flex-wrap:wrap}
- .bg-print-buttons button{padding:.62rem;font-size:.94rem;flex:1}
- #bg-print-error{flex-basis:100%}
+ .bg-print-buttons>button{padding:.62rem;font-size:.94rem;flex:1}
+ .bg-tally{flex-basis:100%;text-align:center;font-size:.96rem}
+ #bg-to-proof,#bg-to-inputs{display:flex;justify-self:center;min-height:40px;font-size:.92rem;margin:-.46rem auto}
+ #bg-to-inputs{margin:auto}
+ #bg-to-proof .ico{transform:rotate(90deg)}
+ #bg-to-inputs .ico{transform:rotate(90deg)}
+ #bg-printing #bg-fields-print .bg-main-inputs label{font-size:.94rem}
+ #bg-amounts button{font-size:.88rem;padding-inline:.4rem}
+ .bg-stepper{grid-template-columns:2.4rem minmax(0,1fr) 2.4rem}
+ #work .bg-from label{flex-basis:100%;justify-content:space-between}
+ #work #bg-fields-print #bg-first{width:50%}
+ #bg-printing #bg-fields-print .bg-finish{grid-template-columns:1fr;gap:.1rem}
+ #bg-printing #bg-fields-print .bg-finish .check{margin:0}
  #work #bg-printing .bg-heading h2{font-size:1.32rem}
  #bg-fields-print .bg-fields{align-items:end}
 }
 @media(max-width:359px){
+ #bg-setup .bg-setup-actions .ico{display:none}
+ #bg-printing #bg-fields-print .bg-main-inputs label{font-size:.84rem}
+ #bg-printing #bg-amounts{gap:.22rem}
+ #bg-printing #bg-amounts button{padding-inline:.2rem;font-size:.81rem}
+ #bg-printing #bg-fields-print #bg-layout{font-size:.9rem}
  #bg-board:not(.bg-big) #bg-draw{font-size:.95rem}
  #bg-board:not(.bg-big) .bg-tools{font-size:.75rem}
 }
