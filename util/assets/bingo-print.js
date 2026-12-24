@@ -6,9 +6,9 @@ const BingoPrint=(()=>{
  const clean=v=>v.normalize('NFC').trim().replace(/\s+/gu,' ');
  const validName=v=>!v||([...v].length<=20&&/^[\p{L}\p{M}\p{N}.’'-]+(?: [\p{L}\p{M}\p{N}.’'-]+)?$/u.test(v));
  const whole=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
- function plan(o,count){
+ function plan(o,limit){
    const {paper,landscape,layout,first,quantity,margin,gap}=o;
-   if(!whole(first,1,count)||!whole(quantity,1,count-first+1))return {error:'range'};
+   if(!whole(first,1,limit)||!whole(quantity,1,limit-first+1))return {error:'range'};
    if(!whole(margin,0,30)||!whole(gap,0,15))return {error:'margin'};
    if(!Object.hasOwn(papers,paper))return {error:'size'};
    const [w,h]=landscape?[...papers[paper]].reverse():papers[paper];
@@ -26,7 +26,7 @@ const BingoPrint=(()=>{
    }
    if(!cols||!rows||width<50||height<60)return {error:'fit'};
    const capacity=cols*rows;
-   return {width,height,cols,rows,w,h,first,quantity,gap,capacity,sheets:Math.ceil(quantity/capacity),
+   return {width,height,cols,rows,w,h,first,quantity,last:first+quantity-1,gap,capacity,sheets:Math.ceil(quantity/capacity),
      x:(w-cols*width-(cols-1)*gap)/2,y:(h-rows*height-(rows-1)*gap)/2};
  }
  function svg(name,attrs,parent){
@@ -152,75 +152,189 @@ const BingoPrint=(()=>{
    document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  }
- function mount(game,rename){
+ // A preview may need extra cards, but only printing or a completed download
+ // adds them to the draw. Numbering never starts a different game.
+ function prepare(g,p){
+   if(p.last<=g.c.count)return g;
+   const c={...g.c,count:p.last};
+   return {...g,c,cards:BingoModel.pack(c)};
+ }
+ function mount(game,rename,onOutput){
    const $=id=>el('bg-'+id),dialog=$('printing');
-   const ids=['first','quantity','paper','orient','layout','width','height','margin','gap','caption','names','style','mono','trim','credit'];
+   const ids=['first','quantity','paper','orient','layout','width','height','margin','gap','caption','style','mono','trim','credit'];
    let options,geometry,index=0,seed='',busy=false,abort=false;
    const number=id=>$(id).valueAsNumber;
    const input=id=>$(id).type==='checkbox'?$(id).checked:$(id).value;
    const pageRule=document.createElement('style');
    document.head.append(pageRule);
+   const activeButton=dialog.querySelector('[data-quantity="active"]');
+   const extraButton=dialog.querySelector('[data-quantity="extra"]');
+   const allButton=dialog.querySelector('[data-quantity="all"]');
+   const cardNo=n=>t('nº ','#')+String(n).padStart(2,'0');
+   const amount=n=>n+t(n===1?' cartela':' cartelas',n===1?' card':' cards');
+   const preview=dialog.querySelector('.bg-paper-view');
+   const fix=$('print-fix');
+   // Store names by card number. The editor only shows the selected range.
+   let names=[],shown=null;
+   function loadNames(list){
+     names=list.slice();shown=null;
+     $('names').value='';
+   }
+   function editor(p){
+     if(p.error||shown&&shown.first===p.first&&shown.last===p.last)return;
+     shown=p;
+     $('names').value=names.slice(p.first-1,p.last).join('\n').trimEnd();
+     $('name-range').textContent=t('A primeira linha é da cartela ','The first line is for card ')+cardNo(p.first)+'.';
+   }
+   function readNames(p){
+     if(!shown)return false;
+     const list=$('names').value.split('\n').map(clean);
+     while(list.length&&!list.at(-1))list.pop();
+     const size=shown.first===p.first?Math.max(p.quantity,shown.quantity):shown.quantity;
+     if(list.length>size)return true;
+     for(let i=0;i<Math.max(list.length,shown.quantity);i++){
+       names[shown.first-1+i]=list[i]||'';
+     }
+     while(names.length&&!names.at(-1))names.pop();
+     return false;
+   }
+   function offer(text,action){
+     fix.hidden=false;fix.textContent=text;
+     fix.onclick=()=>{action();index=0;refresh()};
+   }
+   function resetSize(){
+     $('layout').value='4';$('margin').value=10;$('gap').value=4;
+     $('paper').value='A4';$('orient').value='portrait';
+   }
+   function describe(g,p){
+     const count=g.c.count,range=p.quantity===1?t('Cartela ','Card ')+cardNo(p.first):
+       t('Da ','From ')+cardNo(p.first)+t(' à ',' to ')+cardNo(p.last);
+     const stock=$('stock');
+     let message;
+     if(p.last>count){
+       message=t('Ao abrir a impressão ou baixar o PDF, o jogo passa de ','Opening the print dialog or saving the PDF increases the game from ')+count+
+         t(' para ',' to ')+amount(p.last)+t('. As atuais ficam iguais.','. Existing cards stay the same.');
+       if(p.first>count+1)message+=t(' As cartelas anteriores à ',' Cards before ')+cardNo(p.first)+t(' ficam fora da impressão.',' will not be printed.');
+       if(g.started)message+=t(' Os números já sorteados também valem para as novas.',' Previous calls count for new cards too.');
+     }else if(p.quantity<count){
+       message=t('O jogo continua com ','Your game still has ')+amount(count)+'.';
+     }else if(count===BingoModel.limit(g.c)){
+       message=t('Você atingiu o limite de ','This game is limited to ')+amount(count)+t(' neste jogo.','.');
+     }else{
+       message=t('Precisa de mais? Aqui você pode escolher até ','Need more? You can choose up to ')+amount(BingoModel.limit(g.c))+'.';
+     }
+     stock.replaceChildren(node('strong','',range),node('span','',message));
+     $('print-total').textContent=amount(p.quantity)+' · '+p.sheets+
+       t(p.sheets===1?' folha ':' folhas ',p.sheets===1?' sheet ':' sheets ')+$('paper').selectedOptions[0].textContent;
+   }
    function refresh(){
-     const g=game(),count=g.c.count;
+     const g=game(),count=g.c.count,limit=BingoModel.limit(g.c);
      const o={...Object.fromEntries(ids.map(id=>[id,input(id)])),landscape:input('orient')==='landscape'};
      const prefs={...o};
      for(const field of ['first','quantity','width','height','margin','gap'])o[field]=number(field);
      o.caption=clean(o.caption);
-     o.names=o.names.split('\n').map(clean);
-     while(o.names.length&&!o.names.at(-1))o.names.pop();
-     const p=plan(o,count),bad=o.names.findIndex(n=>!validName(n));
-     const problem=!validName(o.caption)||bad>=0?'name':o.names.length>count?'many':p.error;
+     const p=plan(o,limit),many=readNames(p),bad=names.findIndex(n=>!validName(n));
+     o.names=names.slice();prefs.names=names.join('\n');
+     const fromOK=whole(o.first,1,limit),remaining=fromOK?limit-o.first+1:limit;
+     const problem=p.error||(many?'many':!validName(o.caption)||bad>=0?'name':null);
      const errors={
-       name:(bad>=0?'#'+(bad+1)+' · ':'')+t('Use até duas palavras e 20 caracteres.','Use up to two words and 20 characters.'),
-       many:t('A lista tem mais linhas que cartelas.','There are more lines than cards.'),
-       range:t('A quantidade precisa caber no lote, a partir da cartela escolhida.','Choose a quantity that fits the set from your starting card.'),
-       fit:t('Não cabe. Use menos cartelas por folha, reduza a margem ou escolha outro papel.','Doesn’t fit. Use fewer cards per page, smaller margins or a larger sheet.'),
-       margin:t('Use margens de 0 a 30 mm e espaços de 0 a 15 mm, em números inteiros.','Use 0–30 mm margins and 0–15 mm spacing, in whole millimeters.'),
-       size:t('Use pelo menos 5 × 6 cm, com uma casa decimal no máximo.','Choose at least 5 × 6 cm, with at most one decimal place.')
+       name:(bad>=0?cardNo(bad+1)+' · ':'')+t('Use até duas palavras e 20 caracteres.','Use up to two words and 20 characters.'),
+       many:t('Há mais nomes do que cartelas selecionadas. Aumente a quantidade ou diminua a lista.','More names than selected cards. Increase the quantity or shorten the list.'),
+       range:!fromOK?t('A primeira cartela deve estar entre 1 e ','Choose a starting card from 1 to ')+limit+'.':
+         remaining===1?t('A partir daqui só cabe 1 cartela.','Only 1 card is available from here.'):
+         t('A partir da ','From ')+cardNo(o.first)+t(', escolha de 1 a ', ', choose 1 to ')+amount(remaining)+'.',
+       fit:t('As cartelas não cabem. Reduza o tamanho ou use uma folha maior.','These cards won’t fit. Use smaller cards or a larger sheet.'),
+       margin:t('Use margens de 0 a 30 mm e espaços de 0 a 15 mm, sem decimais.','Use whole numbers for margins (0–30 mm) and gaps (0–15 mm).'),
+       size:t('Use de 5 a 42 cm de largura e de 6 a 42 cm de altura, com até uma casa decimal.','Choose 5–42 cm wide and 6–42 cm high, with up to one decimal place.')
      };
-     $('first').max=count;$('quantity').max=Math.max(1,count-o.first+1);
+     $('first').max=limit;$('quantity').max=remaining;
+     $('minus').disabled=!fromOK||o.quantity<=1;
+     $('plus').disabled=!fromOK||o.quantity>=remaining;
      $('dimensions').hidden=o.layout!=='size';
-     $('stock').textContent=t('Lote com ','Set of ')+count+t(' cartelas. Para mudar o total, use Configurar.',' cards. Use Settings to change the total.');
-     for(const b of $('amounts').children)b.disabled=Number(b.dataset.quantity)>count;
+     for(const b of $('amounts').children){
+       if(b===allButton)continue;
+       const n=+b.dataset.quantity;
+       b.disabled=n>remaining;
+       b.setAttribute('aria-pressed',String(o.quantity===n));
+     }
+     activeButton.textContent=t('Só a ','Only ')+cardNo(g.active);
+     allButton.textContent=t('Todas','All')+' ('+count+')';
+     const extra=Math.min(limit-count,p.last>count?p.last-count:10);
+     extraButton.hidden=extra===0;
+     extraButton.dataset.extra=extra;
+     extraButton.textContent=t('Só ','Only ')+extra+t(extra===1?' nova':' novas',' new');
+     extraButton.setAttribute('aria-label',extraButton.textContent+t(' a partir da ',' starting at ')+cardNo(count+1));
      $('print-error').textContent=errors[problem]||'';
-     $('print-now').disabled=$('download').disabled=!!problem;
+     $('print-now').disabled=$('download').disabled=busy||!!problem;
      $('prev-sheet').disabled=$('next-sheet').disabled=true;
+     fix.hidden=true;fix.onclick=null;
+     $('first').setAttribute('aria-invalid',String(!fromOK));
+     $('quantity').setAttribute('aria-invalid',String(fromOK&&problem==='range'));
+     $('names').setAttribute('aria-invalid',String(bad>=0||problem==='many'));
+     $('caption').setAttribute('aria-invalid',String(!validName(o.caption)));
      if(problem){
+       geometry=null;
+       $('print-total').textContent='';$('stock').replaceChildren();
        $('proof').replaceChildren();$('index').textContent='—';$('measure').textContent='';
+       $('to-proof').disabled=true;
+       if(problem==='range'){
+         const n=whole(o.quantity,1,remaining)?o.quantity:o.quantity>remaining?remaining:1;
+         offer(t('Usar ','Use ')+amount(n)+t(' a partir da ',' from ')+cardNo(fromOK?o.first:1),()=>{
+           if(!fromOK)$('first').value=1;
+           $('quantity').value=n;
+         });
+       }else if(problem==='name'||problem==='many'){
+         offer(t('Corrigir nome','Edit name'),()=>{
+           if(bad>=0||problem==='many'){$('personal').open=true;$('names').focus()}
+           else $('caption').focus();
+         });
+       }else offer(t('Usar A4 com 4 por folha','Use A4 with 4 per sheet'),resetSize);
        return;
      }
+     editor(p);
+     $('to-proof').disabled=false;
+     describe(g,p);
      options=o;geometry=p;
      try{sessionStorage.setItem('mu-bingo-paper',JSON.stringify({seed,prefs}))}catch{}
      pageRule.textContent='@page{size:'+p.w+'mm '+p.h+'mm;margin:0}';
      index=Math.max(0,Math.min(index,p.sheets-1));
      $('prev-sheet').disabled=index===0;$('next-sheet').disabled=index===p.sheets-1;
      $('index').textContent=t('Folha ','Sheet ')+(index+1)+' / '+p.sheets;
-     $('proof').replaceChildren(sheet(g,o,p,index));
+     $('proof').replaceChildren(sheet(prepare(g,p),o,p,index));
      const cm=v=>(v/10).toLocaleString(locale,{maximumFractionDigits:2});
-     $('measure').textContent='#'+p.first+' – #'+(p.first+p.quantity-1)+' · '+p.capacity+t(' por folha',' per sheet')+' · '+cm(p.width)+' × '+cm(p.height)+' cm';
+     $('measure').textContent=p.capacity+t(' por folha',' per sheet')+' · '+cm(p.width)+' × '+cm(p.height)+' cm';
      rename(o.caption,o.names);
    }
-   function reset(){
+   function setNames(list){
+     loadNames(list);
+     refresh();
+   }
+   function reset(resized=false){
      const g=game();
+     if(resized){
+       $('first').value=1;$('quantity').value=g.c.count;index=0;
+       setNames(g.localNames);
+       return;
+     }
      if(seed===g.c.seed)return;
      seed=g.c.seed;index=0;
      options=null;geometry=null;
      let saved;
      try{saved=JSON.parse(sessionStorage.getItem('mu-bingo-paper'))}catch{}
      const prefs=saved?.seed===seed?saved.prefs:null;
-     const defaults={first:1,quantity:g.c.count,names:'',caption:''};
+     const defaults={first:1,quantity:g.c.count,caption:''};
      for(const id of ids){
        const value=prefs?.[id]??defaults[id];
        if(value===undefined)continue;
        if($(id).type==='checkbox')$(id).checked=!!value;
        else $(id).value=value;
      }
-     refresh();
+     setNames(typeof prefs?.names==='string'?prefs.names.split('\n'):[]);
      if(!geometry){
-       $('layout').value='4';$('margin').value=10;$('gap').value=4;$('paper').value='A4';
+       resetSize();
        $('first').value=1;$('quantity').value=g.c.count;
-       $('caption').value=$('names').value='';
-       refresh();
+       $('caption').value='';
+       setNames([]);
      }
    }
    $('print').onclick=()=>{
@@ -228,30 +342,43 @@ const BingoPrint=(()=>{
      dialog.showModal();dialog.scrollTop=0;
    };
    $('fields-print').oninput=()=>{index=0;refresh()};
-   for(const b of $('amounts').children)b.onclick=()=>{
-     const amount=b.dataset.quantity;
-     const n=amount==='all'?game().c.count:amount==='active'?1:+amount;
-     if(amount==='active')$('first').value=game().active;
-     else if(amount==='all'||!whole(number('first'),1,game().c.count-n+1))$('first').value=1;
+   function select(n,first){
+     if(first!==undefined)$('first').value=first;
      $('quantity').value=n;index=0;refresh();
+   }
+   for(const b of $('amounts').children)b.onclick=()=>{
+     if(b===allButton)select(game().c.count,1);
+     else select(+b.dataset.quantity);
    };
+   activeButton.onclick=()=>select(1,game().active);
+   extraButton.onclick=()=>select(+extraButton.dataset.extra,game().c.count+1);
+   $('minus').onclick=()=>select(Math.max(1,(number('quantity')||1)-1));
+   $('plus').onclick=()=>select(Math.min(+$('quantity').max,(number('quantity')||0)+1));
+   $('to-proof').onclick=()=>{preview.focus({preventScroll:true});preview.scrollIntoView({block:'start'})};
+   $('to-inputs').onclick=()=>{dialog.scrollTop=0;$('quantity').focus({preventScroll:true})};
    $('next-sheet').onclick=()=>{index++;refresh()};
    $('prev-sheet').onclick=()=>{index--;refresh()};
-   $('print-now').onclick=()=>window.print();
+   function include(g){
+     const expanded=g.c.count>game().c.count;
+     onOutput(g);
+     if(expanded)refresh();
+   }
+   $('print-now').onclick=()=>{if(geometry&&!busy)window.print()};
    $('download').onclick=async()=>{
      if(busy||!geometry)return;
      const label=$('download').querySelector('span'),text=label.textContent;
-     const plan=geometry;
+     const plan=geometry,g=prepare(game(),plan);
      abort=false;busy=true;
      $('fields-print').inert=true;
      $('download').disabled=$('print-now').disabled=true;
      try{
-       await download(game(),options,plan,i=>{label.textContent=i+' / '+plan.sheets},()=>abort);
+       await download(g,options,plan,i=>{label.textContent=i+' / '+plan.sheets},()=>abort);
+       if(!abort)include(g);
      }catch{
        $('print-error').textContent=t('Falha ao gerar o PDF. Use Imprimir e escolha Salvar em PDF.','PDF creation failed. Use Print and choose Save as PDF.');
      }finally{
        busy=false;label.textContent=text;$('fields-print').inert=false;
-       $('download').disabled=$('print-now').disabled=false;
+       $('download').disabled=$('print-now').disabled=!geometry;
      }
    };
    dialog.addEventListener('close',()=>{
@@ -262,15 +389,18 @@ const BingoPrint=(()=>{
      }
    });
    window.addEventListener('beforeprint',()=>{
-     const g=game();
-     let o=options,p=geometry;
+     let g=game(),o=options,p=geometry;
      if(g.guest){
        o={paper:'A4',layout:'1',margin:12,gap:0,first:g.active||1,quantity:1,names:g.localNames,caption:'',style:'party',credit:true};
        p=plan(o,g.c.count);
      }
-     if(!p)return;
      const pages=$('pages');
      pages.replaceChildren();
+     if(!p)return;
+     if(!g.guest){
+       g=prepare(g,p);
+       include(g);
+     }
      // Leave sub-millimetre page rounding to the browser without shrinking the card.
      pages.style.setProperty('--sheet-height',p.h+'mm');
      for(let i=0;i<p.sheets;i++){
@@ -280,7 +410,7 @@ const BingoPrint=(()=>{
      }
    });
    window.addEventListener('afterprint',()=>$('pages').replaceChildren());
-   return reset;
+   return {reset,setNames};
  }
- return {mount,plan,clean,validName};
+ return {mount,plan,prepare,clean,validName};
 })();

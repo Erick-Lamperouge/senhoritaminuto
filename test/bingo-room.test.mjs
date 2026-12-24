@@ -6,7 +6,8 @@ import {randomBytes} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import {roomService} from '../bingo-room/service.mjs';
 
-const print=runInNewContext(readFileSync('util/assets/bingo-print.js','utf8')+'\nBingoPrint');
+const {print,bingo}=runInNewContext(readFileSync('util/assets/bingo-engine.js','utf8')+'\n'+
+  readFileSync('util/assets/bingo-print.js','utf8')+'\n({print:BingoPrint,bingo:BingoModel})');
 const base={first:1,quantity:30,layout:'4',landscape:false,paper:'A4',margin:10,gap:4};
 test('bingo paper options keep every printed card inside the selected margins',()=>{
   for(const paper of ['A3','A4','A5','letter'])for(const landscape of [true,false]){
@@ -26,6 +27,29 @@ test('bingo paper options keep every printed card inside the selected margins',(
     assert.ok(print.plan({...base,...invalid},30).error);
   for(const value of ['','João Luís','Happy 2027','Ana-Maria','São João'])assert.ok(print.validName(value));
   for(const value of ['Um dois três','123456789012345678901','<b>x</b>',' \n'])assert.ok(!print.validName(value));
+});
+
+test('bingo print quantities extend the same cards, never shrinking the game or mutating a preview',()=>{
+  for(const first of [undefined,0,1])for(const rows of [3,4,5])for(const free of rows===5?[true,false]:[false]){
+    const c={theme:'ano',seed:'f1854635c7464c49bc4749aed485ab67',max:50,rows,free,first,count:10,rule:'line'};
+    const game={c,cards:bingo.pack(c)};
+    const original=bingo.invite(c,10);
+    for(const [start,quantity] of [[1,5],[1,10],[1,20],[11,10],[42,59],[100,1]]){
+      const plan=print.plan({...base,first:start,quantity},bingo.limit(c));
+      assert.equal(plan.last,start+quantity-1);
+      const preview=print.prepare(game,plan);
+      assert.equal(preview.c.count,Math.max(10,plan.last));
+      assert.equal(game.c.count,10);
+      assert.deepEqual(preview.cards.slice(0,10),game.cards);
+      assert.deepEqual(preview.cards.slice(0,10),bingo.pack(bingo.read(original).c));
+      assert.equal(new Set(preview.cards.map(card=>card.join(','))).size,preview.c.count);
+      const expanded=bingo.read(bingo.invite(preview.c,plan.last));
+      assert.deepEqual(bingo.pack(expanded.c),preview.cards);
+    }
+  }
+  const limited={max:26,rows:5,free:false,first:0};
+  assert.equal(print.plan({...base,first:2,quantity:6},bingo.limit(limited)).error,'range');
+  assert.equal(print.plan({...base,first:2,quantity:5},bingo.limit(limited)).last,6);
 });
 
 test('the optional relay limits the API to numeric calls and opaque room credentials',async t=>{

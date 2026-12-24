@@ -63,77 +63,92 @@ def game(t,room=None):
     print_options=f'''
       <div class="bg-editor">
         <div id="bg-fields-print">
-          <h3>{t('Quais cartelas?','Which cards?')}</h3>
-          <div class="bg-fields">
-            <label>{t('Começar na nº','Start at card')}<input id="bg-first" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
-            <label>{t('Quantidade','Quantity')}<input id="bg-quantity" type="number" min="1" step="1" value="30" inputmode="numeric"></label>
+          <div class="bg-fields bg-main-inputs">
+            <div>
+              <label for="bg-quantity">{t('Quantas cartelas?','How many cards?')}</label>
+              <div class="bg-stepper">
+                <button id="bg-minus" type="button" aria-label="{t('Uma cartela a menos','One fewer card')}">−</button>
+                <input id="bg-quantity" type="number" min="1" step="1" value="30" inputmode="numeric" aria-describedby="bg-stock">
+                <button id="bg-plus" type="button" aria-label="{t('Mais uma cartela','One more card')}">+</button>
+              </div>
+            </div>
+            <label>{t('Cartelas por folha','Cards per sheet')}<select id="bg-layout">
+              <option value="1">{t('1 · gigante','1 · extra large')}</option><option value="2">{t('2 · grandes','2 · large')}</option>
+              <option value="4" selected>{t('4 · médias','4 · medium')}</option><option value="6">{t('6 · compactas','6 · compact')}</option>
+              <option value="8">{t('8 · pequenas','8 · small')}</option><option value="9">{t('9 · mini','9 · mini')}</option>
+              <option value="size">{t('Definir tamanho em cm','Set size in cm')}</option>
+            </select></label>
           </div>
-          <div class="bg-presets" id="bg-amounts">
-            <button type="button" data-quantity="active">{t('Atual','Current')}</button>
-            {''.join(f'<button type="button" data-quantity="{n}">{n}</button>' for n in [10,20,30])}
+          <div class="bg-presets" id="bg-amounts" role="group" aria-label="{t('Quantidades rápidas','Quick quantities')}">
+            {''.join(f'<button type="button" data-quantity="{n}">{n}</button>' for n in [10,20,30,50])}
             <button type="button" data-quantity="all">{t('Todas','All')}</button>
           </div>
-          <p id="bg-stock"></p>
-          <label>{t('Nome no alto das cartelas','Card heading')}<input id="bg-caption" type="text" autocomplete="off" placeholder="{t('Ex. Natal Santos','e.g. Family Christmas')}" maxlength="40" aria-describedby="bg-name-hint"></label>
-          <small id="bg-name-hint">{t('Opcional. Até 2 palavras e 20 caracteres. O número continua no canto.','Optional. Up to 2 words and 20 characters. The number stays in the corner.')}</small>
-          <details id="bg-personal">
-            <summary>{t('Usar um nome por cartela','Use a name for each card')}</summary>
-            <p>{t('Uma linha por cartela, começando na nº 01. Deixe uma linha em branco para usar o nome geral. Os nomes ficam nesta aba.','One line per card, starting at #01. Leave a blank line to use the common heading. Names stay in this tab.')}</p>
-            <label>{t('Lista de nomes','Names')}<textarea id="bg-names" autocomplete="off" rows="4" maxlength="4000" spellcheck="false"></textarea></label>
-          </details>
-          <h3>{t('Papel e tamanho','Paper and card size')}</h3>
-          <div class="bg-fields">
-            <label>{t('Papel','Paper')}<select id="bg-paper"><option>A4</option><option value="letter">{t('Carta','Letter')}</option><option>A3</option><option>A5</option></select></label>
-            <label>{t('Orientação','Orientation')}<select id="bg-orient"><option value="portrait">{t('Retrato','Portrait')}</option><option value="landscape">{t('Paisagem','Landscape')}</option></select></label>
-          </div>
-          <label>{t('Cartelas por folha','Cards per sheet')}<select id="bg-layout">
-            <option value="1">{t('1 · gigante','1 · extra large')}</option><option value="2">{t('2 · grandes','2 · large')}</option>
-            <option value="4" selected>{t('4 · médias','4 · medium')}</option><option value="6">{t('6 · compactas','6 · compact')}</option>
-            <option value="8">{t('8 · pequenas','8 · small')}</option><option value="9">{t('9 · mini','9 · mini')}</option>
-            <option value="size">{t('Definir tamanho em cm','Set size in cm')}</option>
-          </select></label>
           <div class="bg-fields" id="bg-dimensions" hidden>
             <label>{t('Largura (cm)','Width (cm)')}<input id="bg-width" type="number" step="0.1" min="5" max="42" inputmode="decimal" value="8"></label>
             <label>{t('Altura (cm)','Height (cm)')}<input id="bg-height" type="number" step="0.1" min="6" max="42" inputmode="decimal" value="10"></label>
           </div>
-          <details>
-            <summary>{t('Margens e recorte','Margins and cutting')}</summary>
+          <div class="bg-from">
+            <label>{t('Começar na nº','Start at card')}<input id="bg-first" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="bg-stock"></label>
+            <button type="button" data-quantity="active"></button>
+            <button type="button" data-quantity="extra"></button>
+          </div>
+          <div id="bg-stock" role="status"></div>
+          <button type="button" id="bg-to-proof">{t('Ver prévia da folha','Preview the sheet')}{icon('next')}</button>
+          <label>{t('Nome no topo (opcional)','Card heading (optional)')}<input id="bg-caption" type="text" autocomplete="off" placeholder="{t('Ex. Natal Santos','e.g. Family Christmas')}" maxlength="40" aria-describedby="bg-name-hint"></label>
+          <small id="bg-name-hint">{t('Até duas palavras e 20 caracteres.','Up to two words and 20 characters.')}</small>
+          <details id="bg-personal">
+            <summary>{t('Um nome para cada cartela','A name for each card')}</summary>
+            <p><strong id="bg-name-range"></strong> {t('Digite um nome por linha. Deixe a linha vazia para usar o nome geral. Os nomes ficam nesta aba.','Enter one name per line. Leave a blank line to use the common heading. Names stay in this tab.')}</p>
+            <label>{t('Lista de nomes','Names')}<textarea id="bg-names" autocomplete="off" rows="4" maxlength="4000" spellcheck="false" aria-describedby="bg-name-range"></textarea></label>
+          </details>
+          <div class="bg-fields bg-finish">
+            <label>{t('Estilo da cartela','Card style')}<select id="bg-style">
+              <option value="party">{t('Festa de papel','Paper party')}</option><option value="retro">{t('Bilhete retrô','Vintage ticket')}</option>
+              <option value="garden">{t('Jardim de estrelas','Star garden')}</option><option value="simple">{t('Minimalista','Minimal')}</option>
+            </select></label>
+            <label class="check"><input id="bg-mono" type="checkbox">{t('Preto e branco','Black and white')}</label>
+          </div>
+          <details id="bg-paper-options">
+            <summary>{t('Papel, margens e recorte','Paper, margins and cutting')}</summary>
+            <div class="bg-fields">
+              <label>{t('Papel','Paper')}<select id="bg-paper"><option>A4</option><option value="letter">{t('Carta','Letter')}</option><option>A3</option><option>A5</option></select></label>
+              <label>{t('Orientação','Orientation')}<select id="bg-orient"><option value="portrait">{t('Retrato','Portrait')}</option><option value="landscape">{t('Paisagem','Landscape')}</option></select></label>
+            </div>
             <div class="bg-fields">
               <label>{t('Margem (mm)','Margin (mm)')}<input id="bg-margin" type="number" min="0" max="30" step="1" inputmode="numeric" value="10"></label>
               <label>{t('Espaço (mm)','Gap (mm)')}<input id="bg-gap" type="number" min="0" max="15" step="1" inputmode="numeric" value="4"></label>
             </div>
             <label class="check"><input id="bg-trim" type="checkbox" checked>{t('Guias de corte','Cut guides')}</label>
+            <label class="check"><input id="bg-credit" type="checkbox" checked>{t('Mostrar o link da Senhorita Minuto','Include the Senhorita Minuto link')}</label>
+            <small>{t('O link ajuda a divulgar o Bingo. Você decide se ele aparece.','The link helps people find Bingo. You decide whether to include it.')}</small>
           </details>
-          <h3>{t('Arte da cartela','Card design')}</h3>
-          <label>{t('Estilo','Style')}<select id="bg-style">
-            <option value="party">{t('Festa de papel','Paper party')}</option><option value="retro">{t('Bilhete retrô','Vintage ticket')}</option>
-            <option value="garden">{t('Jardim de estrelas','Star garden')}</option><option value="simple">{t('Minimalista','Minimal')}</option>
-          </select></label>
-          <label class="check"><input id="bg-mono" type="checkbox">{t('Economizar tinta em preto e branco','Save ink with black and white')}</label>
-          <label class="check"><input id="bg-credit" type="checkbox" checked>{t('Mostrar o link da Senhorita Minuto','Include the Senhorita Minuto link')}</label>
-          <small>{t('O link ajuda a divulgar o Bingo. Você decide se ele aparece.','The link helps people find Bingo. You decide whether to include it.')}</small>
         </div>
-        <section class="bg-paper-view">
+        <section class="bg-paper-view" tabindex="-1" aria-label="{t('Prévia da impressão','Print preview')}">
           <div class="bg-pagination">
             <button type="button" id="bg-prev-sheet" aria-label="{t('Folha anterior','Previous sheet')}">{icon('back')}</button>
             <strong id="bg-index"></strong>
             <button type="button" id="bg-next-sheet" aria-label="{t('Próxima folha','Next sheet')}">{icon('next')}</button>
           </div>
           <div id="bg-proof"></div>
+          <button id="bg-to-inputs" type="button">{icon('back')}{t('Voltar aos ajustes','Back to options')}</button>
           <div id="bg-measure" role="status"></div>
           <p>{t('Ao imprimir, use o papel escolhido, escala 100% e desative os cabeçalhos e rodapés do navegador.','Use the selected paper at 100% scale. Turn off browser headers and footers.')}</p>
         </section>
       </div>
       <div class="bg-print-buttons">
-        <div role="alert" id="bg-print-error"></div>
+        <div class="bg-tally">
+          <strong id="bg-print-total" role="status"></strong>
+          <div role="alert" id="bg-print-error"></div>
+          <button type="button" id="bg-print-fix" hidden></button>
+        </div>
         {button('print-now',t('Imprimir','Print'),'print')}
         {button('download',t('Baixar PDF','Save PDF'),'file')}
       </div>'''
 
     settings=f'''
         <div class="bg-fields">
-          <label>{t('Tamanho da cartela','Card size')}<select id="bg-rows"><option value="5">5 × 5 · A–E</option><option value="4">5 × 4 · A–D</option><option value="3">5 × 3 · A–C</option></select></label>
-          <label>{t('Quantas cartelas?','How many cards?')}<input id="bg-count" min="1" max="100" step="1" type="number" inputmode="numeric" required></label>
+          <label>{t('Grade da cartela','Card grid')}<select id="bg-rows"><option value="5">5 × 5 · A–E</option><option value="4">5 × 4 · A–D</option><option value="3">5 × 3 · A–C</option></select></label>
+          <label>{t('Cartelas no jogo','Cards in play')}<input id="bg-count" min="1" max="100" step="1" type="number" inputmode="numeric" required></label>
           <label><span id="bg-max-label">{t('Números de 1 até','Numbers from 1 to')}</span><input id="bg-max" type="number" inputmode="numeric" min="15" max="200" step="1" required></label>
           <label>{t('Como ganhar','Win with')}<select id="bg-rule"><option value="line">{t('Uma linha','One line')}</option><option value="full">{t('Cartela cheia','Full card')}</option><option value="corners">{t('Quatro cantos','Four corners')}</option></select></label>
         </div>
@@ -146,13 +161,18 @@ def game(t,room=None):
         </div>
         <label class="check"><input type="checkbox" id="bg-free">{t('Centro livre na cartela 5 × 5','Free center on 5 × 5 cards')}</label>
         <p id="bg-rule-note"></p>
-        <div class="bg-math"><strong id="bg-possible" aria-live="polite"></strong>
-          <details><summary>{t('Comparar faixas de números','Compare number ranges')}</summary><div id="bg-compare"></div>
+        <div class="bg-math"><strong id="bg-capacity"></strong>
+          <details><summary>{t('Quantas combinações existem?','How many unique cards are possible?')}</summary><strong id="bg-possible" aria-live="polite"></strong><div id="bg-compare"></div>
           <p>{t('Contamos os conjuntos de números. Mudar só a posição dos mesmos números continua valendo como uma cartela.','We count sets of numbers. Rearranging the same numbers still counts as one card.')}</p></details>
         </div>
         <p id="bg-invalid" role="alert"></p>
-        <p>{t('Gerar novas cartelas zera o sorteio e muda o convite. Para continuar com as mesmas, feche esta janela.','Making new cards clears the draw and changes the invitation. Close this window to keep your cards.')}</p>
-        <button type="button" class="bg-primary" id="bg-create">{t('Gerar cartelas','Make cards')}</button>'''
+        <button id="bg-fit-count" type="button" hidden></button>
+        <p id="bg-change-note"></p>
+        <button id="bg-new-cards" type="button">{t('Gerar outras cartelas','Make a fresh set')}</button>
+        <div class="bg-setup-actions">
+          <button type="button" class="bg-primary" id="bg-create">{t('Aplicar','Apply')}</button>
+          {button('setup-print',t('Imprimir','Print'),'print')}
+        </div>'''
 
     invitation=f'''
         <div id="bg-online" data-service="{room or ''}" hidden>
@@ -180,7 +200,7 @@ def game(t,room=None):
       <div id="bg-themes" role="group" aria-label="{t('Tema da festa','Party theme')}">{choices}</div>
       <div id="bg-toolbar">
         <button type="button" id="bg-settings">{icon('settings')}<span>{t('Configurar','Settings')}<small id="bg-overview"></small></span></button>
-        <button type="button" id="bg-print">{icon('print')}<span>{t('Imprimir','Print')}<small>{t('Tamanho, nomes e PDF','Size, names and PDF')}</small></span></button>
+        <button type="button" id="bg-print">{icon('print')}<span>{t('Imprimir','Print')}<small>{t('Quantidade, tamanho e PDF','Quantity, size and PDF')}</small></span></button>
         <button type="button" id="bg-invite">{icon('invite')}<span>{t('Convidar','Invite')}<small>{t('Sala ao vivo e QR Code','Live room and QR code') if room else t('Link e QR Code','Link and QR code')}</small></span></button>
       </div>
       <div id="bg-signal" hidden><span id="bg-status" role="status"></span> <button id="bg-retry" type="button" hidden>{t('Reconectar','Reconnect')}</button></div>
@@ -218,22 +238,22 @@ def game(t,room=None):
       </div>
       <p id="bg-error" role="alert" hidden></p>
       {popup('naming',t('Personalizar cartela','Personalize card'),naming)}
-      {popup('printing',t('Preparar impressão','Print studio'),print_options)}
+      {popup('printing',t('Imprimir cartelas','Print cards'),print_options)}
       {popup('setup',t('Configurar o bingo','Bingo settings'),settings)}
-      {popup('sharing',t('Convidar para a sala presencial','Invite people to play in person'),invitation)}
+      {popup('sharing',t('Cartelas no celular','Play on a phone'),invitation)}
       {popup('confirm',t('Nova rodada','New round'),confirm)}
       {popup('history',t('Painel do sorteio','Draw board'),'<p id="bg-total"></p><div id="bg-numbers"></div><p id="bg-order"></p>')}
       <div id="bg-pages" aria-hidden="true"></div>'''
     guide=t([
       'Como organizar um bingo em casa',
       'Escolha o tema e abra Configurar. Os números vêm misturados. Se quiser uma faixa para cada letra de BINGO, marque Organizar por coluna. Com 50 números começando em 0, o B vai de 0 a 9, o I de 10 a 19 e assim por diante. Cada coluna fica em ordem crescente.',
-      'Gere até 100 cartelas diferentes por rodada. Em Imprimir, escolha o intervalo de cartelas, o tamanho no papel e a quantidade por folha. Você pode dar um nome à festa ou a cada cartela e baixar o PDF. Para jogar no celular, abra Convidar, mostre o QR Code e combine quem fica com cada número de cartela.',
+      'Abra Imprimir e escolha quantas cartelas quer no papel ou no PDF. Se o jogo tem 10 e você pedir 20, as 10 primeiras ficam iguais. Já imprimiu as 10? Escolha só as novas para começar na nº 11. Cada jogo pode ter até 100 cartelas diferentes. Para jogar no celular, abra Convidar e combine quem fica com cada cartela.',
       'Para ganhar com uma linha, complete uma horizontal ou vertical. Na cartela quadrada também valem as duas diagonais principais. Você ainda pode escolher os quatro cantos ou a cartela cheia. A estrela no centro, quando ativada, já vale como marcada.',
       'O anfitrião confere todas as cartelas pelo sorteio, inclusive as que ficaram sem jogador. Para repetir com as mesmas cartelas, toque em Reiniciar e peça que cada pessoa limpe as marcações. Para trocar o lote, gere novas cartelas e distribua o novo convite.'
     ],[
       'How to host a bingo party',
       'Pick a theme and open Settings. Numbers are shuffled by default. Select Sort by column to give each letter its own range. With 50 numbers starting at 0, B runs from 0 to 9, I from 10 to 19 and so on. Numbers increase down each column.',
-      'Make up to 100 different cards per round. Choose Print, set a range, pick a card size and decide how many to fit on a sheet. Add a heading for everyone or each card and download a PDF. For phones, select Invite, show the QR code and give each person their own card number.',
+      'Choose Print and enter how many cards you want on paper or in a PDF. If you have 10 and request 20, the first 10 stay the same. Already printed 10? Choose new cards only to start at #11. Each game can have up to 100 different cards. To play on phones, choose Invite and assign each player a card number.',
       'A line is a complete row or column. Both main diagonals count on square cards. You can also choose four corners or a full card. If enabled, the center star is already marked.',
       'The host checks all generated cards against the draw, including unassigned cards. To play another round with the same cards, use Restart and ask everyone to clear their marks. If you make a new set, send the new invitation.'
     ])
