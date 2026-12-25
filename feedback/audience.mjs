@@ -9,6 +9,7 @@ export const formats = {
     'pdf-merge','pdf-docx','pdf-xlsx','pdf-csv','pdf-reduce','pdf-extract',
     'pdf-jpg','pdf-png','pdf-webp','pdf-jpgzip','pdf-pngzip','pdf-txt'
   ],
+  'util.wordpdf':['docx-pdf'], 'util.juntarpdf':['pdf-merge'], 'util.comprimirpdf':['pdf-reduce'],
   'util.midia':['mp3','mp4','webm'], 'util.foto':['jpg','png','webp'],
   'util.fundo':['png'], 'util.editar':['pdf'], 'util.heic':['jpg','png'],
   'util.organizar':['pdf'], 'util.editor':['jpg','png'], 'util.ocr':['txt']
