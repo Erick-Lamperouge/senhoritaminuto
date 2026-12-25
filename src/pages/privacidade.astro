@@ -9,7 +9,7 @@ import feedback from '../../feedback/config.json';
     <p class="eyebrow" data-i18n="privacy.eyebrow">TRANSPARÊNCIA DO PORTAL</p>
     <h1 data-i18n="privacy.heading">Privacidade e transparência</h1>
     <p class="privacy-intro" data-i18n="privacy.intro">Este aviso explica como o portal funciona hoje. Os blogs e projetos vinculados podem ter informações próprias de privacidade.</p>
-    <p class="privacy-date"><span data-i18n="privacy.version">Versão do aviso:</span> <time datetime="2026-12-22">2026-12-22</time></p>
+    <p class="privacy-date"><span data-i18n="privacy.version">Versão do aviso:</span> <time datetime="2026-12-25">2026-12-25</time></p>
     <section>
       <h2 data-i18n="privacy.storageTitle">Dados no seu navegador</h2>
       <p data-i18n="privacy.storage">O portal guarda localmente a preferência de idioma e um indicador de que a saudação da Senhorita Minuto já foi exibida. O contador de cliques e o estado do reparo da personagem são guardados na sessão do navegador, com reinício ao recarregar a página. Essas funções não enviam o histórico de cliques para um servidor do portal.</p>
@@ -21,15 +21,25 @@ import feedback from '../../feedback/config.json';
       <p data-i18n="privacy.host">O portal é hospedado no GitHub Pages. O provedor informa que registra endereços IP para segurança. Páginas de jogos incorporam serviços externos, como Scratch e Jack-UP; eles podem processar dados de acordo com suas próprias práticas. Links externos também estão sujeitos às regras dos respectivos serviços.</p>
       <p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noopener noreferrer">GitHub Pages</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer" data-i18n="privacy.github">Privacidade do GitHub</a> · <a href="https://scratch.mit.edu/privacy_policy" rel="noopener noreferrer" data-i18n="privacy.scratch">Privacidade do Scratch</a></p>
     </section>
+    {feedback.endpoint && feedback.audience && <section id="audiencia">
+      <h2 data-i18n="privacy.audienceTitle">Contagem de uso</h2>
+      <p data-i18n="privacy.counts">Somamos quantas vezes cada página é aberta e quantas vezes alguém começa a usar uma ferramenta. Se você gerar um arquivo, também contamos cada resultado pronto e o tipo de operação, como Word para PDF. Uma nova abertura pode contar de novo. Não contamos pessoas únicas.</p>
+      <p data-i18n="privacy.limits">Enviamos apenas códigos da página, do idioma e da ação. A base guarda totais por dia. Não enviamos arquivos, nomes, textos digitados, buscas ou o endereço completo da página. Não usamos cookies nem identificadores de visitantes para essa contagem. A Vercel e o Neon, nos Estados Unidos, podem processar o IP e manter registros técnicos da conexão.</p>
+      <p data-i18n="privacy.control">Para desativar a contagem em todo o site, desmarque a opção abaixo. A escolha fica neste navegador. Se você apagar os dados do site, a preferência será apagada. Respeitamos os sinais de privacidade GPC e Do Not Track. Esta página fica fora da contagem.</p>
+      <div id="sm-count-settings" hidden>
+        <label><input type="checkbox" autocomplete="off" /> <span data-i18n="privacy.allow">Permitir a contagem de uso neste navegador</span></label>
+        <p hidden data-unavailable data-i18n="privacy.blocked">A contagem está desativada pelas configurações do navegador.</p>
+      </div>
+    </section>}
     <section>
       <h2 data-i18n="privacy.adsTitle">Publicidade</h2>
-      <p data-i18n="privacy.ads">Atualmente, o portal e o Futebolando não exibem anúncios do Google AdSense nem executam scripts de publicidade ou métricas próprias de audiência. O identificador público de editor e o arquivo de verificação do domínio não ativam anúncios por si só.</p>
+      <p data-i18n="privacy.ads">Atualmente, o portal e o Futebolando não exibem anúncios do Google AdSense nem executam scripts de publicidade. O identificador público de editor e o arquivo de verificação do domínio não ativam anúncios por si só.</p>
       <p data-i18n="privacy.future">Antes de uma futura ativação, este aviso deverá ser atualizado para explicar os dados coletados, compartilhados e utilizados pelos serviços de publicidade, incluindo cookies, identificadores e endereços IP. Também será necessário implementar os controles de privacidade e consentimento aplicáveis.</p>
       <p><a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" rel="noopener noreferrer" data-i18n="privacy.google">Como o Google usa dados de sites parceiros</a></p>
     </section>
     <section id="avaliacoes">
       <h2 data-i18n="privacy.votesTitle">Avaliações rápidas</h2>
-      {feedback.endpoint && <p data-i18n="privacy.votes">Você escolhe se quer votar. Só quando você confirma uma opção, o site envia o código da página, o idioma e a resposta escolhida. Somamos os votos por dia para decidir o que melhorar. A contagem não inclui seu nome, e-mail, IP, histórico, arquivos nem o que você digitou nas ferramentas.</p>}
+      {feedback.endpoint && <p data-i18n="privacy.votes">Você escolhe se quer votar. Ao confirmar uma opção, você envia para a avaliação o código da página, o idioma e a resposta escolhida. Somamos os votos por dia para decidir o que melhorar. A contagem não inclui seu nome, e-mail, IP, histórico, arquivos nem o que você digitou nas ferramentas.</p>}
       {feedback.endpoint && <p data-i18n="privacy.infra">O contador usa a Vercel e o Neon nos Estados Unidos. Ao transmitir o voto, esses serviços podem processar dados técnicos de conexão, como o endereço IP, e manter registros operacionais. Não usamos cookies ou identificadores para contar votos.</p>}
       <p data-i18n="privacy.message">O link de e-mail abre um rascunho. Se você enviar a mensagem, vamos receber seu endereço e o que escrever. Usamos a mensagem para responder e avaliar a sugestão. Evite enviar documentos ou dados sensíveis.</p>
     </section>
@@ -46,6 +56,9 @@ import feedback from '../../feedback/config.json';
   .privacy-page h1 { font-family: Georgia,serif; font-size: clamp(2.25rem,5vw,3.75rem); line-height: 1.14; margin: .75rem 0 1.4rem; }
   .privacy-page h2 { font-family: Georgia,serif; font-size: clamp(1.4rem,3vw,1.9rem); margin: 0 0 .8rem; }
   .privacy-page p { color: var(--muted); line-height: 1.8; overflow-wrap: anywhere; }
+  #sm-count-settings label { display: flex; align-items: center; gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 600; }
+  #sm-count-settings input { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; accent-color: var(--teal); }
+  #audiencia { scroll-margin-top: 6rem }
   .privacy-intro { font-size: 1.06rem; }
   .privacy-date { font-size: .8rem; }
   .privacy-page section { padding-top: 28px; margin-top: 32px; border-top: 1px solid var(--line); }

@@ -277,6 +277,7 @@ work.onsubmit=async e=>{
    note.append(a);out.append(note);
   },{once:true});
   el('answer').hidden=false;reveal();
+  document.dispatchEvent(new CustomEvent('sm:arquivo-pronto',{detail:kind(source[0])+'-'+target}));
  }catch(err){
   if(!alive())return;
   const msg=String(err?.message||'');

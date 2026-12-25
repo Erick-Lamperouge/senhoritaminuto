@@ -28,6 +28,7 @@ function startStudio(init){
    download.download=source.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _-]/gu,'-').slice(0,94)+'-minuto.'+ext;
    download.textContent=t('Baixar ','Download ')+ext.toUpperCase()+' · '+Math.ceil(blob.size/1000).toLocaleString(locale)+' kB';
    ready.hidden=false;
+   document.dispatchEvent(new CustomEvent('sm:arquivo-pronto',{detail:ext}));
  }
  async function task(fn){
    if(busy||closed)return;
