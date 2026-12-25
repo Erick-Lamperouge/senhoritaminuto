@@ -174,6 +174,10 @@
 
 /* Polimento UX dos balões */
 .mascot-speech[hidden]{display:none!important}
+/* Leave the pom-pom and ears clear of the speech bubble's tail. */
+.mascot-traveler:is([data-mode="walk"],[data-mode="side-walk"]):has([data-celebration]) .mascot-speech{bottom:132px}
+.mascot-speech[data-festive] ~ .mascot-button :is(.eye,.mouth){display:none}
+.mascot-speech[data-festive] ~ .mascot-button .happy-face{display:block}
 .mascot-speech.bubble-enter{animation:sm-bubble-in .18s cubic-bezier(.2,.8,.2,1) both}
 .mascot-speech.bubble-leave{animation:sm-bubble-out .14s ease-in both}
 @keyframes sm-bubble-in{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}

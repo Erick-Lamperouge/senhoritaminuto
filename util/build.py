@@ -23,6 +23,8 @@ if {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}!=expec
 for p in expected:
     if 'data-utility-language=' not in (out/p).read_text():raise RuntimeError('Unexpected portal at '+p)
 shutil.copytree(src/'assets',out,dirs_exist_ok=True)
+for module in ('celebrations.js', 'holiday-art.js'):
+    shutil.copy(root/'src/scripts/mascot'/module, out/module)
 copy_media(root, out)
 studio.copy_studio(root,out)
 support=json.loads((root/'.blog-core-source/v2/config/futebolando-support.json').read_text())['methods']

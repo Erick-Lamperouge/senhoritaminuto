@@ -79,6 +79,8 @@ html.large [data-page="relogio"] .desk .pitch :is(h1,p,.promise){background:tran
 @media(forced-colors:active){#work button[aria-pressed=true]{outline:2px solid Highlight}}
 
 /* A reserved seat for the host. Her gestures never move the clock controls. */
+.portal-invite .clock-portrait{display:block;width:100%;height:auto}
+@media(max-width:440px){html.large .portal-invite .clock-portrait{width:3.8rem}}
 #minuto{border-radius:50% 50% 1.2rem 1.2rem;isolation:isolate}
 .lookout{position:relative;display:block;width:clamp(88px,16vw,130px);aspect-ratio:1.25;overflow:hidden;border-radius:50% 50% 1.2rem 1.2rem;
  background:radial-gradient(70% 75% at 50% 100%,#307773,#082532 93%);box-shadow:inset 0 0 0 1px #8bd8c257,0 4px 7px #0016}
