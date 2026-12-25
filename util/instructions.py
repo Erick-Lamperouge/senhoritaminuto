@@ -3,8 +3,10 @@ from html import escape
 
 # A pair of localised strings for each help step, then a page-specific privacy note.
 from studio import HELP
+import pdf_tasks
 PAGES = {
     **HELP,
+    **pdf_tasks.HELP,
     'relogio': (
         ('Escolha o modo. Para contar para trás, ajuste o tempo e toque em Iniciar. Para contar para frente, use Cronômetro.','Pick a mode. Set a duration and press Start to count down. Choose Stopwatch to count up.'),
         ('Para tocar numa hora, escolha Alarme. Escolha um toque e teste o volume em Ouvir. Mantenha a aba aberta e o aparelho acordado.','Choose Alarm to ring at a set time. Preview the sound first. Keep the tab open and your device awake.'),
@@ -121,5 +123,5 @@ def dialogs(key, translate, calculator):
         content = ''.join(f'<p>{escape(line)}</p>' for line in lines)
         return f'<template id="{name}-content" data-title="{escape(title)}">{content}</template>'
 
-    label = t('Seus dados e arquivos', 'Your data and files') if key == 'converter' else t('Seus dados', 'Your data')
+    label = t('Seus dados e arquivos', 'Your data and files') if key == 'converter' or key in pdf_tasks.TASKS else t('Seus dados', 'Your data')
     return template('help', t('Como usar', 'How to use'), help_text) + template('privacy', label, details)

@@ -63,7 +63,10 @@ import '../styles/blog-catalog.css';
       <div class="project-grid" id="portfolio-projects">
         {portfolioProjects.map((project, index)=><ProjectCard {...project} index={index}/>)}
       </div>
-      <p><a class="button secondary" href="/util/converter/" data-i18n="home.convertWord">Converter Word em PDF</a></p>
+      <p class="pdf-links">
+        <a class="button secondary" href="/util/converter-word-em-pdf/" data-pt-route="/util/converter-word-em-pdf/" data-en-route="/util/en/word-to-pdf/" data-i18n="home.convertWord">Converter Word em PDF</a>
+        <a class="button secondary" href="/util/converter/" data-pt-route="/util/converter/" data-en-route="/util/en/convert/" data-i18n="home.convertAll">Converter arquivos</a>
+      </p>
     </section>
 
     <section class="about-section" id="sobre">
@@ -98,3 +101,7 @@ import '../styles/blog-catalog.css';
  import {mountSearch} from '../scripts/portfolio-search.mjs';
  mountSearch({controls:document.querySelector('#project-search-controls'),input:document.querySelector('#project-search'),empty:document.querySelector('#project-search-empty'),cards:[...document.querySelectorAll('#portfolio-projects .project-card-link')]});
 </script>
+
+<style>
+  .pdf-links { display: flex; flex-wrap: wrap; gap: .75rem; }
+</style>

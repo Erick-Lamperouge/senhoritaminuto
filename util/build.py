@@ -5,7 +5,7 @@ from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
 from extras import extra_tools
-import studio, bingo
+import studio, bingo, pdf_tasks
 from suite import make_tools, new_keys, copy_media
 new_keys.update(studio.MODULES)
 new_keys.add('bingo')
@@ -75,7 +75,8 @@ def page(k,content,title,desc):
     link=url(k)
     lang=t('pt-BR','en')
     public=policy['indexing'] and k!='apoie'
-    name=title+(' | Senhorita Minuto' if k=='converter' else ' · Minuto Útil')
+    pdf=k in pdf_tasks.TASKS
+    name=title+(' | Senhorita Minuto' if k=='converter' or pdf else ' · Minuto Útil')
     data={'@context':'https://schema.org','@type':'WebApplication' if k!='apoie' else 'WebPage','name':name,'url':origin+link,'description':desc,'inLanguage':lang,'author':{'@type':'Person','name':'Erick Lamperouge','url':'https://github.com/Erick-Lamperouge'}}
     if data['@type']=='WebApplication':data.update(operatingSystem='Any',applicationCategory='UtilitiesApplication',isAccessibleForFree=True)
     if k=='converter':
@@ -90,6 +91,9 @@ def page(k,content,title,desc):
     scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
     if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo-print','bingo-live','bingo']
     if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
+    if pdf:
+        scripts=['site']+(['formats','word'] if k=='wordpdf' else [])+['documents','pdf-tasks']
+        data.update(featureList=[catalog[k][lang]['action'],t('Prévia do PDF','PDF preview')])
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -108,7 +112,7 @@ def page(k,content,title,desc):
 <meta property="og:title" content="{esc(name)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{origin+link}">
 <meta name="theme-color" content="#fafbf7"><link rel="icon" href="/util/art/minuto.svg">
 <link rel="stylesheet" href="/util/style.css"><link rel="stylesheet" href="/compartilhar.css"><link rel="stylesheet" href="/util/portal.css">
-{'<link rel="stylesheet" href="/util/converter.css">' if k=='converter' else ''}
+{'<link rel="stylesheet" href="/util/converter.css">' if k=='converter' or pdf else ''}
 <link rel="stylesheet" href="/util/paper.css">{extra_css}
 <script defer src="/compartilhar.js"></script>
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script>
@@ -146,7 +150,7 @@ def check(id,label):return f'<label class="check"><input type="checkbox" id="{id
 def currency():
     return select('currency',t('Moeda','Currency'),dict.fromkeys([])|{x:x for x in 'BRL USD EUR GBP CAD AUD NZD CHF MXN ARS CLP COP PEN UYU PYG JPY KRW CNY INR ZAR AOA MZN CVE'.split()},t('BRL','USD'))
 def introduction(k,title,lead,privacy=''):
-    conv=k=='converter'
+    conv=k=='converter' or k in pdf_tasks.TASKS
     marker='convert-title' if conv else 'tool-title'
     free=t(['Grátis','Sem cadastro','Sem comprar créditos'],['Free','No sign-up','No credits to buy'])
     promise='<ul class="promise">'+''.join(f'<li>{word}</li>' for word in free)+'</ul>' if k!='apoie' else ''
@@ -228,7 +232,8 @@ def tool(k,form,guide):
         'palavras':('Seu texto','Your text')
     }
     split=k=='conta'
-    conv=k=='converter'
+    pdf=k in pdf_tasks.TASKS
+    conv=k=='converter' or pdf
     actions=f'''<div class="action">{'' if split else '<button class="primary" id="go" type="submit">'+cta+'</button>'}<button class="clear" type="reset">{t("Limpar","Clear")}</button></div>'''
     example='' if conv or k in new_keys else f'<button class="line-link" type="button" id="example">{t("Usar exemplo","Try example")}</button>'
     top='' if conv or k in new_keys else f'<div class="task-head"><h2>{t(*headings[k])}</h2>{example}</div>'
@@ -237,12 +242,13 @@ def tool(k,form,guide):
     <div id="output" aria-live="polite" aria-atomic="true"></div>
     <button type="button" class="outline" id="copy" hidden>{icon("copy")} {t("Copiar resultado","Copy result")}</button><small id="copied" role="status"></small></section>'''
     intro=introduction(k,title,lead,esc(info['privacy']))
-    tips=word_guide() if conv else f'''<section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
+    tips=pdf_tasks.guide(k,t,option) if pdf else word_guide() if conv else f'''<section class="guide"><h2>{guide[0]}</h2>{''.join('<p>'+text+'</p>' for text in guide[1:])}</section>'''
+    links=pdf_tasks.related(k,t,url,catalog) if conv else ''
     panel=(f'<div id="work" class="suite-panel">{form}</div>' if k in new_keys else
            f'<form id="work" novalidate autocomplete="off" class="task">{top}{form}{actions}</form>{answer}')
     content=intro+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
     <div class="workspace">{panel}</div>
-    </section>{portal_invite()}{reason(k)}{tips}
+    </section>{links}{portal_invite()}{reason(k)}{tips}
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
     '''
@@ -356,6 +362,8 @@ for en in (0,1):
     tool('viagem',trip(),t(['Como calcular a gasolina de uma viagem','Divida a distância pelo consumo em km/L e multiplique pelo preço do litro. Para 120 km, um carro que faz 12 km/L usa 10 litros. A R$ 6 por litro, são R$ 60, antes dos pedágios.','A velocidade média ajuda a estimar o tempo sem paradas. Para comparar custos, informe o consumo nas duas condições. O trânsito e a carga também podem alterar o gasto.',source],
     ['How to calculate fuel cost','Divide distance by fuel economy, then multiply by price per unit of fuel. A 120-mile trip at 30 mpg uses four gallons. At $4 per gallon, that costs $16 before tolls.','Average speed estimates driving time without stops. Comparing costs requires the fuel economy at both speeds. Traffic and vehicle load can also affect fuel use.',source]))
     tool('converter',converter(),None)
+    for key in pdf_tasks.TASKS:
+        tool(key,pdf_tasks.form(key,t,icon),None)
     tool('precos',prices(),t(['Preço por quantidade','Um pacote de 800 g por R$ 14 custa R$ 17,50 por kg. Já 1,2 kg por R$ 19 sai por cerca de R$ 15,83 por kg. Compare a mesma medida e considere quanto você realmente vai usar.','Em uma promoção leve 3 e pague 2, informe o valor que será pago pelos dois e indique três embalagens no kit. Não desconte o benefício duas vezes.'],['Compare like quantities','An 800 g pack at $14 costs $17.50 per kg. A 1.2 kg pack for $19 costs about $15.83 per kg. Consider how much you will actually use.','For a three-for-two offer, enter the price you actually pay for two and set the pack count to three. Apply the offer only once.']))
     tool('energia',energy(),t(['Volts, watts e consumo','V mede a tensão e W mede a potência. Um aparelho que consome 1.500 W por 20 minutos por dia usa 15 kWh em 30 dias, tanto em 127 V quanto em 220 V, se mantiver a mesma potência.','A potência pode variar no uso. Para uma geladeira ou ar-condicionado, prefira o consumo medido no período. O custo é o total de kWh multiplicado pela tarifa, sem cobranças fixas.'],['Volts, watts and energy','Volts measure voltage. Watts measure power. Using 1,500 W for 20 minutes a day for 30 days uses 15 kWh at either 120 or 230 V if the actual power stays the same.','Appliances may cycle on and off. For air conditioners or refrigerators, measured consumption is more reliable. Costs use your rate per kWh and exclude fixed charges.']))
     tool('conta',split(),t(['Como ficam os centavos?','Ao dividir R$ 100 entre três pessoas, uma paga R$ 33,34 e as outras pagam R$ 33,33 cada. A soma bate com a conta.','Para dividir por participação, use pesos. Em uma conta de R$ 80 com pesos 2, 1 e 1, as três pessoas pagam R$ 40, R$ 20 e R$ 20.'],['What about leftover cents?','For $100 split three ways, one person pays $33.34 and the other two pay $33.33 each. The shares always add up to the total.','For unequal shares on an $80 bill, weights of 2, 1 and 1 result in payments of $40, $20 and $20.']))
@@ -375,6 +383,7 @@ if policy['indexing']:
     changed=dict.fromkeys(['home',*catalog],'2026-12-20')
     changed.update(dict.fromkeys(['home','relogio','foto',*studio.MODULES],'2026-12-21'))
     changed.update(dict.fromkeys(['home','bingo'],'2026-12-22'))
+    changed.update(dict.fromkeys(['home','converter',*pdf_tasks.TASKS],'2026-12-25'))
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

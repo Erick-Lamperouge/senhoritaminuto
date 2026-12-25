@@ -573,5 +573,80 @@
       "searchTitle": "Free printable bingo card generator and bingo caller",
       "searchDescription": "Make bingo cards for Christmas, New Year and more. Print, save as PDF or share by QR code. Draw numbers without repeats and check winning cards on your device."
     }
+  },
+  "wordpdf": {
+    "keywords": "docx word para pdf converter documento currículo microsoft salvar em pdf word to pdf document resume",
+    "pt-BR": {
+      "slug": "converter-word-em-pdf",
+      "name": "Word em PDF",
+      "description": "Transforme um DOCX em PDF e confira as páginas antes de baixar.",
+      "action": "Converter Word em PDF",
+      "title": "Converter Word em PDF",
+      "lead": "Seu documento pronto para enviar, direto do seu aparelho.",
+      "privacy": "O celular ou computador cria o PDF. O documento do Word fica com você.",
+      "searchTitle": "Converter Word em PDF grátis e sem cadastro",
+      "searchDescription": "Converta um documento Word (.docx) em PDF no celular ou computador. Veja a prévia antes de baixar, sem cadastro e sem enviar o arquivo ao site."
+    },
+    "en": {
+      "slug": "word-to-pdf",
+      "name": "Word to PDF",
+      "description": "Turn a DOCX into a PDF and preview the pages before saving.",
+      "action": "Convert Word to PDF",
+      "title": "Convert Word to PDF",
+      "lead": "Get your document ready to send, right on your device.",
+      "privacy": "Your phone or computer creates the PDF. Your Word document stays with you.",
+      "searchTitle": "Word to PDF converter for free, no sign-up",
+      "searchDescription": "Convert a Word document (.docx) to PDF on your phone or computer. Preview the pages and download your PDF without uploading the file or creating an account."
+    }
+  },
+  "juntarpdf": {
+    "keywords": "juntar pdf unir mesclar combinar pdfs anexos documentos em um só merge combine join pdf files",
+    "pt-BR": {
+      "slug": "juntar-pdf",
+      "name": "Juntar PDF",
+      "description": "Coloque até dez PDFs na ordem certa e baixe tudo em um arquivo.",
+      "action": "Juntar PDFs",
+      "title": "Juntar PDF",
+      "lead": "Vários documentos, um único anexo.",
+      "privacy": "Você escolhe a ordem. Seu aparelho junta os PDFs sem mandar os arquivos para o site.",
+      "searchTitle": "Juntar PDF grátis online em um único arquivo",
+      "searchDescription": "Junte de 2 a 10 PDFs em um arquivo só. Adicione um por vez, ajuste a ordem e confira o resultado no celular ou computador. Grátis, sem cadastro."
+    },
+    "en": {
+      "slug": "merge-pdf",
+      "name": "Merge PDF",
+      "description": "Arrange up to ten PDFs and download them as a single file.",
+      "action": "Merge PDFs",
+      "title": "Merge PDF files",
+      "lead": "Send all your documents as one attachment.",
+      "privacy": "Choose the order. Your device combines the PDFs without uploading them.",
+      "searchTitle": "Merge PDF files online for free, no sign-up",
+      "searchDescription": "Combine 2 to 10 PDF files into one document. Add files one at a time, change their order and preview the result on your phone or computer. No uploads."
+    }
+  },
+  "comprimirpdf": {
+    "keywords": "comprimir pdf reduzir tamanho diminuir peso compactar arquivo digitalizado menor email compress pdf reduce file size shrink scanned",
+    "pt-BR": {
+      "slug": "comprimir-pdf",
+      "name": "Comprimir PDF",
+      "description": "Reduza o tamanho de um PDF digitalizado e compare o resultado.",
+      "action": "Comprimir PDF",
+      "title": "Comprimir PDF",
+      "lead": "O anexo ficou pesado demais?",
+      "privacy": "Reduza o tamanho de um PDF com fotos ou páginas digitalizadas no seu próprio aparelho.",
+      "searchTitle": "Comprimir PDF grátis e reduzir o tamanho do arquivo",
+      "searchDescription": "Comprima um PDF digitalizado ou com fotos. Escolha a qualidade, compare o tamanho antes e depois e confira a leitura antes de baixar. Sem enviar o arquivo."
+    },
+    "en": {
+      "slug": "compress-pdf",
+      "name": "Compress PDF",
+      "description": "Shrink a scanned PDF and compare the file sizes.",
+      "action": "Compress PDF",
+      "title": "Compress PDF",
+      "lead": "Is your attachment too large to send?",
+      "privacy": "Make a PDF with photos or scanned pages smaller on your device. Your file stays with you.",
+      "searchTitle": "Compress PDF online and reduce file size for free",
+      "searchDescription": "Compress a scanned or photo-heavy PDF on your device. Choose a quality level, compare file sizes and preview the smaller copy before you download it."
+    }
   }
 }

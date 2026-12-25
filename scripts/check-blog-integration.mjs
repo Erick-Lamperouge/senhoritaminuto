@@ -29,6 +29,7 @@ check('portal source protection',()=>{
    'feedback/README.md','test/feedback.test.mjs','scripts/test-feedback.mjs'])allow.add(file);
  allow.add('src/config/portal-seo.mjs');
  allow.add('public/robots.txt');
+ for(const file of ['util/pdf_tasks.py','util/assets/pdf-tasks.js','util/test/pdf-tasks.mjs'])allow.add(file);
  for(const file of ['feedback/audience.mjs','feedback/audience.sql','public/audiencia.js',
    'test/audience.test.mjs','scripts/test-audience.mjs'])allow.add(file);
  allow.add('public/googleb2ff2a35af2be8d3.html');
@@ -238,9 +239,36 @@ check('share links and scoped instructions',()=>{
    if(html.includes('data-page="converter"'))assert.doesNotMatch(html,/moeda|currency|calculadora|calculator/i,file);
  }
 });
-check('twenty-three utilities share a complete public index and local scripts',()=>{
+check('direct PDF tasks in Portuguese and English have independent tools and reciprocal links',()=>{
+ const domain='https://senhoritaminuto.com.br';
+ const entries=JSON.parse(text('util/catalog.json'));
+ const map=text('dist/util/sitemap.xml');
+ const titles=new Set(),descriptions=new Set();
+ for(const key of ['wordpdf','juntarpdf','comprimirpdf']){
+   const pt='/util/'+entries[key]['pt-BR'].slug+'/',en='/util/en/'+entries[key].en.slug+'/';
+   for(const [route,lang,other,base] of [[pt,'pt-BR',en,'/util/converter/'],[en,'en',pt,'/util/en/convert/']]){
+     const h=text('dist'+route+'index.html');
+     assert.equal((h.match(/<h1\b/g)||[]).length,1,route);
+     assert.equal((h.match(/rel="canonical"/g)||[]).length,1,route);
+     assert.ok(h.includes('rel="canonical" href="'+domain+route+'"'));
+     for(const [language,target] of [['pt-BR',pt],['en',en],['x-default',pt]])
+       assert.ok(h.includes('hreflang="'+language+'" href="'+domain+target+'"'),route);
+     assert.ok(h.includes('href="'+other+'"')&&h.includes('id="files"')&&h.includes('src="/util/pdf-tasks.js"'));
+     assert.ok(!h.includes('http-equiv="refresh"')&&!h.includes('noindex')&&h.includes('content="index,follow"'));
+     assert.ok(text('dist'+base+'index.html').includes('href="'+route+'"'));
+     assert.equal(map.split('<loc>'+domain+route+'</loc>').length,2);
+     const ld=JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+     assert.equal(ld.url,domain+route);assert.equal(ld.inLanguage,lang);
+     assert.equal(ld.isAccessibleForFree,true);assert.equal(ld['@type'],'WebApplication');
+     assert.equal(ld.description,entries[key][lang].searchDescription);
+     titles.add(ld.name);descriptions.add(ld.description);
+   }
+ }
+ assert.equal(titles.size,6);assert.equal(descriptions.size,6);
+});
+check('twenty-six utilities share a complete public index and local scripts',()=>{
  const tools=Object.entries(JSON.parse(text('util/catalog.json')));
- assert.equal(tools.length,23);
+ assert.equal(tools.length,26);
  const map=text('dist/util/sitemap.xml');
  for(const [lang,prefix] of [['pt-BR','/util/'],['en','/util/en/']]){
    const home=text('dist'+prefix+'index.html');

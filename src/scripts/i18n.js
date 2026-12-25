@@ -4,7 +4,7 @@ const translations={
   pt:{
     "card.util.title": "Minuto Útil",
     "card.util.eyebrow": "UTILITÁRIOS / DIA A DIA",
-    "card.util.desc": "Converta arquivos, crie QR Codes e faça contas do dia a dia. 23 ferramentas grátis, sem cadastro.",
+    "card.util.desc": "Converta arquivos, crie QR Codes e faça contas do dia a dia. 26 ferramentas grátis, sem cadastro.",
     "card.util.cta": "Abrir ferramentas",
     "card.util.status": "PRONTO",
     "util.mascot": "Conversar com a Trena",
@@ -121,7 +121,7 @@ const translations={
     "blogs.mascot.2":"Cada assunto tem seu próprio universo. Eu cuido da porta de entrada.",
     "blogs.mascot.3":"No Futebolando tem regras, tática e números para explorar!",
     "blogs.review":"O Futebolando está em prévia técnica. Os artigos ainda passam por revisão editorial.",
-    'home.convertWord':'Converter Word em PDF','home.pageTitle':'Senhorita Minuto | Ferramentas gratuitas, jogos e blogs','scratch.pageTitle':'Projeto Scratch — Senhorita Minuto','fernando.pageTitle':'FERNANDO — Senhorita Minuto','jack.pageTitle':'Jack-UP — Senhorita Minuto',
+    'home.convertAll':'Converter arquivos','home.convertWord':'Converter Word em PDF','home.pageTitle':'Senhorita Minuto | Ferramentas gratuitas, jogos e blogs','scratch.pageTitle':'Projeto Scratch — Senhorita Minuto','fernando.pageTitle':'FERNANDO — Senhorita Minuto','jack.pageTitle':'Jack-UP — Senhorita Minuto',
     'nav.projects':'Projetos','nav.about':'Sobre','nav.pt':'Português','nav.en':'English',
     'home.timeline':'Linha do Tempo Principal',
     'home.hero.1':'Ideias que saíram','home.hero.2':'da cabeça e viraram projeto.',
@@ -164,7 +164,7 @@ const translations={
   en:{
     "card.util.title": "Minuto Útil",
     "card.util.eyebrow": "EVERYDAY TOOLS",
-    "card.util.desc": "Convert files, make QR codes and do everyday calculations. 23 free tools, no sign-up.",
+    "card.util.desc": "Convert files, make QR codes and do everyday calculations. 26 free tools, no sign-up.",
     "card.util.cta": "Open tools",
     "card.util.status": "READY",
     "util.mascot": "Talk to Trena",
@@ -281,7 +281,7 @@ const translations={
     "blogs.mascot.2":"Each subject has its own universe. I look after the gateway.",
     "blogs.mascot.3":"Find the laws, tactics and numbers behind the game on Futebolando!",
     "blogs.review":"Futebolando is a technical preview. Articles are under review and are not final publications.",
-    'home.convertWord':'Convert Word to PDF','home.pageTitle':'Senhorita Minuto | Free tools, games and blogs','scratch.pageTitle':'Scratch Project — Senhorita Minuto','fernando.pageTitle':'FERNANDO — Senhorita Minuto','jack.pageTitle':'Jack-UP — Senhorita Minuto',
+    'home.convertAll':'Convert files','home.convertWord':'Convert Word to PDF','home.pageTitle':'Senhorita Minuto | Free tools, games and blogs','scratch.pageTitle':'Scratch Project — Senhorita Minuto','fernando.pageTitle':'FERNANDO — Senhorita Minuto','jack.pageTitle':'Jack-UP — Senhorita Minuto',
     'nav.projects':'Projects','nav.about':'About','nav.pt':'Portuguese','nav.en':'English',
     'home.timeline':'Main Timeline',
     'home.hero.1':'Ideas that left','home.hero.2':'my head and became projects.',
@@ -355,6 +355,9 @@ function applyLanguage(lang){
   for(const link of document.querySelectorAll('.hero-directory a[href^="/util/"],#portfolio-projects a[href^="/util/"]')){
     link.setAttribute('href',next==='en'?'/util/en/':'/util/');
     if(link.classList.contains('project-card-link'))link.setAttribute('aria-label','Minuto Útil — '+t('card.util.cta'));
+  }
+  for(const link of document.querySelectorAll('[data-en-route]')){
+    link.setAttribute('href',next==='en'?link.dataset.enRoute:link.dataset.ptRoute);
   }
   const main=document.querySelector('[data-page-title-key]');
   if(main instanceof HTMLElement){
