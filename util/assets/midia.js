@@ -118,6 +118,7 @@
    result.append(summary,preview,download);
    if(!less)result.append(node('p','hint',t('A cópia ficou maior. Tente uma qualidade menor.','This copy is larger. Try a lower quality.')));
    result.hidden=false;
+   document.dispatchEvent(new CustomEvent('sm:arquivo-pronto',{detail:ext}));
    download.focus({preventScroll:true});result.scrollIntoView({block:'nearest'});
  }
  run.onclick=async()=>{

@@ -3,6 +3,7 @@ import {preview} from 'astro';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {checkVotes} from './test-feedback.mjs';
+import {checkAudience} from './test-audience.mjs';
 const origin='http://127.0.0.1:4321';
 const profile=JSON.parse(readFileSync('.blog-core-source/v2/config/futebolando-trust.json','utf8'));
 const support=JSON.parse(readFileSync('.blog-core-source/v2/config/futebolando-support.json','utf8'));
@@ -13,6 +14,7 @@ try{
  for(let i=0;i<60;i++){try{if((await fetch(origin+'/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:process.env.CHROMIUM_PATH?['--no-sandbox']:[]});mkdirSync('review-shots',{recursive:true});
  await checkVotes(browser,origin);
+ await checkAudience(browser);
  // Exercise one page across all local periods. Each capture uses the production background.
  for(const [width,height] of [[1440,800],[390,844],[820,900],[320,800]]){
   const mobile=width<=720, suffix=mobile?'-celular':'';

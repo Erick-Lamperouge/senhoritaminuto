@@ -74,6 +74,7 @@
      url=URL.createObjectURL(blob);link.href=url;link.download=source.name.replace(/\.[^.]+$/,'')+'-'+w.value+'x'+h.value+'.'+ext;
      const note=node('p','',w.value+' × '+h.value+' px · '+bytes(source.size)+' → '+bytes(blob.size));
      result.append(note,link);result.hidden=false;link.focus();
+     document.dispatchEvent(new CustomEvent('sm:arquivo-pronto',{detail:ext}));
    }catch{if(token===request)issue.textContent=t('Tente uma medida menor ou outro formato.','Try a smaller size or another format.')}
    finally{canvas.width=canvas.height=1;if(token===request)save.disabled=false}
  };

@@ -3,6 +3,8 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {buildTargets} from '../feedback/targets.mjs';
+import {codes} from '../feedback/audience.mjs';
+import {valid as validPayload} from '../feedback/service/vote.js';
 import {publicationPlan} from '../.blog-core-source/v2/src/lib/publication-plan.mjs';
 import {articleListing} from '../.blog-core-source/v2/src/lib/articles.mjs';
 import {rankHighlights} from '../.blog-core-source/v2/src/lib/highlights.mjs';
@@ -27,6 +29,8 @@ check('portal source protection',()=>{
    'feedback/README.md','test/feedback.test.mjs','scripts/test-feedback.mjs'])allow.add(file);
  allow.add('src/config/portal-seo.mjs');
  allow.add('public/robots.txt');
+ for(const file of ['feedback/audience.mjs','feedback/audience.sql','public/audiencia.js',
+   'test/audience.test.mjs','scripts/test-audience.mjs'])allow.add(file);
  allow.add('public/googleb2ff2a35af2be8d3.html');
  for (const file of [
   "orif/README.md", "orif/build.mjs", "orif/views.mjs", "orif/editorial.mjs", "orif/resenhas.json", "orif/assets/estreia.svg",
@@ -195,12 +199,25 @@ check('one local clock per portal page and distinct product identities',()=>{
  }
 });
 check('scoped feedback, email and minimal network permissions',()=>{
- const {endpoint}=JSON.parse(text('feedback/config.json'));
+ const {endpoint,audience}=JSON.parse(text('feedback/config.json'));
  const targets=buildTargets();
  const pages=walk('dist').filter(p=>p.endsWith('/index.html'));
  assert.equal(targets.size,pages.length);
- for(const [route,{key}] of targets){
+ for(const [route,{key,type}] of targets){
    const html=text(path.join('dist',route,'index.html'));
+   assert.equal(html.split('src="/audiencia.js"').length-1,endpoint&&audience?1:0,route);
+   assert.ok(!key.includes('.medir-'),route);
+   if(endpoint&&audience){
+     if(type==='tool')assert.ok(html.includes('id="work"'),route);
+     for(const [page,choice,,format] of codes({key,type})){
+       const body={page,choice,language:route.includes('/en/')?'en':'pt'};
+       assert.ok(validPayload(body)&&Buffer.byteLength(JSON.stringify(body))<=180,route);
+       if(!format)assert.ok(html.includes('data-code="'+page+'"'),route);
+       else assert.ok(html.match(/data-formats="([^"]+)"/)?.[1].split(' ').includes(format),route);
+     }
+     if(key==='portal.privacidade')assert.ok(html.includes('id="sm-count-settings"')&&html.includes('data-code=""'));
+     if(key==='futebolando.transparency')assert.ok(html.includes('/privacidade/#audiencia')&&!/métricas de audiência|first-party audience analytics/.test(html));
+   }
    assert.equal((html.match(/data-sm-vote/g)||[]).length,endpoint?1:0,route);
    assert.equal(html.split('src="/avaliar.js"').length-1,endpoint?1:0,route);
    assert.ok(html.includes('mailto:'+profile.operator.contactEmail),route);

@@ -18,6 +18,12 @@ REVOKE ALL ON ALL TABLES IN SCHEMA feedback FROM PUBLIC;
 CREATE OR REPLACE FUNCTION feedback.registrar(p text, l text, c text) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
+  -- The existing write-only transport accepts just three bounded codes.
+  -- The reserved namespace can never fall through into the feedback counters.
+  IF p LIKE '%.medir-%' THEN
+    IF to_regprocedure('audience.registrar(text,text,text)') IS NULL THEN RETURN false; END IF;
+    RETURN audience.registrar(p,l,c);
+  END IF;
   IF l IS NULL OR l NOT IN ('pt','en') OR NOT EXISTS (
     SELECT 1 FROM feedback.pages WHERE page=p AND c=ANY(options)
   ) THEN RETURN false; END IF;
