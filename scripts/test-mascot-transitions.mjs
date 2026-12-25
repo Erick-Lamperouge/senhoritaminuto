@@ -7,6 +7,80 @@ const origin = process.env.MASCOT_ORIGIN || 'http://127.0.0.1:4322';
 const server = process.env.MASCOT_ORIGIN ? null : await preview({ server: { host: '127.0.0.1', port: 4322 }, logLevel: 'silent' });
 let browser;
 
+async function checkCelebrations(browser,origin){
+  const errors=[];
+  async function at(path,utc){
+    const p=await browser.newPage({timezoneId:'America/Recife',viewport:{width:320,height:800},reducedMotion:'reduce'});
+    p.on('pageerror',error=>errors.push(error.message));
+    await p.addInitScript(()=>{
+      localStorage.setItem('senhorita-minuto-welcome-v6','1');
+      window.AudioContext=undefined;
+    });
+    const time=Date.parse(utc);
+    await p.clock.install({time:new Date(time-2000)});
+    await p.clock.pauseAt(new Date(time));
+    await p.goto(origin+path,{waitUntil:'networkidle'});
+    return p;
+  }
+  const tap=(p,selector)=>p.locator(selector).evaluate(el=>el.click());
+  const eve=await at('/','2026-12-25T02:59:58Z');
+  assert.equal(await eve.locator('.festive-hat').count(),0);
+  await eve.clock.runFor(2800);
+  assert.equal(await eve.locator('#mascotButton').getAttribute('data-celebration'),'natal');
+  const bubble=eve.locator('#mascotSpeech');
+  assert.match(await bubble.innerText(),/Feliz Natal/);
+  assert.equal(await eve.locator('#mascotButton .bow-piece:not(.festive-hat)').isVisible(),false);
+  const seen=new Set([await bubble.innerText()]);
+  for(let n=0;n<2;n++){
+    await tap(eve,'#mascotButton');
+    seen.add(await bubble.innerText());
+  }
+  assert.equal(seen.size,3);
+  await eve.evaluate(()=>window.SM_I18N.applyLanguage('en'));
+  assert.match(await bubble.innerText(),/wrap up/);
+  await tap(eve,'#mascotButton');
+  assert.match(await bubble.innerText(),/Merry Christmas/);
+  assert.equal(await eve.locator('.festive-hat').count(),1);
+  await eve.close();
+
+  const last=await at('/','2026-12-26T02:59:58Z');
+  await last.clock.runFor(1000);
+  assert.match(await last.locator('#mascotSpeech').innerText(),/Feliz Natal/);
+  await last.clock.runFor(1100);
+  assert.equal(await last.locator('.festive-hat').count(),0);
+  assert.equal(await last.locator('#mascotSpeech').isVisible(),false);
+  assert.ok(await last.locator('#mascotButton .bow-piece').isVisible());
+  await last.close();
+
+  const utility=await at('/util/relogio/','2026-12-26T02:59:58Z');
+  const line=utility.locator('#speech');
+  assert.match(await line.innerText(),/Feliz Natal/);
+  assert.equal(await utility.locator('#minuto .festive-hat,[data-portal-invite] .festive-hat').count(),2);
+  const lines=new Set([await line.innerText()]);
+  for(let n=0;n<2;n++){
+    await tap(utility,'#minuto');
+    lines.add(await line.innerText());
+  }
+  assert.equal(lines.size,3);
+  await tap(utility,'#start');
+  const running=await line.innerText();
+  await utility.clock.runFor(3100);
+  assert.equal(await utility.locator('.festive-hat').count(),0);
+  assert.ok(await utility.locator('#minuto .sprout').isVisible());
+  assert.ok(await utility.locator('[data-portal-invite] > img').isVisible());
+  assert.equal(await line.innerText(),running);
+  assert.equal(await utility.locator('#work').getAttribute('data-state'),'running');
+  assert.equal(await utility.locator('#readout').textContent(),'00:04:57');
+  await utility.close();
+
+  const english=await at('/util/en/clock/','2027-03-28T15:00:00Z');
+  assert.equal(await english.locator('#minuto').getAttribute('data-celebration'),'pascoa');
+  assert.match(await english.locator('#speech').innerText(),/Happy Easter/);
+  await english.close();
+  assert.deepEqual(errors,[]);
+  console.log('PASS bilingual seasonal outfits, greetings and active timer across both Christmas midnights');
+}
+
 async function pageFor(viewport, roll) {
   const page = await browser.newPage({ viewport, reducedMotion: 'no-preference' });
   const errors = [];
@@ -59,6 +133,7 @@ try {
   assert.ok(ready, 'The portal preview did not start');
   browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   mkdirSync('review-shots', { recursive: true });
+  await checkCelebrations(browser,origin);
 
   for (const [name, width, height, bottomGap] of [['desktop', 1440, 1000, 166], ['tablet', 820, 1000, 138], ['mobile', 390, 844, 116]]) {
     const viewport = { width, height };

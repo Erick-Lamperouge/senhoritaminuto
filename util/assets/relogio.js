@@ -20,6 +20,7 @@ function startClock(){
  const baseTitle=document.title,error=el('clock-error'),alarm=el('ring-at'),stay=el('stay');
  let mode='timer',state='idle',stage='focus',startAt=0,deadline=0,elapsed=0,duration=0,lastLap=0,lapCount=0,round=1,delayed=false;
  let loop,ringLoop,stopSound,context,wake=null,requestingWake=false,pendingChime=0,voice=0;
+ let celebration=null,holidayLine=0;
  const tone=el('tone'),hear=el('hear'),volume=el('volume'),local=el('my-tone'),motion=el('motion');
  // Each score specifies seconds per step, the voice, MIDI notes (0 = a rest) and optional bass.
  // Chimes and fantasy themes are original. The last six are short, newly played classical phrases.
@@ -206,6 +207,14 @@ function startClock(){
    if(state==='running'&&document.title!==value+' · '+baseTitle)document.title=value+' · '+baseTitle;
    if(duration)meter.value=Math.min(1,Math.max(0,1-ms/duration));
  }
+ function idleMessage(){
+   return {
+     timer:celebration?.lines[0]??t('Quanto tempo você quer marcar?','How long should I count down?'),
+     stopwatch:t('Eu marco cada volta com você.','I’ll keep track of your laps.'),
+     alarm:t('Que horas eu te chamo?','What time should I ring?'),
+     focus:t('Vamos focar um pouco? Depois vem a pausa.','Let’s focus first, then take a break.')
+   }[mode];
+ }
  function setup(){
    const ready=state==='idle',ringing=state==='done',watch=mode==='stopwatch',focus=mode==='focus';
    el('work').dataset.state=state;
@@ -229,12 +238,8 @@ function startClock(){
       mode==='alarm'?t('Ativar alarme','Set alarm'):focus?((ringing?stage==='focus':stage==='break')?t('Iniciar pausa','Start break'):t('Iniciar foco','Start focus')):t('Iniciar','Start');
    if(ready){
      note.textContent='';
-     speak.textContent={
-       timer:t('Quanto tempo você quer marcar?','How long should I count down?'),
-       stopwatch:t('Eu marco cada volta com você.','I’ll keep track of your laps.'),
-       alarm:t('Que horas eu te chamo?','What time should I ring?'),
-       focus:t('Vamos focar um pouco? Depois vem a pausa.','Let’s focus first, then take a break.')
-     }[mode];
+     speak.textContent=idleMessage();
+     holidayLine=mode==='timer'?1:0;
      if(mode==='alarm'){
         const at=nextAlarm(alarm.value,Date.now());note.textContent=at?dayTime(at):'';
      }
@@ -326,9 +331,33 @@ function startClock(){
    if(!el('work').classList.contains('still')){
      hero.classList.remove('hello');void hero.offsetWidth;hero.classList.add('hello');
    }
-   speak.textContent=[t('Agora são ','It’s ')+localTime(Date.now())+'.',t('Um minuto também é um começo.','One minute is a start, too.'),t('Já tomou uma água?','Time for a sip of water?')][voice++%3]};
+   if(state==='done')return;
+   const time=t('Agora são ','It’s ')+localTime(Date.now())+'.';
+   if(celebration&&state==='idle'){
+     const line=celebration.lines[holidayLine];
+     speak.textContent=(holidayLine===(mode==='timer'?1:0)?time+' ':'')+line;
+     holidayLine=(holidayLine+1)%celebration.lines.length;
+     return;
+   }
+   speak.textContent=[time,t('Um minuto também é um começo.','One minute is a start, too.'),t('Já tomou uma água?','Time for a sip of water?')][voice++%3];
+ };
  document.addEventListener('visibilitychange',()=>{tick();keepAwake()});
  window.addEventListener('pagehide',()=>{request++;personal=null;local.value='';decoding=false;clear()});
  setup();
+ // Optional art must never delay starting a timer or overwrite a running alarm.
+ const portrait=document.querySelector('[data-portal-invite] > img');
+ let shown=portrait;
+ import('./celebrations.js').then(({watchCelebrations})=>watchCelebrations(hero,next=>{
+   if(!next&&!celebration)return;
+   celebration=next;
+   holidayLine=mode==='timer'?1:0;
+   if(state==='idle')speak.textContent=idleMessage();
+   if(shown){
+     const picture=next?hero.querySelector('svg').cloneNode(true):portrait;
+     if(next)picture.classList.add('clock-portrait');
+     shown.replaceWith(picture);
+     shown=picture;
+   }
+ })).catch(()=>{ /* Keep the regular clock when the optional module is offline. */ });
 }
 startClock();

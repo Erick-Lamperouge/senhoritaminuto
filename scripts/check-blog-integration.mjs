@@ -83,6 +83,8 @@ check('portal source protection',()=>{
   "util/assets/suite.css",
   "util/assets/relogio.css",
   "util/assets/relogio.js",
+  "src/scripts/mascot/celebrations.js", "src/scripts/mascot/holiday-art.js",
+  "test/celebrations.test.mjs",
   "util/assets/calculadora.js",
   "util/assets/unidades.js",
   "util/assets/sorteio.js",

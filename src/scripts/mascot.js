@@ -2,6 +2,7 @@ import { MASCOT_TIMING, readingDuration } from './mascot/timing.js';
 import { TimerGroup } from './mascot/timers.js';
 import { createPortalController } from './mascot/portals.js';
 import { createSpeechBubble } from './mascot/speech.js';
+import { watchCelebrations } from './mascot/celebrations.js';
 import { MILESTONES, crackLevel, needsFuture, readProgress, writeProgress, futureTimeline, wasReload } from './mascot/progress.js';
 import { createRetroChime } from './mascot/audio.js';
 import { balloonTrajectory } from './mascot/flight.js';
@@ -205,11 +206,18 @@ if (ready) {
     setPosition(chosen.x, chosen.y, instant);
   }
 
-  const minuteBubble=createSpeechBubble(speech,{timers:timers.speech,highlight:null});
+  let celebration, lineIndex = 0;
+  const minuteBubble=createSpeechBubble(speech,{timers:timers.speech,highlight:null,onHide(){
+    if (speech.hasAttribute('data-festive')) {
+      speech.removeAttribute('data-festive');
+      speech.textContent = '';
+    }
+  }});
   function hideMinuteSpeech(immediate=false){minuteBubble.hide(immediate);}
-  function say(message,duration){
+  function say(message,duration,festive=false){
     const nextDuration=typeof duration==='number'?duration:readingDuration(message,{min:MASCOT_TIMING.normalMinMs,max:12_000});
     window.dispatchEvent(new CustomEvent('sm:minute-bubble-open',{detail:{owner:state.owner}}));
+    speech.toggleAttribute('data-festive', festive);
     minuteBubble.show(message,nextDuration);
   }
 
@@ -242,7 +250,18 @@ if (ready) {
     if(state.pendingEgg!==null){const key=eggs.get(state.pendingEgg);state.pendingEgg=null;if(key){const message=tx(key,key);showClickCounter();say(message,readingDuration(message,{min:MASCOT_TIMING.clickMinMs,max:9800}));}}
     return false;
   }
+  // A tap can advance our own greeting, never another conversation or a reward.
+  function festiveReply() {
+    if (!celebration || state.owner !== 'patrol' || document.hidden || hasPendingReward() ||
+        hasActiveProjectScene(document,window) || (!speech.hidden && !speech.hasAttribute('data-festive'))) return;
+    timers.ui.clearAll();
+    const message = celebration.lines[lineIndex];
+    lineIndex = (lineIndex + 1) % celebration.lines.length;
+    say(message,readingDuration(message,{min:MASCOT_TIMING.clickMinMs}),true);
+    try { sessionStorage.setItem('sm-festive-welcome',celebration.day); } catch {}
+  }
   function maybeClickSpeech() {
+    if (celebration) return festiveReply();
     if (!canOfferClickSpeech({
       owner:state.owner, hidden:document.hidden,
       activeScene:hasActiveProjectScene(document,window), bubbleVisible:!speech.hidden,
@@ -1075,27 +1094,34 @@ if (ready) {
   });
 
   const firstVisitKey = 'senhorita-minuto-welcome-v6';
-  try {
-    if (!window.localStorage.getItem(firstVisitKey) && !projectMascotVisible()) {
-      timers.ui.set(() => {
-        if(state.owner!=='patrol'||document.hidden||projectMascotVisible())return;
-        const welcome = tx(
-          'mascot.welcome',
-          'Oi! Eu sou a Senhorita Minuto. Eu patrulho as laterais o tempo todo — e às vezes faço umas entradas mais dramáticas.',
-        );
-        say(welcome, readingDuration(welcome, { min: MASCOT_TIMING.initialMinMs, max: 11_000 }));
-        window.localStorage.setItem(firstVisitKey, '1');
-      }, 700);
+  watchCelebrations(button, next => {
+    const initial = celebration === undefined;
+    const translating = next && celebration?.day === next.day;
+    const speaking = speech.hasAttribute('data-festive');
+    celebration = next;
+    if (translating) {
+      if (speaking) {
+        lineIndex = (lineIndex + next.lines.length - 1) % next.lines.length;
+        festiveReply();
+      }
+      return;
     }
-  } catch {
-    if (!projectMascotVisible()) {
-      timers.ui.set(() => {
-        if(state.owner!=='patrol'||document.hidden||projectMascotVisible())return;
-        const welcome = tx('mascot.welcome', 'Oi! Eu sou a Senhorita Minuto.');
-        say(welcome, readingDuration(welcome, { min: MASCOT_TIMING.initialMinMs, max: 11_000 }));
-      }, 700);
-    }
-  }
+    lineIndex = 0;
+    if (speaking) hideMinuteSpeech(true);
+    if (!initial && !next) { timers.ui.clearAll(); return; }
+    if (projectMascotVisible()) return;
+    if (next && location.pathname !== '/') return;
+    try {
+      if (next ? sessionStorage.getItem('sm-festive-welcome') === next.day : localStorage.getItem(firstVisitKey)) return;
+    } catch {}
+    timers.ui.set(() => {
+      if (state.owner !== 'patrol' || document.hidden || projectMascotVisible() || !speech.hidden) return;
+      if (celebration) return festiveReply();
+      const welcome = tx('mascot.welcome', 'Oi! Eu sou a Senhorita Minuto.');
+      say(welcome, readingDuration(welcome, {min:MASCOT_TIMING.initialMinMs,max:11_000}));
+      try { localStorage.setItem(firstVisitKey,'1'); } catch {}
+    },700);
+  });
 
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((eventName) => {
     window.addEventListener(eventName, registerUserActivity, { passive: true });
@@ -1109,7 +1135,7 @@ if (ready) {
   window.addEventListener('sm:language-changed',()=>{
     state.pendingInteraction=null;
     if(abortInteraction('language-changed')){returnToPatrol({instant:true});scheduleIdleSleep();}
-    else if(state.owner!=='future')hideMinuteSpeech(true);
+    else if(state.owner!=='future'&&!speech.hasAttribute('data-festive'))hideMinuteSpeech(true);
   });
 
   document.addEventListener('visibilitychange', () => {
