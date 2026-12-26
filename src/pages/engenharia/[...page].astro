@@ -17,10 +17,50 @@ const catalog=copy[lang], page=catalog[key], title=page.title+' | Senhorita Minu
 const canonical=SITE_ORIGIN+path, desc=isHome?page.desc:page.short;
 const articles=guides.slice(1).map((guide,i)=>({...catalog[guide.key],id:guide.key,url:engineeringPath(guide,lang),index:'0'+(i+1)}));
 const pdf=base+(en?'renovation-checklist.pdf':'ficha-de-reforma.pdf');
+const editions = [
+ {id:'indice-livro',name:t('Índice do livro','Book contents'),pages:t('52 páginas','52 pages'),
+  description:t('O livro explica as contas com exemplos e traz seis fichas que você pode preencher ou imprimir.','Worked examples and six forms you can fill in or print.'),
+  contents:[
+   ['04',t('Antes de quebrar ou remover qualquer coisa','Before removing anything')],
+   ['06',t('Por que os dois preços são tão diferentes?','Why the two quotes differ')],
+   ['10',t('O que pedir e como usar a trena','What to ask and how to measure')],
+   ['12',t('Como medir piso, rodapé e sala em L','Flooring, skirting boards and L-shaped rooms')],
+   ['15',t('Preço por metro, lote, caixas e reserva','Unit prices, batches, boxes and spares')],
+   ['19',t('Quem compra, quem entrega e quem retira','Buying, delivery and removal')],
+   ['23',t('Como acompanhar a colocação do piso','Following the flooring work')],
+   ['27',t('Cuidados com o banheiro e a pintura','Bathrooms and painting')],
+   ['30',t('Pacotes, parcelas e orçamento por escrito','Bundles, instalments and written quotes')],
+   ['34',t('Versão aprovada, trocas e escolha da equipe','Approving changes and choosing a team')],
+   ['37',t('Início da obra, entrega e manutenção','Starting work, handover and upkeep')],
+   ['40',t('Contas para praticar e mensagens prontas','Practice calculations and message templates')],
+   ['43',t('Seis fichas para preencher ou imprimir','Six printable forms')],
+   ['49',t('Como consultar o SINAPI e as outras fontes','Using SINAPI and other sources')]
+  ]},
+ {id:'indice-guia',name:t('Índice do guia de bolso','Pocket guide contents'),pages:t('16 páginas','16 pages'),
+  description:t('Use as listas para marcar as respostas na visita e conferir o que foi combinado na entrega.','Check off questions during the visit and compare the finished work with what you agreed.'),
+  contents:[
+   ['03',t('Antes da visita','Before the visit')],
+   ['04',t('Trena, piso e rodapé','Measuring floors and skirting boards')],
+   ['05',t('Caixas, cortes e reserva','Boxes, cuts and spare tiles')],
+   ['06',t('Frete, estoque e recebimento','Delivery, stock and receipt')],
+   ['07',t('Retirada e limpeza','Removal and cleanup')],
+   ['08',t('Colocação, banheiro e pintura','Installation, bathrooms and painting')],
+   ['11',t('Como comparar dois preços','Comparing two prices')],
+   ['13',t('Aprovação e mudanças','Approvals and changes')],
+   ['15',t('Entrega e manutenção','Handover and upkeep')]
+  ]}
+];
+const bookName='O que ficou de fora?';
+const books=editions.map((edition,i)=>({
+ '@type':'Book',name:i===0?bookName:bookName+' — Guia de bolso',
+ url:canonical+'#'+edition.id, inLanguage:'pt-BR',bookEdition:'1',
+ author:{'@type':'Person',name:'Erick Santos'},numberOfPages:i===0?52:16,
+ bookFormat:'https://schema.org/EBook',image:SITE_ORIGIN+'/engenharia/capa-'+(i===0?'livro':'guia')+'.webp'
+}));
 const schema={'@context':'https://schema.org','@type':isHome?'CollectionPage':'BlogPosting',
   headline:page.title,description:desc,inLanguage:code,url:canonical,mainEntityOfPage:canonical,
   publisher:{'@type':'Organization',name:'Senhorita Minuto',url:SITE_ORIGIN+'/'},
-  ...(isHome?{hasPart:articles.map(row=>({'@type':'BlogPosting',url:SITE_ORIGIN+row.url,headline:row.title}))}:
+  ...(isHome?{hasPart:[...articles.map(row=>({'@type':'BlogPosting',url:SITE_ORIGIN+row.url,headline:row.title})),...books]}:
     {author:{'@type':'Organization',name:'Senhorita Minuto · '+brand,url:SITE_ORIGIN+base},datePublished:'2026-12-26'})};
 const anchors=t(['Guias','Ficha gratuita','Sobre'],['Guides','Free worksheet','About']);
 const fragment=isHome?'':base;
@@ -49,8 +89,8 @@ const example=examples[key];
  <meta name="theme-color" content="#102139"/>
  <link rel="icon" type="image/svg+xml" href="/engenharia/marca.svg"/>
  <link rel="preload" href="/engenharia/inter-bold.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
- <meta property="og:image" content={SITE_ORIGIN+'/engenharia/sala.webp'}/>
- <meta property="og:image:alt" content={t('Ilustração de uma sala em reforma','Illustration of a room during renovation')}/>
+ <meta property="og:image" content={SITE_ORIGIN+'/engenharia/projeto-'+(key==='entrega'?'apartamento':'casa')+'.webp'}/>
+ <meta property="og:image:alt" content={key==='entrega'?t('Do desenho ao apartamento reformado','An apartment renovation from blueprint to finished room'):t('Do desenho à casa reformada','A house renovation from blueprint to finished home')}/>
  <meta name="referrer" content="strict-origin-when-cross-origin"/>
  <link rel="stylesheet" href="/compartilhar.css"/>
  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
@@ -63,6 +103,7 @@ const example=examples[key];
    <a class="wordmark" href={base}><img src="/engenharia/marca.svg" width="33" height="33" alt=""/>{brand}</a>
    <nav aria-label={t('Navegação principal','Main navigation')}>
     <a href={fragment+'#guias'}>{anchors[0]}</a>
+    <a href={fragment+'#livros'}>{t('Livro e guia','Book & guide')}</a>
     <a href="#ficha">{anchors[1]}</a><a href="#sobre">{anchors[2]}</a>
    </nav>
    <div class="utilities">
@@ -76,18 +117,59 @@ const example=examples[key];
  </header>
  <main id="main">
  {isHome?
-  <section class="hero wrap">
-   <div class="headline">
-    <p class="label kicker">{t('Caderno 01  /  Reforma residencial','Field guide 01  /  Home renovation')}</p>
-    <h1>{t('O que entra no preço da sua ','What goes into a ')}<em>{t('reforma?','renovation quote?')}</em></h1>
-    <p class="lead">{t('Duas equipes mediram a mesma sala. Uma incluiu a retirada do piso. A outra espera encontrar o chão pronto. Saiba o que perguntar antes de escolher.','Two teams measured the same room. One will remove the old floor. The other expects a prepared surface. Find out what to ask before choosing.')}</p>
-    <div class="actions"><a class="solid" href={articles[0].url}>{t('Comparar orçamentos','Compare quotes')} <span aria-hidden="true">→</span></a><a class="inline" href="#ficha">{t('Baixar a ficha','Get the worksheet')} <span aria-hidden="true">↓</span></a></div>
-   </div>
-   <figure class="hero-image">
-    <img alt={t('Uma sala em reforma, com piso novo, placas empilhadas, trena e nível.','A room during renovation, with fresh flooring, stacked tiles, tape measure and spirit level.')}
-     src="/engenharia/sala.webp" srcset="/engenharia/sala-768.webp 768w, /engenharia/sala.webp 1536w" sizes="(max-width:800px) 94vw, (min-width:1400px) 690px, 51vw" width="1536" height="1024" fetchpriority="high"/>
-    <figcaption><span>{t('Troca de piso','Floor replacement')}</span><span>{t('Imagem ilustrativa','Illustration')}</span></figcaption>
+  <section class="hero" aria-labelledby="hero-title">
+   <figure class="hero-image" aria-hidden="true">
+    <img id="project-view" alt="" width="1983" height="793" sizes="(max-width:760px) 149vw, (min-width:1680px) 1680px, 100vw" fetchpriority="high"
+     data-casa="/engenharia/projeto-casa" data-apartamento="/engenharia/projeto-apartamento"/>
+    <noscript><img src="/engenharia/projeto-casa.webp" srcset="/engenharia/projeto-casa-960.webp 960w, /engenharia/projeto-casa.webp 1983w" width="1983" height="793" alt=""/></noscript>
    </figure>
+   <div class="wrap">
+    <div class="headline">
+     <p class="label kicker">{t('Caderno 01  /  Reforma residencial','Field guide 01  /  Home renovation')}</p>
+     <h1 id="hero-title">{t('O que entra no','What goes into')}<br/>{t('preço da sua','a renovation')}<br/><em>{t('reforma?','quote?')}</em></h1>
+     <p class="lead">{t('Duas equipes mediram a mesma sala. Uma incluiu a retirada do piso. A outra espera encontrar o chão pronto. Saiba o que perguntar antes de escolher.','Two teams measured the same room. One will remove the old floor. The other expects a prepared surface. Find out what to ask before choosing.')}</p>
+     <div class="actions">
+      <a class="solid" href={articles[0].url}>
+       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="1.8"/><path d="M3 9h18m-9 0v11M6.5 13h2M16 13h2M6.5 16.5h2M16 16.5h2"/></svg>
+       {t('Comparar orçamentos','Compare quotes')}
+      </a>
+      <a class="solid light" href={pdf} download>
+       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7M14 2v5h5M8 10h3M8 14h2M18 13v8m-3.5-3.5L18 21l3.5-3.5"/></svg>
+       {t('Baixar a ficha','Get the worksheet')}
+      </a>
+     </div>
+    </div>
+    <div class="switch-scene" role="group" aria-label={t('Escolher o fundo da página','Choose a background')} hidden>
+     <button type="button" data-project="casa" aria-pressed="true">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 11 10-8 10 8M5 9v12h5v-7h4v7h5V9"/></svg>
+      {t('Casa','House')}
+     </button>
+     <button type="button" data-project="apartamento" aria-pressed="false">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V3h14v18M9 7h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1m-4 6v-3h2v3"/></svg>
+      {t('Apartamento','Apartment')}
+     </button>
+    </div>
+   </div>
+   <script is:inline>
+   (() => {
+    const image = document.getElementById('project-view');
+    const menu = document.querySelector('.switch-scene');
+    const choices = menu.querySelectorAll('button');
+    const key = 'engenharia.proximoFundo';
+    function show(project) {
+     const url = image.dataset[project];
+     image.srcset = url+'-960.webp 960w, '+url+'.webp 1983w';
+     image.src = url+'.webp';
+     choices.forEach(el=>el.setAttribute('aria-pressed', String(el.dataset.project===project)));
+     try { sessionStorage.setItem(key, project==='casa'?'apartamento':'casa'); } catch {}
+    }
+    let first = 'casa';
+    try { if (sessionStorage.getItem(key)==='apartamento') first='apartamento'; } catch {}
+    show(first);
+    choices.forEach(el=>el.addEventListener('click',()=>show(el.dataset.project)));
+    menu.hidden = false;
+   })();
+   </script>
   </section>:
   <article class="wrap read">
    <div class="intro">
@@ -117,8 +199,9 @@ const example=examples[key];
      </section>)}
      <aside id="pergunta" class="message">
       <h2>{t('Uma pergunta para enviar','A question to send')}</h2>
-      <p id="ask">{page.ask}</p><button hidden id="copy" type="button" class="solid">{t('Copiar mensagem','Copy message')}
-       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="11" height="12" rx="1"/><path d="M3 14V2h10"/></svg></button>
+      <p id="ask">{page.ask}</p><button hidden id="copy" type="button" class="solid"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="11" height="12" rx="1"/><path d="M3 14V2h10"/></svg>
+       {t('Copiar mensagem','Copy message')}
+      </button>
       <span id="copied" role="status"></span>
      </aside>
      <p class="byline">{t('Redação','Editorial team')} · Senhorita Minuto / {brand}</p>
@@ -126,9 +209,14 @@ const example=examples[key];
    </div>
   </article>}
  <section class="wrap safety">
-  <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="m12 3 10 18H2Z"/><path d="M12 9v6m0 2v2"/></svg>
+  <span class="caution-mark" aria-hidden="true">
+   <svg width="34" height="34" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.54 3.42a1.68 1.68 0 0 1 2.92 0l9.04 15.8a1.65 1.65 0 0 1-1.45 2.48H2.95a1.65 1.65 0 0 1-1.45-2.48Z" stroke="#161d21" stroke-width="1.15" fill="#ffcd32"/>
+    <path d="M12 8.6v5.55" stroke="#151c20" stroke-width="2.3"/><circle cx="12" cy="17.5" r="1.25" fill="#151c20"/>
+   </svg>
+  </span>
   <div><h2>{t('Antes de começar a obra','Before work begins')}</h2>
-   <p>{t('Consulte um profissional habilitado para avaliar o que é seguro fazer. Antes de retirar o piso ou abrir uma parede, confira também as regras do condomínio, se houver.','Ask a qualified professional to assess what can be done safely. Before removing flooring or opening a wall, check any building rules that apply.')}</p>
+   <p>{t('Antes de retirar o piso ou abrir uma parede, peça a um profissional habilitado que avalie o serviço. Se morar em condomínio, fale também com o síndico.','Ask a qualified professional to assess the work before you remove flooring or open up a wall. If you live in a condominium, speak to the building manager too.')}</p>
   </div>
  </section>
  <section id="guias" class="wrap guides" aria-labelledby="guide-title">
@@ -143,12 +231,51 @@ const example=examples[key];
    </a>)}
   </div>
  </section>
+ {isHome && <section class="collection" id="livros" aria-labelledby="books-title">
+  <div class="wrap library">
+   <div class="pair">
+    <a href="#indice-livro" class="edition book" data-index="indice-livro" aria-label={t('Abrir o índice do livro','Show book contents')}>
+     <img loading="lazy" src="/engenharia/capa-livro.webp" alt={t('Capa do livro O que ficou de fora?, de Erick Santos','Cover of the book O que ficou de fora? by Erick Santos')} width="660" height="936"/>
+    </a>
+    <a href="#indice-guia" class="edition pocket" data-index="indice-guia" aria-label={t('Abrir o índice do guia de bolso','Show pocket guide contents')}>
+     <img loading="lazy" src="/engenharia/capa-guia.webp" alt={t('Capa do guia de bolso O que ficou de fora?, de Erick Santos','Cover of the pocket guide O que ficou de fora? by Erick Santos')} width="665" height="936"/>
+    </a>
+   </div>
+   <div class="collection-info">
+    <p class="label kicker">{t('Livro e guia de bolso','Book and pocket guide')}</p>
+    <h2 id="books-title" lang="pt-BR">O que ficou de fora?</h2>
+    <p class="signature">{t('Por Erick Santos','By Erick Santos')} <span aria-hidden="true">·</span> {t('1ª edição','First edition')} <span aria-hidden="true">·</span> {t('Dois PDFs em português','Two PDFs in Portuguese')}</p>
+    <p class="pitch">{t('Como um orçamento de R$ 8.400 pode sair mais caro que um de R$ 9.900? Acompanhe a troca do piso de uma sala e descubra onde a conta vira. Na visita, leve o guia de bolso para anotar o que cada equipe incluiu.','How can a quote of R$8,400 cost more than one of R$9,900? Follow a flooring project and see where the price changes. Take the pocket guide along to record what each team includes.')}</p>
+    {editions.map(item=>
+     <details id={item.id}>
+      <summary><span>{item.name}</span><span class="pg">{item.pages}</span>
+       <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 9h14"/><path d="M9 2v14"/></svg>
+      </summary>
+      <p>{item.description}</p>
+      <ol class="contents">
+       {item.contents.map(([n,heading])=><li><span>{n}</span>{heading}</li>)}
+      </ol>
+     </details>)}
+    <div class="offer">
+     <a class="solid" href="/engenharia/amostra-o-que-ficou-de-fora.pdf" target="_blank" rel="noopener" type="application/pdf" hreflang="pt-BR">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg>
+      {t('Ler a amostra grátis','Read the free sample')}
+     </a>
+     <span>{t('PDF de 6 páginas','6-page PDF in Portuguese')}</span>
+    </div>
+    <p class="launch">{t('O livro e o guia serão vendidos juntos. As vendas ainda não começaram.','The book and guide will be sold together. Sales have not opened yet.')}</p>
+   </div>
+  </div>
+ </section>}
  <section id="ficha" class="sheet">
   <div class="wrap sheet-body">
    <div><p class="label kicker">{t('Material gratuito  /  PDF preenchível','Free download  /  Fillable PDF')}</p>
     <h2>{t('Leve esta ficha à visita.','Take this sheet to the site.')}</h2>
     <p>{t('Anote as respostas de duas equipes, confira o que ficou sem preço e combine as próximas datas. Preencha no leitor de PDF ou imprima em duas folhas A4.','Record replies from two teams, spot missing prices and agree on the next dates. Fill it in with a PDF reader or print two A4 pages.')}</p>
-    <a class="solid" download href={pdf}>{t('Baixar ficha gratuita','Download worksheet')} <span aria-hidden="true">↓</span></a>
+    <a class="solid light" download href={pdf}>
+     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+     {t('Baixar ficha gratuita','Download worksheet')}
+    </a>
    </div>
    <figure><img loading="lazy" alt={t('Planta ilustrativa de uma sala de 8 por 5 metros com área de 40 metros quadrados.','Illustrative floor plan of a room measuring 8 by 5 metres, with a floor area of 40 square metres.')} src="/engenharia/planta.svg" width="620" height="460"/>
     <figcaption>{t('Exemplo de sala  /  Sem escala','Example room  /  Not to scale')}</figcaption></figure>
@@ -164,6 +291,22 @@ const example=examples[key];
   <a href={'mailto:'+profile.operator.contactEmail+'?subject=Engenharia'}>{t('Contato e correções','Contact and corrections')}</a>
   <a href="/privacidade/#audiencia">{t('Privacidade e contagem de acessos','Privacy and page counts')}</a></div></footer>
  <script>
+ const openIndex=(id:string,focus=false)=>{
+   const index=document.getElementById(id);
+   if(index instanceof HTMLDetailsElement && index.closest('.collection')){
+     index.open=true;
+     if(focus) index.querySelector('summary')?.focus({preventScroll:true});
+     index.scrollIntoView({block:'start'});
+   }
+ };
+ for(const cover of document.querySelectorAll<HTMLAnchorElement>('[data-index]')){
+   cover.addEventListener('click',event=>{
+     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();
+     openIndex(cover.hash.slice(1),true);
+   });
+ }
+ if(location.hash.startsWith('#indice-'))openIndex(location.hash.slice(1));
  const button=document.querySelector<HTMLButtonElement>('#copy');
  const question=document.querySelector('#ask');
  const notice=document.querySelector('#copied');

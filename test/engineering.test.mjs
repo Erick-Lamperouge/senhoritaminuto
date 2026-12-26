@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {copy} from '../src/config/engineering-guides.mjs';
 import {engineeringPages} from '../src/config/engineering.mjs';
 import {portalSitemap} from '../src/config/portal-seo.mjs';
@@ -23,7 +23,19 @@ test('Engineering has distinct Portuguese and English guides and real reciprocal
     }
   }
 });
-test('Only the free worksheets are part of the engineering release',()=>{
+test('Only the free sample and public worksheets ship with Engineering',()=>{
+  const files=readdirSync('public/engenharia',{recursive:true}).map(p=>p.replaceAll('\\','/'));
+  assert.deepEqual(files.filter(p=>p.endsWith('.pdf')).sort(),['amostra-o-que-ficou-de-fora.pdf','en/renovation-checklist.pdf','ficha-de-reforma.pdf']);
+  const sample=readFileSync('public/engenharia/amostra-o-que-ficou-de-fora.pdf').toString('latin1');
+  assert.equal((sample.match(/\/Type\s*\/Page\b/g)??[]).length,6);
+  assert.ok(sample.includes('/AcroForm')&&!sample.includes('/JavaScript'));
+  for(const scene of ['casa','apartamento']){
+    for(const size of ['', '-960']){
+      const art=readFileSync('public/engenharia/projeto-'+scene+size+'.webp');
+      assert.equal(art.subarray(8,12).toString(),'WEBP');
+      assert.ok(art.length<(size?120000:350000));
+    }
+  }
   for(const path of ['ficha-de-reforma.pdf','en/renovation-checklist.pdf']){
     const pdf=readFileSync('public/engenharia/'+path);
     assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
