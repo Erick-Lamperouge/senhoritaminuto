@@ -30,6 +30,7 @@ check('portal source protection',()=>{
  allow.add('src/config/portal-seo.mjs');
  allow.add('public/robots.txt');
  for(const file of ['util/pdf_tasks.py','util/assets/pdf-tasks.js','util/test/pdf-tasks.mjs'])allow.add(file);
+ for(const file of ['util/tuner.py','util/assets/afinador.js','util/assets/tuner-core.js','util/assets/afinador.css','util/test/tuner.mjs','test/tuner.test.mjs'])allow.add(file);
  for(const file of ['feedback/audience.mjs','feedback/audience.sql','public/audiencia.js',
    'test/audience.test.mjs','scripts/test-audience.mjs'])allow.add(file);
  allow.add('public/googleb2ff2a35af2be8d3.html');
@@ -266,9 +267,9 @@ check('direct PDF tasks in Portuguese and English have independent tools and rec
  }
  assert.equal(titles.size,14);assert.equal(descriptions.size,14);
 });
-check('thirty utilities share a complete public index and local scripts',()=>{
+check('thirty-one utilities share a complete public index and local scripts',()=>{
  const tools=Object.entries(JSON.parse(text('util/catalog.json')));
- assert.equal(tools.length,30);
+ assert.equal(tools.length,31);
  const map=text('dist/util/sitemap.xml');
  for(const [lang,prefix] of [['pt-BR','/util/'],['en','/util/en/']]){
    const home=text('dist'+prefix+'index.html');

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {runInThisContext} from 'node:vm';
+import {checkTuner} from './tuner.mjs';
 import {checkPdfTasks} from './pdf-tasks.mjs';
 export async function checkTools(browser,origin,{withPortal=true}={}){
  const shots='review-shots';
@@ -10,8 +11,8 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const pdf=await PDFLib.PDFDocument.create();
  pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
  const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
- const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','bingo/','converter-word-em-pdf/','juntar-pdf/','comprimir-pdf/','converter-pdf-em-word/','jpg-em-pdf/','pdf-em-jpg/','comprimir-imagem/','apoie/'];
- const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/bingo/','en/word-to-pdf/','en/merge-pdf/','en/compress-pdf/','en/pdf-to-word/','en/jpg-to-pdf/','en/pdf-to-jpg/','en/compress-image/','en/support/'];
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','bingo/','converter-word-em-pdf/','juntar-pdf/','comprimir-pdf/','converter-pdf-em-word/','jpg-em-pdf/','pdf-em-jpg/','comprimir-imagem/','afinador/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/bingo/','en/word-to-pdf/','en/merge-pdf/','en/compress-pdf/','en/pdf-to-word/','en/jpg-to-pdf/','en/pdf-to-jpg/','en/compress-image/','en/tuner/','en/support/'];
  const supportIndex=pt.length-1;
  const errors=[],third=[],blocked=[];
  const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
@@ -44,6 +45,10 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.locator('#trena-speech').waitFor({state:'visible'});
    assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
    await shot('portal');
+   await p.click('[data-filter="music"]');
+   assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/afinador/');
+   await p.fill('#tool-filter','violao');
+   assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/afinador/');
    await p.click('[data-filter="pdf"]');
    assert.equal(await p.locator('.tool-shelf a:visible').count(),10);
    await p.click('[data-filter="images"]');
@@ -663,5 +668,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
  await checkPdfTasks(p,origin,docx,before);
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
- await p.close();console.log('PASS Minuto Util | 64 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+ await p.close();
+ await checkTuner(browser,origin);
+ console.log('PASS Minuto Util | 66 pages | 3 widths | local downloads | no upload, ads or remote lookups');
 }

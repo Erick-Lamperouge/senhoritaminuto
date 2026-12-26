@@ -7,6 +7,13 @@ import pdf_tasks
 PAGES = {
     **HELP,
     **pdf_tasks.HELP,
+    'afinador': (
+        ('Escolha o instrumento e a afinação. Para um violão comum, mantenha 6 cordas e a afinação padrão. Ligue o microfone e toque uma corda solta por vez.',
+         'Choose an instrument and tuning. For a regular guitar, keep the standard 6-string setting. Turn on your microphone and play one open string at a time.'),
+        ('O ponteiro deve ficar no centro. Toque no nome de uma corda para fixá-la. Se preferir, use Ouvir para comparar sem microfone.',
+         'Aim for the center of the dial. Select a string to lock it. Use Listen to compare pitches without a microphone.'),
+        ('O afinador analisa o som neste aparelho e não grava nem envia o áudio. O microfone só liga com sua permissão. Desligue pelo botão ou saia da aba.',
+         'The tuner analyzes sound on this device without recording or sending audio. The microphone needs your permission. Turn it off with the button or switch tabs.')),
     'relogio': (
         ('Escolha o modo. Para contar para trás, ajuste o tempo e toque em Iniciar. Para contar para frente, use Cronômetro.','Pick a mode. Set a duration and press Start to count down. Choose Stopwatch to count up.'),
         ('Para tocar numa hora, escolha Alarme. Escolha um toque e teste o volume em Ouvir. Mantenha a aba aberta e o aparelho acordado.','Choose Alarm to ring at a set time. Preview the sound first. Keep the tab open and your device awake.'),
