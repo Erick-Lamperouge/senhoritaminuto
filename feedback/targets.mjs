@@ -1,3 +1,4 @@
+import {engineeringPages} from '../src/config/engineering.mjs';
 import {readFileSync} from 'node:fs';
 import {prepare,pathFor} from '../orif/editorial.mjs';
 const read = path => JSON.parse(readFileSync(path,'utf8'));
@@ -14,6 +15,9 @@ export function buildTargets(){
     const route=name==='home'?'/':name==='privacidade'?'/privacidade/':'/projetos/'+name+'/';
     add(route,'portal.'+name,'portal',generic,suggestions);
   }
+  for (const {path,key} of engineeringPages)
+    add(path,'portal.eng-'+key,key==='home'?'portal':'article',
+      ['clarity','correction','stuck','other'],['topic','example','design','accessibility']);
   const tools=read('util/catalog.json');
   for(const [locale,base] of [['pt-BR','/util/'],['en','/util/en/']]){
     add(base, 'util.home','catalog',generic,suggestions);

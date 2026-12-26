@@ -35,3 +35,11 @@
 .catalog-card[data-blog-id=orif] a.primary{background:#ffb382;border-color:#ffb382;color:#201429}
 .catalog-card[data-blog-id=orif] a.primary:hover{background:#ffd1ab}
 
+
+.catalog-card h3 .catalog-name{color:inherit}
+.catalog-card[data-blog-id=engenharia] .catalog-art{background:#123c3b;border-color:#ffbc78}
+.catalog-card[data-blog-id=engenharia] .catalog-art img{display:block;width:100%;height:auto;aspect-ratio:600/220;object-fit:contain}
+.catalog-card[data-blog-id=engenharia] a.primary{background:#98d5c2;border-color:#98d5c2;color:#112f32}
+.catalog-card[data-blog-id=engenharia] a.primary:hover{background:#b6eede}
+.catalog-card[data-blog-id=engenharia] h3 span:last-child{color:#98d5c2}
+@media(min-width:1150px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
