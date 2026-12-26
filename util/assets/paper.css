@@ -14,6 +14,10 @@
 [data-paper="wordpdf"]{--picture:url("/util/art/origami.webp");--cut:0%;--tile:29%;--scale:460% auto}
 [data-paper="juntarpdf"]{--picture:url("/util/art/origami.webp");--cut:99%;--tile:80%;--scale:445% auto}
 [data-paper="comprimirpdf"]{--picture:url("/util/art/origami.webp");--cut:1%;--tile:87%;--scale:455% auto}
+[data-paper="pdfword"]{--picture:url("/util/art/origami.webp");--cut:99%;--tile:21%;--scale:445% auto}
+[data-paper="jpgpdf"]{--picture:url("/util/art/origami.webp");--cut:1%;--tile:27%;--scale:450% auto}
+[data-paper="pdfjpg"]{--picture:url("/util/art/origami.webp");--cut:96%;--tile:78%;--scale:440% auto}
+[data-paper="comprimirimagem"]{--picture:url("/util/art/origami.webp");--cut:0%;--tile:87%;--scale:455% auto}
 [data-paper]{display:block;background:var(--picture) var(--cut,0%) var(--tile,17%) / var(--scale,383% auto) no-repeat}
 body[data-page]:has(.paper){background:#fffdf8}
 body[data-page]:has(.paper) .bar{min-height:70px}

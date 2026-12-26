@@ -10,13 +10,17 @@ export async function checkPdfTasks(p,origin,docx,scan){
     return {name:'page-'+width+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())};
   };
   const a=await pdf(240),b=await pdf(340);
-  const run=async()=>{
+  const downloadBytes=async(ext)=>{
     await p.click('#go');
     const link=p.locator('#output a[download]');
     await link.waitFor();
+    assert.ok((await link.getAttribute('download')).endsWith('.'+ext));
     assert.match(await link.getAttribute('href'),/^blob:/);
     const [download]=await Promise.all([p.waitForEvent('download'),link.click()]);
-    const bytes=readFileSync(await download.path());
+    return readFileSync(await download.path());
+  };
+  const run=async()=>{
+    const bytes=await downloadBytes('pdf');
     const file=await PDFLib.PDFDocument.load(bytes);
     await p.click('.preview-toggle');
     await p.waitForSelector('#output canvas[aria-label]');
@@ -71,6 +75,75 @@ export async function checkPdfTasks(p,origin,docx,scan){
     const strong=await run();
     assert.ok(strong.bytes.length<scan.length);
     assert.equal(strong.file.getPageCount(),1);
-    console.log('PASS '+lang+' | DOCX, preview, merge order, invalid and oversized batches, two compression levels');
+    await open('pdfword');
+    const rejected=async()=>{
+      await p.click('#go');
+      await p.waitForFunction(()=>document.querySelector('#failure').textContent.trim().length>0);
+      assert.equal(await p.locator('#output a[download]').count(),0);
+    };
+    await p.setInputFiles('#files',{...a,buffer:scan});
+    await rejected();
+    await p.setInputFiles('#files',a);
+    const wordBytes=await downloadBytes('docx');
+    assert.ok(wordBytes.includes(Buffer.from('word/document.xml')));
+    assert.match(await p.innerText('.pdf-text'),/Test/);
+    await p.setInputFiles('#files',{...b,buffer:Buffer.from('not a PDF')});
+    await rejected();
+    await open('jpgpdf');
+    const photo=async (width,height,type)=>{
+      const data=await p.evaluate(([w,h,mime])=>{
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const ctx=c.getContext('2d'),pixels=ctx.createImageData(w,h);
+        let seed=241;
+        for(let i=0;i<pixels.data.length;i+=4){
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          pixels.data[i]=seed>>>24;pixels.data[i+1]=seed>>>16&255;pixels.data[i+2]=seed>>>8&255;pixels.data[i+3]=255;
+        }
+        ctx.putImageData(pixels,0,0);
+        return c.toDataURL('image/'+mime,.94).split(',')[1];
+      },[width,height,type]);
+      return {name:'image.'+type,mimeType:'image/'+type,buffer:Buffer.from(data,'base64')};
+    };
+    const landscape=await photo(720,480,'jpeg'),portrait=await photo(100,200,'png');
+    await p.setInputFiles('#files',landscape);
+    await p.setInputFiles('#files',portrait);
+    await p.click('.pdf-item:first-of-type button:first-of-type');
+    const album=(await run()).file;
+    assert.deepEqual(album.getPages().map(pg=>pg.getWidth()>pg.getHeight()),[false,true]);
+    await open('pdfjpg');
+    await p.setInputFiles('#files',{...a,buffer:Buffer.from(await album.save())});
+    await p.fill('#page-number','3');await rejected();
+    await p.fill('#page-number','2');
+    const jpg=await downloadBytes('jpg');
+    assert.deepEqual([...jpg.subarray(0,3)],[255,216,255]);
+    await p.waitForFunction(()=>document.querySelector('.pdf-sample')?.naturalWidth>0);
+    assert.ok(await p.locator('.pdf-sample').evaluate(img=>img.naturalWidth>img.naturalHeight));
+    await p.selectOption('#pages','all');
+    assert.ok(await p.isHidden('#page-number')&&await p.isHidden('#answer'));
+    const zip=await downloadBytes('zip');
+    for(const name of ['page-001.jpg','page-002.jpg'])assert.ok(zip.includes(Buffer.from(name)));
+    assert.equal(zip.readUInt16LE(zip.length-12),2);
+    await open('comprimirimagem');
+    await p.setInputFiles('#files',landscape);
+    assert.ok((await downloadBytes('jpg')).length<landscape.buffer.length);
+    await p.selectOption('#size-goal','100');
+    assert.ok((await downloadBytes('jpg')).length<=100000);
+    await p.selectOption('#size-goal','custom');
+    await p.fill('#goal-kb','10');await rejected();
+    await p.fill('#goal-kb','40');
+    assert.ok((await downloadBytes('jpg')).length<=40000);
+    await p.click('#work button[type=reset]');
+    assert.ok(await p.isHidden('#goal-kb')&&await p.isHidden('#answer'));
+    await p.setInputFiles('#files',await photo(240,160,'webp'));
+    assert.ok((await downloadBytes('jpg')).length>100);
+    await p.setInputFiles('#files',{...landscape,buffer:Buffer.from('wrong format')});
+    await rejected();
+    const tooLarge=Buffer.from(portrait.buffer.subarray(0,32));
+    tooLarge.writeUInt32BE(17000,16);
+    await p.setInputFiles('#files',{...portrait,buffer:tooLarge});
+    await rejected();
+    assert.match(await p.innerText('#failure'),/32 megapixels/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    console.log('PASS '+lang+' | seven file tools, previews, ordering, ZIP, compression limits and file checks');
   }
 }

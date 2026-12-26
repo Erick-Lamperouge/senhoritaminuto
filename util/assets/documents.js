@@ -43,9 +43,9 @@ const FilesLocal=(()=>{
   return new Blob([...head,...directory,last],{type});
  }
  async function pdfBytes(file){
-    const bytes=new Uint8Array(await file.arrayBuffer());
-    if(!new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-'))error('O arquivo não contém um PDF válido.','The file is not a valid PDF.');
-    return bytes;
+    const header=await file.slice(0,1024).arrayBuffer();
+    if(!new TextDecoder().decode(header).includes('%PDF-'))error('O arquivo não contém um PDF válido.','The file is not a valid PDF.');
+    return new Uint8Array(await file.arrayBuffer());
  }
  async function assemble(files,range,alive){
     const {PDFDocument,PDFName}=await engine(),result=await PDFDocument.create();
@@ -126,6 +126,7 @@ const FilesLocal=(()=>{
       }
       if(!data.trim())error('Não encontrei texto selecionável. Digitalizações precisam de reconhecimento de texto.','No selectable text found. Scanned pages need text recognition.');
       if(tables)return SheetsLocal.exportRows(rows,target,archive,opts.tablePreview);
+      opts.textPreview?.(data.trim().slice(0,700));
       return target==='docx'?docx(data.trim()):new Blob([data.trim()],{type:'text/plain;charset=UTF-8'});
     }finally{await loading.destroy().catch(()=>{})}
  }
@@ -140,14 +141,15 @@ const FilesLocal=(()=>{
      return target==='docx'?docx(text):WordPDF.render(text);
    }
    if(target==='small'){
-      let dim=3800;
-      for(let i=0;i<9;i++){
-        if(!alive())throw Error('cancel');
-        const blob=await Formats.raster(f,'jpg',Math.max(.5,.91-i*.08),dim);
-        if(blob.size<=opts.kb*1000)return blob;
-        dim=Math.max(160,Math.floor(dim*.72));
-      }
-      error('Tente um limite maior. A foto não coube no tamanho pedido.','The image did not fit this size. Try a higher limit.');
+     if(opts.kb!=null&&(!Number.isInteger(opts.kb)||opts.kb<20||opts.kb>10000))
+       error('Use um limite entre 20 e 10.000 kB.','Choose 20 to 10,000 kB.');
+     const requested=opts.kb==null?Infinity:opts.kb*1000;
+     if(opts.smallerOnly&&requested>=f.size&&opts.kb!=null)
+       error('A foto já cabe no limite. Use o original ou escolha um valor menor.','Your photo already fits. Use the original or choose a lower limit.');
+     const reduced=await Formats.shrinkPhoto(f,opts.kb==null?f.size*.8:requested,alive);
+     if(opts.smallerOnly&&reduced.size>=f.size)
+       error('A cópia não ficou menor. Mantenha a foto original.','The copy is no smaller. Keep your original photo.');
+     return reduced;
    }
    return Formats.convert(files,target,opts.imageNotice,alive);
  }
@@ -167,12 +169,12 @@ const FilesLocal=(()=>{
      busy=prev.disabled=next.disabled=true;
      status.textContent=t('Abrindo…','Loading…');
      try{
+       const pdfjs=await import('./lib/pdf.min.mjs');
        if(!doc){
-         const pdfjs=await import('./lib/pdf.min.mjs');
          pdfjs.GlobalWorkerOptions.workerSrc=new URL('/util/lib/pdf.worker.min.mjs',location.href).href;
          const data=await blob.arrayBuffer();
          if(disposed)return;
-         loading=pdfjs.getDocument({data,isEvalSupported:false,useWasm:false,enableXfa:false,useSystemFonts:true});
+         loading=pdfjs.getDocument({data,isEvalSupported:false,useWasm:false,enableXfa:false,useSystemFonts:true,maxImageSize:32000000,stopAtErrors:true});
          doc=await loading.promise;
        }
        if(disposed)return;
@@ -180,7 +182,7 @@ const FilesLocal=(()=>{
        if(disposed)return;
        const box=page.getViewport({scale:1}),view=page.getViewport({scale:1200/Math.max(box.width,box.height)});
        paper.width=Math.ceil(view.width);paper.height=Math.ceil(view.height);
-       task=page.render({canvasContext:paper.getContext('2d',{willReadFrequently:true,alpha:false}),viewport:view});
+       task=page.render({canvasContext:paper.getContext('2d',{willReadFrequently:true,alpha:false}),viewport:view,annotationMode:pdfjs.AnnotationMode.DISABLE});
        await task.promise;
        page.cleanup();pageNumber=wanted;
        status.textContent=pageNumber+' / '+doc.numPages;

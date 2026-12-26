@@ -129,27 +129,88 @@ const Formats=(()=>{
     return text;
   }
   const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
-  async function raster(file,target,quality=.94,maxDim=Infinity){
-    const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
-    const h=String.fromCharCode(...head);
-    check((head[0]===255&&head[1]===216&&head[2]===255)||h.startsWith('\x89PNG\r\n\x1a\n')||(h.startsWith('RIFF')&&h.slice(8)==='WEBP'),'O arquivo não é uma foto JPG, PNG ou WebP válida.');
+  // Bound the decoded surface before allocating it, even for a tiny compressed file.
+  // Numeric checks after decoding also cover orientation and decoder differences.
+  function imageError(pt,eng){
+    const e=Error(typeof t==='function'?t(pt,eng):pt);e.known=true;throw e;
+  }
+  function dimensions(w,h){
+    if(!w||!h)imageError('A imagem não tem dimensões válidas.','Invalid image dimensions.');
+    if(w*h>32000000||Math.max(w,h)>16000)imageError(
+      'Escolha uma foto com até 32 megapixels e 16 mil pixels por lado.',
+      'Choose a photo up to 32 megapixels and 16,000 pixels per side.');
+  }
+  async function checkImage(file){
+    const head=new Uint8Array(await file.slice(0,32).arrayBuffer());
+    const s=String.fromCharCode(...head),view=new DataView(head.buffer);
+    if(head.length>=24&&s.startsWith('\x89PNG\r\n\x1a\n')&&s.slice(12,16)==='IHDR')
+      return dimensions(view.getUint32(16),view.getUint32(20));
+    if(head.length>=25&&s.startsWith('RIFF')&&s.slice(8,12)==='WEBP'){
+      const chunk=s.slice(12,16);
+      if(chunk==='VP8X'&&head.length>=30){
+        const read24=i=>head[i]+256*head[i+1]+65536*head[i+2];
+        return dimensions(1+read24(24),1+read24(27));
+      }
+      if(chunk==='VP8 '&&head.length>=30&&s.slice(23,26)==='\x9d\x01\x2a')
+        return dimensions(view.getUint16(26,true)&16383,view.getUint16(28,true)&16383);
+      if(chunk==='VP8L'&&head[20]===47){
+        const packed=view.getUint32(21,true);
+        return dimensions(1+(packed&16383),1+((packed>>>14)&16383));
+      }
+    }
+    if(s.startsWith('\xff\xd8\xff')){
+      // Read at most 4 MB of leading JPEG metadata. Never follow metadata URLs.
+      const header=new DataView(await file.slice(0,4*1024*1024).arrayBuffer());
+      let pos=2;
+      while(pos+8<header.byteLength&&header.getUint8(pos)===255){
+        while(pos<header.byteLength&&header.getUint8(pos)===255)pos++;
+        if(pos+8>header.byteLength)break;
+        const code=header.getUint8(pos++),len=header.getUint16(pos);
+        if(code===0xda||code===0xd9||len<2||pos+len>header.byteLength)break;
+        if(code>=0xc0&&code<=0xcf&&![0xc4,0xc8,0xcc].includes(code)&&len>=8)
+          return dimensions(header.getUint16(pos+5),header.getUint16(pos+3));
+        pos+=len;
+      }
+    }
+    imageError('Escolha uma foto JPG, PNG ou WebP válida.','Choose a valid JPG, PNG or WebP image.');
+  }
+  async function withPhoto(file,fn){
+    await checkImage(file);
     const bitmap=await createImageBitmap(file).catch(()=>null);
-    check(bitmap&&bitmap.width&&bitmap.height,'Não foi possível abrir essa imagem. Tente outra foto.');
+    if(!bitmap)imageError('Não foi possível abrir a imagem. Tente outra foto.','Could not read this picture. Try another photo.');
+    try{dimensions(bitmap.width,bitmap.height);return await fn(bitmap)}
+    finally{bitmap.close()}
+  }
+  async function raster(file,target,quality=.94,maxDim=Infinity){
+    return withPhoto(file,b=>renderPhoto(b,target,quality,maxDim));
+  }
+  async function renderPhoto(bitmap,target,quality,maxDim){
     const canvas=document.createElement('canvas');
     try{
       const {width:w,height:h}=bitmap;
-      check(w*h<=32000000&&Math.max(w,h)<=16000,'A resolução é muito alta. Escolha uma imagem menor, com até 32 megapixels.');
       const scale=Math.min(1,(target==='pdf'?2600:maxDim)/Math.max(w,h));
       const width=canvas.width=Math.max(1,Math.round(w*scale)),height=canvas.height=Math.max(1,Math.round(h*scale));
       const ctx=canvas.getContext('2d');check(ctx,'Sem memória para essa imagem. Escolha uma foto menor.');
       if(target==='jpg'||target==='pdf'){ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height)}
       ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,width,height);
-      bitmap.close();
       const type=target==='pdf'?types.jpg:types[target];
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,quality));
       check(blob&&blob.type===type,'Este navegador não conseguiu gerar o formato escolhido. Tente PNG ou PDF.');
       return blob;
-    }finally{bitmap.close();canvas.width=1;canvas.height=1}
+    }finally{canvas.width=1;canvas.height=1}
+  }
+  // Reuse the decoded image for successive quality settings on memory-limited phones.
+  async function shrinkPhoto(file,limit,alive){
+    return withPhoto(file,async bitmap=>{
+      let dim=Math.min(3800,Math.max(bitmap.width,bitmap.height));
+      for(let i=0;i<9;i++){
+        if(!alive())throw Error('cancel');
+        const copy=await renderPhoto(bitmap,'jpg',Math.max(.5,.91-i*.08),dim);
+        if(copy.size<=limit)return copy;
+        if(i>0)dim=Math.max(96,Math.floor(dim*Math.min(.8,1.07*Math.sqrt(limit/copy.size))));
+      }
+      imageError('Tente um limite maior. A foto não coube no tamanho pedido.','The image did not fit. Choose a larger limit.');
+    });
   }
   async function photoPDF(files,alive){
     const doc=await globalThis.PDFLib.PDFDocument.create();
@@ -177,6 +238,6 @@ const Formats=(()=>{
     }
     return raster(files[0],target);
   }
-  return {convert,readBody,paragraphs,plainText,raster,crc32,officeParts};
+  return {convert,readBody,paragraphs,plainText,raster,shrinkPhoto,crc32,officeParts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Formats;

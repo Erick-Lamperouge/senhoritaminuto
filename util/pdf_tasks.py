@@ -1,9 +1,37 @@
 """Dedicated, bilingual entry points to the on-device PDF engine."""
 from html import escape as esc
 
-TASKS = ('wordpdf', 'juntarpdf', 'comprimirpdf')
+TASKS = ('wordpdf', 'juntarpdf', 'comprimirpdf', 'pdfword', 'jpgpdf', 'pdfjpg', 'comprimirimagem')
 
 HELP = {
+    'pdfword': (
+        ('Abra um PDF e tente selecionar uma frase. Se conseguir, escolha o arquivo acima. Se a página for uma foto, use Imagem para texto.',
+         'Try selecting a sentence in the PDF. If you can, choose the file above. For a scanned picture, use Image to text.'),
+        ('Toque em Converter PDF em Word. Confira o começo do texto e baixe o DOCX para editar.',
+         'Select Convert PDF to Word. Check the beginning of the text, then download the DOCX to edit it.'),
+        ('A cópia traz o texto em parágrafos simples. Revise acentos, colunas e quebras de linha. O original fica no seu aparelho.',
+         'The new copy uses plain paragraphs. Check special characters, columns and line breaks. The original stays on your device.')),
+    'jpgpdf': (
+        ('Escolha uma ou mais fotos. Para anexar frente e verso de uma folha, comece pela foto da frente.',
+         'Choose one or more pictures. For a two-sided sheet of paper, start with the picture of the front.'),
+        ('Use Adicionar foto para incluir outra imagem. Mude a ordem com Subir e Descer e toque em Converter JPG em PDF.',
+         'Use Add photo to include another image. Reorder the pictures with Move up and Move down, then select Convert JPG to PDF.'),
+        ('Confira as páginas na prévia antes de baixar. A conversão acontece no seu aparelho e mantém as fotos originais.',
+         'Preview the pages before downloading. The conversion runs on your device and leaves your original photos intact.')),
+    'pdfjpg': (
+        ('Escolha o PDF e conte as páginas a partir da primeira folha, incluindo a capa.',
+         'Choose the PDF and count from the very first page, including the cover.'),
+        ('Digite o número da página ou escolha Todas as páginas para receber as imagens juntas em um ZIP.',
+         'Enter the page number or select All pages to download the images together as a ZIP file.'),
+        ('Toque em Converter PDF em JPG e baixe o resultado. A conversão é feita no aparelho. Confira o que aparece na imagem antes de compartilhar.',
+         'Select Convert PDF to JPG and download the result. Conversion happens on your device. Check what is visible before sharing.')),
+    'comprimirimagem': (
+        ('Escolha uma foto JPG, PNG ou WebP. Veja o tamanho do arquivo ao lado do nome.',
+         'Choose a JPG, PNG or WebP photo. Check the original file size next to its name.'),
+        ('Se um formulário pede até 200 kB, escolha esse limite. Para outro valor, selecione Personalizado e digite o limite em kB.',
+         'If a form asks for a file under 200 kB, choose that limit. For another size, select Custom and enter the limit in kB.'),
+        ('Toque em Comprimir imagem. Compare o tamanho e confira a nitidez antes de baixar a cópia JPG. A foto original fica no aparelho.',
+         'Select Compress image. Compare the sizes and check the picture before saving the JPG copy. Your original stays on your device.')),
     'wordpdf': (
         ('Escolha um documento do Word no formato DOCX. Se você tiver um arquivo DOC antigo, abra no editor e salve uma cópia em DOCX.',
          'Choose a Word document in DOCX format. For an older DOC file, open it in your editor and save a copy as a DOCX.'),
@@ -29,9 +57,31 @@ HELP = {
 
 def form(k, t, icon):
     word = k == 'wordpdf'
-    merge = k == 'juntarpdf'
+    multi = k in ('juntarpdf','jpgpdf')
     accept = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document' if word else '.pdf,application/pdf'
+    if k in ('jpgpdf','comprimirimagem'):
+        accept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
     button, limit, note = {
+        'pdfword': (
+            t('Escolher PDF','Choose PDF'),
+            t('Um PDF com texto · Até 100 MB e 200 páginas','One text PDF · Up to 100 MB and 200 pages'),
+            t('O Word recebe o texto selecionável em parágrafos simples. Fotos, tabelas e o desenho da página ficam de fora. Limite de 140 mil caracteres.',
+              'The Word file contains selectable text in plain paragraphs. Pictures, table layout and page design are omitted. Up to 140,000 characters.')),
+        'jpgpdf': (
+            t('Escolher fotos','Choose photos'),
+            t('De 1 a 10 imagens · Até 100 MB no total','1 to 10 images · Up to 100 MB total'),
+            t('JPG, PNG ou WebP de até 32 megapixels por foto. Cada imagem ocupa uma folha A4, em pé ou deitada. Áreas transparentes ficam brancas.',
+              'JPG, PNG or WebP up to 32 megapixels each. Each picture gets a portrait or landscape A4 page. Transparent areas turn white.')),
+        'pdfjpg': (
+            t('Escolher PDF','Choose PDF'),
+            t('Um PDF de até 100 MB','One PDF up to 100 MB'),
+            t('Salve uma página como JPG ou todas em um ZIP de até 50 páginas e 45 MB. Anotações e campos preenchidos podem ficar de fora.',
+              'Save one page as a JPG or all pages in a ZIP, up to 50 pages and 45 MB. Annotations and filled form fields may be omitted.')),
+        'comprimirimagem': (
+            t('Escolher imagem','Choose image'),
+            t('JPG, PNG ou WebP · Até 100 MB e 32 megapixels','JPG, PNG or WebP · Up to 100 MB and 32 megapixels'),
+            t('A cópia é uma foto JPG. Ela pode perder detalhes e ficar menor em largura e altura. O fundo transparente fica branco.',
+              'The new copy is a JPG. It may lose detail or have smaller dimensions. Transparent areas turn white.')),
         'wordpdf': (
             t('Escolher documento do Word', 'Choose a Word document'),
             t('Um arquivo DOCX de até 100 MB', 'One DOCX up to 100 MB'),
@@ -53,6 +103,19 @@ def form(k, t, icon):
         options = f'''<div class="field"><label for="level">{t("Nível de compressão","Compression level")}</label>
         <select id="level"><option value="balanced">{t("Equilibrada · Mais detalhes","Balanced · More detail")}</option>
         <option value="strong">{t("Maior redução · Arquivo menor","Stronger · Smaller file")}</option></select></div>'''
+    elif k == 'pdfjpg':
+        options = f'''<div class="field"><label for="pages">{t("Quais páginas?","Which pages?")}</label>
+        <select id="pages"><option value="one">{t("Uma página · JPG","One page · JPG")}</option>
+        <option value="all">{t("Todas as páginas · ZIP","All pages · ZIP")}</option></select></div>
+        <div class="field" id="page-field"><label for="page-number">{t("Número da página","Page number")}</label>
+        <input id="page-number" type="number" min="1" step="1" inputmode="numeric" value="1"></div>'''
+    elif k == 'comprimirimagem':
+        options = f'''<div class="field"><label for="size-goal">{t("Tamanho desejado","Size target")}</label>
+        <select id="size-goal"><option value="auto">{t("Automático","Automatic")}</option>
+        {''.join(f'<option value="{kb}">{t("Até","Up to")} {kb} kB</option>' for kb in (100,200,500,1000))}
+        <option value="custom">{t("Personalizado","Custom")}</option></select></div>
+        <div class="field" id="kb-field" hidden><label for="goal-kb">{t("Limite em kB (20 a 10.000)","Limit in kB (20 to 10,000)")}</label>
+        <input id="goal-kb" type="number" min="20" max="10000" inputmode="numeric" value="300"></div>'''
     sample = f'<button type="button" id="sample">{t("Testar com exemplo","Try a sample")}</button>' if word else ''
     return f'''<div id="prompt"><p id="file-tip">{limit}</p></div>
     <div class="drop" id="drop">
@@ -60,7 +123,7 @@ def form(k, t, icon):
         <img src="/util/art/converter.svg" alt="" width="120" height="106">
         <strong>{icon("file")}<span>{button}</span></strong>
         <span>{t("ou arraste e solte aqui","or drag and drop here")}</span>
-        <input id="files" type="file" accept="{accept}" {'multiple' if merge else ''} aria-describedby="file-tip pdf-note">
+        <input id="files" type="file" accept="{accept}" {'multiple' if multi else ''} aria-describedby="file-tip pdf-note">
       </label>
     </div>
     <p id="pdf-note" class="hint">{note}</p>
@@ -71,6 +134,42 @@ def form(k, t, icon):
 
 def guide(k, t, option):
     title, steps, answers = {
+        'pdfword': (
+            t('Como passar o texto do PDF para o Word','How to make PDF text editable in Word'),
+            [t(*step) for step in HELP['pdfword']],
+            [(t('Consigo editar um PDF digitalizado?', 'Can I edit a scanned PDF?'),
+              t('Uma digitalização pode ser apenas uma foto. Use a ferramenta PDF em JPG para salvar a página e abra a foto em Imagem para texto. Revise as palavras reconhecidas antes de colar no Word.',
+                'A scan may contain only pictures. Save the page with PDF to JPG, then open it in Image to text. Check the recognized words before pasting them into Word.')),
+             (t('Por que parte do texto sumiu?', 'Why is some text missing?'),
+              t('Algumas páginas misturam texto com fotos de documentos. Só as palavras selecionáveis podem entrar no DOCX. Compare os dois arquivos antes de usar a cópia.',
+                'Some pages combine real text with pictures of documents. Only selectable words can be copied to the DOCX. Compare both files before using the copy.'))]),
+        'jpgpdf': (
+            t('Como juntar fotos em um PDF','How to combine photos in a PDF'),
+            [t(*step) for step in HELP['jpgpdf']],
+            [(t('A foto vai sair cortada?', 'Will the picture be cropped?'),
+              t('A folha acompanha a orientação da imagem. O conversor mantém a proporção e deixa uma margem para impressão.',
+                'The page follows the orientation of the image. The converter keeps its proportions and adds space around the edges for printing.')),
+             (t('Como juntar mais de dez fotos?', 'How can I combine more than ten photos?'),
+              t('Faça um PDF para cada grupo de até dez fotos. Depois use Juntar PDF para colocar os grupos em um só documento.',
+                'Make a PDF for each set of up to ten photos. Use Merge PDF to join the sets into a single file.'))]),
+        'pdfjpg': (
+            t('Como salvar uma página do PDF como foto','How to save a PDF page as a picture'),
+            [t(*step) for step in HELP['pdfjpg']],
+            [(t('Onde estão as fotos do ZIP?', 'Where are the pictures in the ZIP?'),
+              t('Abra a pasta de downloads e escolha o ZIP. Use Extrair para ver os arquivos numerados. A primeira página se chama page-001.jpg.',
+                'Open the ZIP in your downloads folder and extract it to see the numbered pictures. The first one is called page-001.jpg.')),
+             (t('Quero só uma foto que está dentro da página. Como faço?', 'Can I save just one photo from a page?'),
+              t('O JPG mostra a página inteira. Abra o resultado no Editor de fotos e recorte a área que deseja guardar.',
+                'The JPG shows the whole page. Open it in the Photo editor and crop it to the area you want.'))]),
+        'comprimirimagem': (
+            t('Como diminuir uma foto para um formulário','How to reduce a photo for an online form'),
+            [t(*step) for step in HELP['comprimirimagem']],
+            [(t('Qual valor uso se o limite for 1 MB?', 'Which setting should I use for 1 MB?'),
+              t('Escolha até 1000 kB. Se o site exigir menos de 1 MB, selecione Personalizado e informe 990 kB para deixar uma folga.',
+                'Choose up to 1000 kB. If the site requires less than 1 MB, select Custom and enter 990 kB to leave some room.')),
+             (t('Como preservar letras pequenas?', 'How do I keep small print readable?'),
+              t('Escolha o maior limite permitido e confira o arquivo em tamanho real. Se as letras estiverem borradas, recomece com a foto original.',
+                'Use the largest size the form accepts and check the result at full size. If the letters look blurry, start over with the original photo.'))]),
         'wordpdf': (
             t('Como converter um documento do Word em PDF', 'How to turn a Word document into a PDF'),
             [t('Abra o DOCX na pasta de arquivos do celular ou arraste o documento para a área acima.',
@@ -129,7 +228,16 @@ def guide(k, t, option):
 
 def related(k, t, url, catalog):
     lang = t('pt-BR','en')
-    choices = [name for name in (*TASKS, 'converter', 'organizar') if name != k]
-    label = t('Outras ferramentas para PDF','More PDF tools')
+    suggestions = {
+        'pdfword': ('wordpdf','pdfjpg','ocr','converter'),
+        'jpgpdf': ('comprimirimagem','pdfjpg','juntarpdf','converter'),
+        'pdfjpg': ('jpgpdf','editor','ocr','converter'),
+        'comprimirimagem': ('foto','editor','jpgpdf','converter'),
+        'wordpdf': ('pdfword','juntarpdf','comprimirpdf','converter'),
+        'juntarpdf': ('jpgpdf','organizar','comprimirpdf','converter'),
+        'comprimirpdf': ('comprimirimagem','juntarpdf','organizar','converter')
+    }
+    choices = suggestions.get(k, (*TASKS,'organizar'))
+    label = t('Outras ferramentas para PDF e imagens','More PDF and image tools')
     links = ''.join(f'<a href="{url(name)}">{esc(catalog[name][lang]["name"])}<span aria-hidden="true">↗</span></a>' for name in choices)
     return f'<nav class="pdf-related" aria-label="{label}"><h2>{label}</h2><div>{links}</div></nav>'

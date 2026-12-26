@@ -648,5 +648,105 @@
       "searchTitle": "Compress PDF online and reduce file size for free",
       "searchDescription": "Compress a scanned or photo-heavy PDF on your device. Choose a quality level, compare file sizes and preview the smaller copy before you download it."
     }
+  },
+  "pdfword": {
+    "keywords": "pdf em word para docx texto editável extrair trabalho converter pdf to word editable document",
+    "pt-BR": {
+      "slug": "converter-pdf-em-word",
+      "name": "PDF em Word",
+      "description": "Edite no Word o texto que você consegue selecionar no PDF.",
+      "action": "Converter PDF em Word",
+      "title": "Converter PDF em Word",
+      "lead": "Precisa editar o texto de um PDF?",
+      "privacy": "Transforme o texto em um documento do Word. O arquivo fica no seu aparelho.",
+      "searchTitle": "Converter PDF em Word editável grátis, sem cadastro",
+      "searchDescription": "Extraia texto selecionável de um PDF, confira uma prévia e baixe um DOCX para editar no Word. Grátis no celular ou computador, sem enviar seu arquivo."
+    },
+    "en": {
+      "slug": "pdf-to-word",
+      "name": "PDF to Word",
+      "description": "Turn selectable PDF text into an editable Word document.",
+      "action": "Convert PDF to Word",
+      "title": "Convert PDF to Word",
+      "lead": "Need to edit the text in a PDF?",
+      "privacy": "Create a Word document on your device. Your PDF stays with you.",
+      "searchTitle": "PDF to Word converter for editable text, free and private",
+      "searchDescription": "Convert selectable PDF text to an editable Word document for free. Preview the text, then download a DOCX on your phone or computer. No uploads."
+    }
+  },
+  "jpgpdf": {
+    "keywords": "fotos imagens em pdf juntar jpg jpeg png webp galeria comprovante converter images to pdf photo pictures",
+    "pt-BR": {
+      "slug": "jpg-em-pdf",
+      "name": "JPG em PDF",
+      "description": "Coloque uma ou mais fotos em um PDF na ordem que escolher.",
+      "action": "Converter JPG em PDF",
+      "title": "Converter JPG em PDF",
+      "lead": "Junte suas fotos em um só documento.",
+      "privacy": "Escolha a ordem e confira cada página. As fotos ficam no seu aparelho.",
+      "searchTitle": "Converter JPG em PDF grátis e juntar fotos na ordem certa",
+      "searchDescription": "Transforme até 10 fotos JPG, PNG ou WebP em um único PDF. Organize as imagens, confira as páginas A4 e baixe o documento sem enviar suas fotos."
+    },
+    "en": {
+      "slug": "jpg-to-pdf",
+      "name": "JPG to PDF",
+      "description": "Arrange your photos and save them as a single PDF.",
+      "action": "Convert JPG to PDF",
+      "title": "Convert JPG to PDF",
+      "lead": "Turn your photos into a single attachment.",
+      "privacy": "Choose the order and check each page. Your photos stay on your device.",
+      "searchTitle": "JPG to PDF converter for one or more images, free",
+      "searchDescription": "Combine up to 10 JPG, PNG or WebP photos into one PDF. Reorder the images, preview the A4 pages and download your document without uploading your photos."
+    }
+  },
+  "pdfjpg": {
+    "keywords": "pdf em jpg jpeg extrair salvar foto página imagem zip converter pdf to jpg pages pictures images",
+    "pt-BR": {
+      "slug": "pdf-em-jpg",
+      "name": "PDF em JPG",
+      "description": "Baixe uma página como imagem ou todas em um arquivo ZIP.",
+      "action": "Converter PDF em JPG",
+      "title": "Converter PDF em JPG",
+      "lead": "Quer mandar só uma página pelo celular?",
+      "privacy": "Escolha a página e salve como foto. Seu aparelho faz a conversão aqui mesmo.",
+      "searchTitle": "Converter PDF em JPG grátis, uma página ou todas",
+      "searchDescription": "Salve uma página do PDF como imagem JPG ou baixe todas em um ZIP. Confira a foto antes de compartilhar. Grátis, sem cadastro e sem enviar o PDF."
+    },
+    "en": {
+      "slug": "pdf-to-jpg",
+      "name": "PDF to JPG",
+      "description": "Save one PDF page as a photo or download all pages as a ZIP.",
+      "action": "Convert PDF to JPG",
+      "title": "Convert PDF to JPG",
+      "lead": "Only need to share one page?",
+      "privacy": "Save it as a picture right on your device. Your PDF stays with you.",
+      "searchTitle": "Free PDF to JPG converter for one page or a ZIP of all pages",
+      "searchDescription": "Turn one PDF page into a JPG image or download every page in a ZIP file. Preview a single page before sharing it. Free, no sign-up or uploads."
+    }
+  },
+  "comprimirimagem": {
+    "keywords": "diminuir tamanho foto imagem comprimir jpg jpeg png webp reduzir kb 100 200 500 1mb compress image file resize photo",
+    "pt-BR": {
+      "slug": "comprimir-imagem",
+      "name": "Comprimir imagem",
+      "description": "Diminua o tamanho da foto ou escolha um limite em kB.",
+      "action": "Comprimir imagem",
+      "title": "Comprimir imagem",
+      "lead": "A foto passou do limite do formulário?",
+      "privacy": "Escolha o tamanho que precisa e baixe uma cópia menor. A foto fica com você.",
+      "searchTitle": "Comprimir imagem grátis e reduzir fotos para 100, 200 ou 500 kB",
+      "searchDescription": "Comprima fotos JPG, PNG e WebP no celular ou computador. Defina o limite em kB e compare o tamanho da cópia JPG com o original, sem enviar a foto."
+    },
+    "en": {
+      "slug": "compress-image",
+      "name": "Compress image",
+      "description": "Make a photo smaller or set a file size limit in kB.",
+      "action": "Compress image",
+      "title": "Compress image",
+      "lead": "Photo too large for a form?",
+      "privacy": "Choose a size limit and save a smaller copy. Your photo stays on your device.",
+      "searchTitle": "Compress an image to 100, 200 or 500 kB for free",
+      "searchDescription": "Shrink JPG, PNG or WebP photos on your device. Set a size limit in kB, see the difference and download a smaller JPG. Free, no uploads or sign-up."
+    }
   }
 }

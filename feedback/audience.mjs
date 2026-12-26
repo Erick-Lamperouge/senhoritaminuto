@@ -10,6 +10,8 @@ export const formats = {
     'pdf-jpg','pdf-png','pdf-webp','pdf-jpgzip','pdf-pngzip','pdf-txt'
   ],
   'util.wordpdf':['docx-pdf'], 'util.juntarpdf':['pdf-merge'], 'util.comprimirpdf':['pdf-reduce'],
+  'util.pdfword':['pdf-docx'], 'util.jpgpdf':['image-pdf'], 'util.pdfjpg':['pdf-jpg','pdf-jpgzip'],
+  'util.comprimirimagem':['image-small'],
   'util.midia':['mp3','mp4','webm'], 'util.foto':['jpg','png','webp'],
   'util.fundo':['png'], 'util.editar':['pdf'], 'util.heic':['jpg','png'],
   'util.organizar':['pdf'], 'util.editor':['jpg','png'], 'util.ocr':['txt']

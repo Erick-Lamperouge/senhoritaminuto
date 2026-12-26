@@ -92,8 +92,11 @@ def page(k,content,title,desc):
     if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo-print','bingo-live','bingo']
     if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
     if pdf:
-        scripts=['site']+(['formats','word'] if k=='wordpdf' else [])+['documents','pdf-tasks']
-        data.update(featureList=[catalog[k][lang]['action'],t('Prévia do PDF','PDF preview')])
+        scripts=['site']+(['formats'] if k not in ('juntarpdf','comprimirpdf') else [])+(['word'] if k=='wordpdf' else [])+['documents','pdf-tasks']
+        preview = {'pdfword':t('Prévia do texto','Text preview'),
+                   'pdfjpg':t('Página avulsa ou arquivo ZIP','Single page or ZIP archive'),
+                   'comprimirimagem':t('Limite em kB','Size limit in kB')}.get(k,t('Prévia do PDF','PDF preview'))
+        data.update(featureList=[catalog[k][lang]['action'],preview])
     path.write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -383,7 +386,7 @@ if policy['indexing']:
     changed=dict.fromkeys(['home',*catalog],'2026-12-20')
     changed.update(dict.fromkeys(['home','relogio','foto',*studio.MODULES],'2026-12-21'))
     changed.update(dict.fromkeys(['home','bingo'],'2026-12-22'))
-    changed.update(dict.fromkeys(['home','converter',*pdf_tasks.TASKS],'2026-12-25'))
+    changed.update(dict.fromkeys(['home','converter',*pdf_tasks.TASKS],'2026-12-26'))
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

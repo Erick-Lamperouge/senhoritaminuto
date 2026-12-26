@@ -19,7 +19,7 @@ export function buildTargets(){
     add(base, 'util.home','catalog',generic,suggestions);
     add(base+(locale==='en'?'support/':'apoie/'),'util.apoie','portal',generic,suggestions);
     for (const [key,tool] of Object.entries(tools)){
-      const files=['converter','wordpdf','juntarpdf','comprimirpdf','midia','foto','fundo','editar','heic','organizar','editor','ocr'].includes(key);
+      const files=['converter','wordpdf','juntarpdf','comprimirpdf','pdfword','jpgpdf','pdfjpg','comprimirimagem','midia','foto','fundo','editar','heic','organizar','editor','ocr'].includes(key);
       add(base+tool[locale].slug+'/', 'util.'+key,'tool',
         files?['open','stuck','result','format','other']:['stuck','result','clarity','other'],
         ['feature','design','accessibility','example']);
