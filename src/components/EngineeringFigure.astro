@@ -1,0 +1,66 @@
+---
+const {topic}=Astro.props;
+---
+<!-- Technical vignettes. Each article and each card has a single topic per page. -->
+<svg class="drawing" viewBox="0 0 400 214" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45" aria-hidden="true">
+ <g class="hair" stroke-width=".9">
+  <path d="M15 21h12m-6-6v12m352-6h12m-6-6v12M15 193h12m-6-6v12m352-6h12m-6-6v12"/>
+  <path d="M43 193h314M43 21h314" stroke-dasharray="1 6"/>
+ </g>
+ {topic==='orcamento'?
+  <g>
+   <g class="hair" stroke-width=".8"><path d="M68 28h269M68 179h269M96 16v177m211-177v177M72 19v171m-6-156 12-12m-12 163 12-12M87 13l18 20m193-20 18 20"/>
+   {Array.from({length:14},(_,i)=><path d={'M72 '+(39+i*10)+'h6'}/>)}</g>
+   <path d="M96 28h211v151H96z" fill="var(--paper)"/>
+   <path d="M96 28h124v151H96z" fill="var(--tint)" stroke="none"/>
+   <path d="M96 28h211v151H96zM96 169h211" />
+   <path d="M128 169V61h57v108" stroke-width="4.7"/>
+   <path d="M132 169V65h49v104" fill="var(--paper)"/>
+   <path d="M118 61V40h77v13M119 47h75" stroke-width=".9"/>
+   <path d="M251 29v150" class="hair" stroke-dasharray="3 5"/>
+   <g transform="translate(242 45)" stroke-width="1.7">
+    <path d="M-22 45h91v75h-91Z" stroke="none" fill="var(--accent)"/>
+    <path d="M-26 35H-6v28h-20Z" fill="var(--ink)"/>
+    <path d="M-21 35H68Q77 35 77 49T68 63H-21Z" fill="var(--paper)"/>
+    <ellipse cx="-21" cy="49" rx="7" ry="14" fill="var(--tint)"/>
+    <path d="M-21 49h-17v31l61 7v16" stroke="var(--paper)" stroke-width="6"/>
+    <path d="M-21 49h-17v31l61 7v16" stroke-width="2.8"/>
+    <rect x="16" y="96" width="14" height="48" rx="4" fill="var(--paper)"/>
+    <circle cx="23" cy="135" r="2"/>
+   </g>
+  </g> : topic==='entrega'?
+  <g>
+   <path class="hair" stroke-width=".9" d="M79 164 316 63M100 57l219 105M67 87l227 109m53-102L120 193m120 4 99-46M174 184V47m107 124V24" stroke-dasharray="4 4"/>
+   <g transform="translate(-5 -3)">
+    <path fill="var(--paper)" d="m96 141 31-14v-19l31-14V75l32-14V42l29-13 97 44v80l-92 40Z"/>
+    <path fill="var(--tint)" d="m96 141 97 44 31-14v-19l31-14v-19l32-14V86l29-13v80l-92 40-128-52Z"/>
+    <path d="m96 141 97 44 31-14v-19l31-14v-19l32-14V86l29-13M127 127l97 44m-97-63 97 44m-66-58 97 44m-97-63 97 44m-65-58 97 44m-97-63 97 44"/>
+    <path d="m96 141 97 44v14l-97-44z" fill="var(--tint)"/>
+    <path d="m193 185 31-14v22l-31 6Z" fill="var(--paper)"/>
+   </g>
+   <g transform="translate(95 53)">
+    <path d="m0 21 49-22 52 24-49 22Z" fill="var(--paper)"/>
+    <path d="m0 21 52 24v52L0 73Z" fill="var(--accent)"/>
+    <path d="m52 45 49-22v52L52 97Z" fill="var(--tint)"/>
+    <path d="m20 30 49-22 11 5-49 22v17l-11-5Z" fill="var(--paper)"/>
+    <path d="m63 65 26-12v16L63 81Z" fill="var(--paper)"/>
+    <path d="m68 68 16-8m-16 13 9-4M11 65l23 11" stroke-width="1.9"/>
+   </g>
+  </g> :
+  <g>
+   <path class="hair" d="M66 66 184 9m-65 191 212-102M179 18v160M75 113l173 83M221 196l115-61" stroke-width="1" stroke-dasharray="4 3"/>
+   <path d="M98 56 156 29l135 61v59l-58 27-135-61Z" fill="var(--paper)"/>
+   <path d="m98 56 135 61v59L98 115Z" fill="var(--tint)"/>
+   <path d="m156 29 135 61v59l-135-61Z" fill="var(--paper)"/>
+   <path d="m156 29-13-6-5 3 13 6m5-3v59l-58 27m58-27 135 61M98 115v10l135 61 58-27v-10m-58 27v10"/>
+   <path d="m156 88 135 61-58 27-135-61Z" fill="var(--paper)"/>
+   <path d="m111 109 135 61m-109-73 135 61m-87-56-58 26m97-9-58 26m97-8-58 26" stroke-width=".95" class="hair"/>
+   <path d="m156 29 8-4 135 61v59l-8 4V90Z" fill="var(--tint)"/>
+   <path d="m291 90 8-4"/>
+   <path d="m156 88 135 61m-135-77 135 61" stroke-dasharray="4 4"/>
+   <path d="M125 64v17l135 61v-17Z" fill="var(--accent)"/>
+   <path d="m125 64 6-3 135 61v17l-6 3v-17Z" fill="var(--paper)"/>
+   <path d="m260 125 6-3m-135-3v9m7-6v9m7-6v9m7-6v9m7-5v8m7-5v8m7-5v8" stroke-width=".9"/>
+   <path d="m277 130 12-5m-10-2 10 2-4 8M96 50l28-13m-15-1 9 3-4 11" stroke="var(--accent)" stroke-width="2"/>
+  </g>}
+</svg>
