@@ -748,5 +748,30 @@
       "searchTitle": "Compress an image to 100, 200 or 500 kB for free",
       "searchDescription": "Shrink JPG, PNG or WebP photos on your device. Set a size limit in kB, see the difference and download a smaller JPG. Free, no uploads or sign-up."
     }
+  },
+  "afinador": {
+    "keywords": "afinador de violão online afinar instrumento musical guitarra contrabaixo baixo ukulele cavaquinho cavaco violino viola caipira cello violoncelo bandolim banjo cromático cordas microfone guitar tuner acoustic electronic mandolin violin bass chromatic microphone pitch tuning",
+    "pt-BR": {
+      "slug": "afinador",
+      "name": "Afinador de instrumentos",
+      "description": "Afine violão, guitarra, baixo, ukulele, cavaquinho e mais pelo microfone ou de ouvido.",
+      "action": "Abrir afinador",
+      "title": "Afinador de instrumentos",
+      "lead": "Toque uma corda. Veja se precisa apertar ou afrouxar.",
+      "privacy": "O som fica no seu aparelho. Você escolhe quando ligar o microfone.",
+      "searchTitle": "Afinador de violão online grátis, guitarra, baixo e mais",
+      "searchDescription": "Afine violão, guitarra, ukulele, baixo, violino ou cavaquinho pelo microfone. Veja a nota e ouça cada corda. Grátis e sem cadastro, no celular ou computador."
+    },
+    "en": {
+      "slug": "tuner",
+      "name": "Instrument tuner",
+      "description": "Tune a guitar, bass, ukulele, violin and more with your microphone or by ear.",
+      "action": "Open tuner",
+      "title": "Instrument tuner",
+      "lead": "Play one string. See whether to tighten or loosen it.",
+      "privacy": "Audio stays on your device. You choose when to turn on the microphone.",
+      "searchTitle": "Free online guitar tuner for acoustic guitar, bass and more",
+      "searchDescription": "Tune a guitar, ukulele, bass, violin or other instrument online. Use your microphone or listen to each reference note. Free on phones and computers, no sign-up."
+    }
   }
 }

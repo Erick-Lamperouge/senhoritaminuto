@@ -5,10 +5,10 @@ from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
 from extras import extra_tools
-import studio, bingo, pdf_tasks
+import studio, bingo, pdf_tasks, tuner
 from suite import make_tools, new_keys, copy_media
 new_keys.update(studio.MODULES)
-new_keys.add('bingo')
+new_keys.update(('bingo','afinador'))
 src=Path(__file__).resolve().parent
 root=src.parent
 room=json.loads((root/'bingo-room/config.json').read_text())['endpoint']
@@ -86,9 +86,14 @@ def page(k,content,title,desc):
     local_media="media-src 'self' blob:;" if media else ''
     extra_css='<link rel="stylesheet" href="/util/suite.css">' if k in new_keys else ''
     if k=='bingo': extra_css+='<link rel="stylesheet" href="/util/bingo.css">'
+    if k=='afinador':
+        extra_css+='<link rel="stylesheet" href="/util/afinador.css">'
+        data.update(featureList=t(['Violão de 6, 7 ou 12 cordas','Detecção de notas pelo microfone','Notas de referência','Afinador cromático'],
+                                 ['6, 7 or 12-string guitar','Microphone pitch detection','Reference pitches','Chromatic tuner']))
     if k=='relogio': extra_css+='<link rel="stylesheet" href="/util/relogio.css">'
     if k in studio.MODULES: extra_css+='<link rel="stylesheet" href="/util/studio.css">'
     scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
+    if k=='afinador':scripts=['site','tuner-core','afinador']
     if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo-print','bingo-live','bingo']
     if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
     if pdf:
@@ -377,6 +382,7 @@ for en in (0,1):
     for key,form,guide in studio.tools(t):
         tool(key,form,guide)
     tool('bingo',*bingo.game(t,room))
+    tool('afinador',*tuner.panel(t))
     donate()
     for key in catalog:
         if not (out/paths[key][en]/'index.html').is_file():
@@ -386,7 +392,7 @@ if policy['indexing']:
     changed=dict.fromkeys(['home',*catalog],'2026-12-20')
     changed.update(dict.fromkeys(['home','relogio','foto',*studio.MODULES],'2026-12-21'))
     changed.update(dict.fromkeys(['home','bingo'],'2026-12-22'))
-    changed.update(dict.fromkeys(['home','converter',*pdf_tasks.TASKS],'2026-12-26'))
+    changed.update(dict.fromkeys(['home','converter','afinador',*pdf_tasks.TASKS],'2026-12-26'))
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

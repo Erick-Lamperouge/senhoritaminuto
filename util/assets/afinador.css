@@ -1,0 +1,99 @@
+/* Folded-paper studio and a high-contrast dial for daylight use. */
+.desk .workspace{width:min(93%,39rem)}
+.desk .pitch{margin-bottom:1rem}
+.desk .pitch h1{font-size:clamp(2rem,3.6vw,3.15rem)}
+.desk #work.suite-panel{padding:clamp(.82rem,1.7vw,1.25rem);gap:.85rem}
+.tune-pickers,.tune-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:.7rem}
+.tune-pickers label{font-size:.93rem;line-height:1.22}
+.tune-pickers label select{margin-top:.27rem;min-width:0;min-height:46px;font-size:1rem;padding:.6rem 1.95rem .6rem .65rem;text-overflow:ellipsis}
+.tune-pickers select:disabled{opacity:1;color:#455550;background-color:#f2f6f4}
+#tune-screen{padding:.55rem .35rem .8rem;border-radius:1.1rem;color:#f8fffc;text-align:center;
+  background:radial-gradient(ellipse at center top,#245955,#102f35 84%);box-shadow:inset 0 2px 5px #0521284a}
+.tune-meter{position:relative;width:min(100%,25rem);aspect-ratio:420/132;margin:auto;container-type:inline-size}
+.tune-arc{position:absolute;inset:0;width:100%;height:100%}
+.tune-arc text{fill:#d4ebe6;font:600 15px system-ui,sans-serif}
+.tune-note{display:flex;align-items:baseline;gap:.44rem;position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);line-height:1}
+.tune-note strong{font-size:clamp(1.4rem,12cqw,3.2rem);letter-spacing:-.04em}
+.tune-note span{font-size:clamp(1rem,5.1cqw,1.4rem);font-weight:700;color:#a8e2d8}
+.tune-flat,.tune-sharp{position:absolute;top:calc(100% + .15rem);left:2%;line-height:1.3;font-size:clamp(.76rem,4cqw,.96rem);font-weight:600;color:#c6ddd9}
+.tune-sharp{left:auto;right:2%}
+#tune-reading{font-variant-numeric:tabular-nums;margin:.15rem auto .38rem;line-height:1.3;font-size:.97rem;color:#cbebe5}
+#tune-advice{font-weight:700;font-size:1.05rem;line-height:1.3;text-wrap:balance;padding:0 .4rem}
+[data-state=move] #tune-advice,[data-state=far] #tune-advice{color:#ffcf90}
+#tune-screen[data-state=good]{background:radial-gradient(ellipse at center top,#15624b,#0c3834 84%)}
+[data-state=good] :is(#tune-note,#tune-advice){color:#97ffc2}
+.tune-actions{grid-template-columns:1.29fr 1fr}
+.tune-actions button{min-height:52px;line-height:1.15;gap:.5rem;font-size:1rem;padding:.58rem;white-space:normal}
+.tune-actions svg{flex:0 0 1.35rem;width:1.35rem;height:1.35rem}
+#start.on{background:#923a36;color:white}
+#tune-play[aria-pressed=true]{background:#e3f4ef;border-color:currentColor}
+#tune-error{margin:0;padding:.75rem 1rem;background:#ffefe9;color:#832e18;line-height:1.35;border-radius:.7rem}
+.tune-caption{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:.42rem;font-weight:700}
+#tune-auto,#tune-reset{background:#ebf4ef;color:#105346;font-size:.88rem;padding:.45rem .8rem;border-radius:2rem;font-weight:700;line-height:1.25;min-height:40px}
+#tune-auto[aria-pressed=true]{background:#126455;color:white}
+#tune-auto[aria-pressed=true]::before{content:"✓ ";font-weight:700}
+#tune-strings{display:grid;grid-template-columns:repeat(var(--strings),minmax(0,1fr));gap:.38rem}
+.tune-string{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;line-height:1.1;
+  padding:.49rem .08rem;background:#fbf9f4;color:#203e37;border-radius:.75rem;border:1.5px solid #cecec3;box-shadow:0 2px 0 #d6dfd9}
+.tune-string strong{font-size:1.36rem;letter-spacing:-.04em}
+.tune-string small{font-size:.83rem;text-wrap:balance}
+.tune-string span{font-size:.83rem}
+.tune-string.tracking{border-color:#1c7967;box-shadow:inset 0 0 0 1px #1c7967;background:#e1f6eb;color:#105448}
+.tune-string[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#tune-tip{margin:.65rem 0 0;line-height:1.34;font-size:.9rem;color:#485d57}
+.tune-settings{border-top:1px solid var(--line);padding-top:.4rem}
+.tune-settings summary{cursor:pointer;padding:.6rem 0;font-weight:700;color:#195c50}
+#tune-standard{float:right;color:#4d665f;font-weight:400}
+#tune-volume{display:block;accent-color:var(--green);width:100%;height:40px;margin:.4rem 0}
+#tune-percent{font-size:.84rem;color:#435c55}
+#tune-reset{margin-top:.55rem}
+@media(hover:hover){
+  .tune-string:hover,#tune-auto:hover,#tune-play:hover,#tune-reset:hover{box-shadow:inset 0 0 0 1.6px #1b7560}
+}
+.paired:has(:nth-child(10)) .tune-string:nth-child(n+9){grid-column:span 2}
+#tune-strings.paired{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:640px){
+  .paper.desk .pitch h1{font-size:clamp(1.44rem,6.2vw,2.1rem);max-width:60%}
+  .paper.desk .pitch .benefit{margin:.55rem auto .18rem}
+  .desk .promise{margin-top:.45rem}
+  .desk #work.suite-panel{gap:.7rem}
+  .tune-pickers,.tune-actions{gap:.45rem}
+  .tune-pickers label select{padding-left:.38rem;padding-right:1.45rem;background-position:calc(100% - .43rem) center}
+  .tune-actions button{font-size:.925rem;gap:.25rem;padding:.55rem .3rem}
+  .tune-actions svg{flex-basis:1.1rem;width:1.1rem;height:1.1rem}
+  #tune-advice{font-size:.98rem}
+  .tune-caption{font-size:.94rem}
+  #tune-strings{gap:.24rem}
+  .tune-string strong{font-size:1.13rem}
+  .tune-string small{font-size:.77rem}
+  .tune-pickers:has(#instrument option:is([value="acustico"],[value="livre"],[value="banjo"]):checked){grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:348px) and (max-width:429px){
+  :lang(pt-BR) .tune-pickers:has(#instrument option:is([value="violao"],[value="guitarra"],[value="baixo"],[value="viola"]):checked){grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr)}
+  :lang(en) .tune-pickers:has(#instrument option:is([value="violao"],[value="guitarra"],[value="viola"],[value="cavaquinho"]):checked){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:410px){
+  #tune-strings:has(:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tune-pickers label{font-size:.87rem}
+  .tune-actions button{font-size:.88rem}
+  #tune-reading{font-size:.91rem}
+}
+@media(max-width:530px){
+  html.large:lang(pt-BR) .tune-pickers,html.large:lang(en) .tune-pickers{grid-template-columns:minmax(0,1fr)}
+  .large .tune-meter{margin-bottom:1.4rem}
+  .large .tune-caption{flex-wrap:wrap}
+  .large #tune-standard{display:block;float:none}
+  .large .tune-note span{font-size:5.5cqw}
+  .large #tune-strings:has(:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .large #tune-strings.paired:has(:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .large .paired:has(:nth-child(10)) .tune-string:nth-child(n+9){grid-column:auto}
+}
+@media(max-width:347px){
+  #tune-reading{font-size:.81rem}
+  .tune-flat{left:0}.tune-sharp{right:0}
+  #tune-strings:has(:nth-child(6)):not(:has(:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tune-caption{font-size:.87rem}
+  #tune-auto{font-size:.8rem;padding-inline:.6rem}
+  .tune-pickers{grid-template-columns:minmax(0,1fr)}
+  .tune-actions svg{display:none}
+}

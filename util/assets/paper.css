@@ -177,6 +177,7 @@ html.large .portal-invite .portal-cta{grid-column:1/-1;white-space:normal}
   html.large .portal-invite img{width:3.8rem}
 }
 
+[data-page="afinador"],[data-paper="afinador"]{--picture:url("/util/art/estudio.webp");--wash:#e3dcfa;--ink-title:#352946;--scale:380% auto;--cut:98%;--tile:20%}
 [data-page="midia"],[data-paper="midia"]{--picture:url("/util/art/estudio.webp");--wash:#e7dafa;--ink-title:#382452;--scale:332% auto}
 [data-page="foto"],[data-paper="foto"]{--picture:url("/util/art/estudio.webp");--wash:#bff1e4;--ink-title:#073f3c;--side:bottom;--tile:86%;--scale:330% auto}
 [data-page="sorteio"],[data-paper="sorteio"]{--picture:url("/util/art/medidas.webp");--wash:#d2e1ff;--ink-title:#1a3256;--side:bottom;--tile:86%;--scale:323% auto}
