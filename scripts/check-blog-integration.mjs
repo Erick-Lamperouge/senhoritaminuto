@@ -34,6 +34,10 @@ check('portal source protection',()=>{
   'src/styles/engineering.css','public/engenharia/planta.svg','public/engenharia/marca.svg',
   'public/engenharia/sala.webp','public/engenharia/sala-768.webp','public/engenharia/inter-ofl.txt',
   'public/engenharia/inter-regular.woff2','public/engenharia/inter-bold.woff2',
+  'public/engenharia/projeto-casa.webp','public/engenharia/projeto-apartamento.webp',
+  'public/engenharia/projeto-casa-960.webp','public/engenharia/projeto-apartamento-960.webp',
+  'public/engenharia/capa-livro.webp','public/engenharia/capa-guia.webp',
+  'public/engenharia/amostra-o-que-ficou-de-fora.pdf',
   'src/components/EngineeringFigure.astro','public/engenharia/ficha-de-reforma.pdf',
   'public/engenharia/en/renovation-checklist.pdf','test/engineering.test.mjs'])allow.add(file);
  for(const file of ['util/pdf_tasks.py','util/assets/pdf-tasks.js','util/test/pdf-tasks.mjs'])allow.add(file);
@@ -296,7 +300,7 @@ check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html'
 check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&c.includes('href="/engenharia/"')&&c.includes('href="/engenharia/en/"'));});
 check('engineering guides, translations and free worksheets',()=>{
  const sheets=walk('dist/engenharia').filter(file=>file.endsWith('.pdf')).sort();
- assert.deepEqual(sheets,['dist/engenharia/en/renovation-checklist.pdf','dist/engenharia/ficha-de-reforma.pdf']);
+ assert.deepEqual(sheets,['dist/engenharia/amostra-o-que-ficou-de-fora.pdf','dist/engenharia/en/renovation-checklist.pdf','dist/engenharia/ficha-de-reforma.pdf']);
  for(const {path:route,other,lang,key} of engineeringPages){
    const h=text(path.join('dist',route,'index.html'));
    assert.equal((h.match(/<h1\b/g)??[]).length,1);
@@ -305,14 +309,23 @@ check('engineering guides, translations and free worksheets',()=>{
    assert.ok(h.includes('content="index,follow"')&&h.includes('hreflang="pt-BR"')&&h.includes('hreflang="en"'),route);
    const pdf=lang==='en'?'/engenharia/en/renovation-checklist.pdf':'/engenharia/ficha-de-reforma.pdf';
    assert.ok(h.includes('href="'+pdf+'"')&&read(path.join('dist',pdf)).subarray(0,5).toString()==='%PDF-',route);
-   assert.equal((h.match(/<a\b[^>]*\bdownload\b/g)??[]).length,1,route);
+   const downloads=h.match(/<a\b[^>]*\bdownload\b[^>]*>/g)??[];
+   assert.equal(downloads.length,key==='home'?2:1,route);
+   assert.ok(downloads.every(a=>a.includes('href="'+pdf+'"')),route);
+   assert.ok(h.includes('class="caution-mark"')&&h.includes('#livros"'),route);
    assert.ok(h.includes('class="wrap safety"') && h.includes('data-share-page'),route);
    if(key!=='home'){
      assert.ok(h.includes('"@type":"BlogPosting"')&&h.includes('id="ask"'),route);
      assert.ok(h.includes('class="calculation"')&&h.includes('id="copy"'),route);
      for(const [,id] of h.matchAll(/href="#(parte-\d+|pergunta)"/g))assert.ok(h.includes('id="'+id+'"'),route);
    }else{
-     assert.ok(h.includes('/engenharia/sala-768.webp')&&h.includes('fetchpriority="high"'),route);
+     assert.ok(h.includes('id="project-view"')&&h.includes('fetchpriority="high"'),route);
+     for(const scene of ['casa','apartamento']){
+       assert.ok(h.includes('data-project="'+scene+'"')&&h.includes('data-'+scene+'="/engenharia/projeto-'+scene+'"'),route);
+       for(const variant of ['','-960'])assert.ok(existsSync('dist/engenharia/projeto-'+scene+variant+'.webp'));
+     }
+     assert.ok(h.includes('id="livros"')&&h.includes('id="indice-livro"')&&h.includes('id="indice-guia"'),route);
+     assert.ok(h.includes('href="/engenharia/amostra-o-que-ficou-de-fora.pdf"'),route);
    }
    for(const match of h.matchAll(/(?:href|src)="(\/engenharia\/[^"#]*)"/g)){
      const p=path.join('dist',match[1]);assert.ok(existsSync(p),p);

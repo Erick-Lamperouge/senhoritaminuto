@@ -50,7 +50,11 @@ export async function checkVotes(browser,origin,shots=false) {
     for(const item of votes.slice(start))assert.deepEqual(item,{data:{page:expected.key,language:path.includes('/en/')?'en':'pt',choice},ref:undefined,cookie:undefined,method:'POST'});
     assert.equal(await panel.locator('button').count(),0);await fits();
     if(expected.type==='article'&&path.startsWith('/futebolando/'))assert.equal(await p.locator('a[data-response]').count(),4);
-    if(path.startsWith('/engenharia/'))assert.equal(await p.locator('a[download]').count(),1);
+    if(path.startsWith('/engenharia/')){
+      const links=p.locator('a[download]');
+      assert.equal(await links.count(),['/engenharia/','/engenharia/en/'].includes(path)?2:1);
+      assert.ok(await links.evaluateAll(nodes=>nodes.every(a=>a.href===nodes[0].href)));
+    }
   }
   await p.close();
   assert.deepEqual(errors,[]);
