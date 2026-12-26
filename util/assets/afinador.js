@@ -4,12 +4,14 @@
   const instrument=el('instrument'),tuning=el('tuning'),strings=el('tune-strings');
   const auto=el('tune-auto'),mic=el('start'),play=el('tune-play'),settings=el('tune-a4'),volume=el('tune-volume');
   const screen=el('tune-screen'),needle=el('tune-needle'),advice=el('tune-advice'),error=el('tune-error');
+  const menu=el('tune-list');
   const Context=window.AudioContext||window.webkitAudioContext;
   const number=new Intl.NumberFormat(locale,{maximumFractionDigits:2});
   const freq=hz=>number.format(hz)+' Hz';
   const a4=()=>Number(settings.value);
   const write=(element,value)=>{if(element.textContent!==value)element.textContent=value};
-  const notesLabel=m=>T.label(m,en);
+  const notesLabel=(m,s)=>T.label(m,en,s?.flat);
+  let preset=0,reverse=false;
   let targets=[],pinned=null,active=0,lastChromatic=69;
   let listening=false,asking=false,serial=0,session=null,timer=0;
   let output=null,tone=null,quietUntil=0,lastSeen=0,recent=[];
@@ -25,16 +27,28 @@
   }
   function highlight(){
     auto.setAttribute('aria-pressed',String(pinned===null));
-    for(const [i,button] of Array.from(strings.children).entries()){
+    const m=current(),target=targets[pinned??active];
+    const matching=targets.filter(s=>s.m===m);
+    const ambiguous=matching.length>1&&pinned===null;
+    for(const button of strings.children){
+      const i=Number(button.dataset.index);
       button.setAttribute('aria-pressed',String(pinned===i));
-      button.classList.toggle('tracking',pinned===null&&active===i);
+      button.classList.toggle('tracking',pinned===null&&targets[i].m===m);
     }
-    const m=current();
-    write(el('tune-note'),notesLabel(m));
-    write(el('tune-code'),en?String(Math.floor(m/12)-1):T.code(m));
-    write(play.querySelector('span'),tone?t('Parar som','Stop tone'):t('Ouvir ','Listen to ')+notesLabel(m));
+    if(target){
+      let title=target.pair?stringLabel(target):en?'String '+target.number:target.number+'ª corda';
+      if(ambiguous)title=t('Pares ','Pairs ')+matching.map(s=>s.number).join(t(' e ',' and '));
+      if(!target.pair&&['violao','guitarra'].includes(instrument.value)&&(m===40||m===64)){
+        title+=m===64?t(' · Mi agudo',' · High E'):t(' · Mi grave',' · Low E');
+      }
+      write(el('tune-title'),title);
+    }
+    const name=notesLabel(m,target),code=T.code(m,target?.flat);
+    write(el('tune-note'),name);
+    write(el('tune-code'),en?String(Math.floor(m/12)-1):code);
+    write(play.querySelector('span'),tone?t('Parar som','Stop tone'):t('Ouvir ','Listen to ')+name);
     play.setAttribute('aria-pressed',String(!!tone));
-    play.setAttribute('aria-label',tone?t('Parar som','Stop tone'):t('Ouvir ','Listen to ')+notesLabel(m)+' · '+T.code(m)+' · '+freq(T.hz(m,a4())));
+    play.setAttribute('aria-label',tone?t('Parar som','Stop tone'):t('Ouvir ','Listen to ')+name+' · '+code+' · '+freq(T.hz(m,a4())));
   }
   function status(state,message){
     screen.dataset.state=state;
@@ -72,37 +86,89 @@
     pinned=index;
     idle();
   }
-  function loadStrings(){
-    stopTone();pinned=null;active=0;lastChromatic=69;
-    targets=T.targets(instrument.value,tuning.selectedIndex);
+  function stringTip(){
+    if(targets[0]?.pair)return t('Afine uma corda do par por vez. Se as duas tiverem a mesma nota, use o mesmo botão.',
+      'Tune each string of a pair separately. Use the same button for both when they share a pitch.');
+    const guitar=['violao','guitarra'].includes(instrument.value);
+    if(guitar)return t('A 1ª corda é a mais fina. Toque em uma corda para fixá-la.',
+      'The 1st string is the thinnest. Tap a string to lock it.');
+    if(instrument.value==='banjo')return t('A 5ª corda é a curta e aguda. Toque em uma corda para fixá-la.',
+      'The 5th string is the short, high string. Tap a string to lock it.');
+    if(instrument.value==='ukulele'&&preset===0)return t('A 4ª corda é um Sol agudo. Se a sua for grave, escolha Sol grave.',
+      'The 4th string is high G. For a low G string, choose Low G.');
+    return t('Toque no nome da corda para fixá-la.','Tap a string to lock it.');
+  }
+  function describe(s){
+    return stringLabel(s)+' · '+notesLabel(s.m,s)+' · '+T.code(s.m,s.flat)+' · '+freq(T.hz(s.m,a4()));
+  }
+  function renderStrings(){
+    const items=T.library[instrument.value],list=T.ordered(targets,reverse);
+    const pairs=!!list[0]?.pair;
+    write(el('tune-name'),items[preset][en?1:0]);
+    tuning.disabled=items.length===1;
     strings.replaceChildren();
-    const pairs=targets.some(s=>s.pair);
-    el('tune-manual').hidden=!targets.length;
-    write(el('tune-title'),pairs?t('Escolha o par','Choose a pair'):t('Escolha a corda','Choose a string'));
-    for(const [i,s] of targets.entries()){
-      const button=node('button','tune-string','');
-      button.type='button';
-      const name=stringLabel(s);
-      button.append(node('small','',name),node('strong','',notesLabel(s.m)),node('span','',T.code(s.m)));
-      button.setAttribute('aria-label',name+' · '+notesLabel(s.m)+' · '+T.code(s.m)+' · '+freq(T.hz(s.m,a4())));
+    el('tune-manual').hidden=el('tune-summary').hidden=!targets.length;
+    if(!targets.length)return;
+    const start=list[0].number,end=list.at(-1).number;
+    const order=pairs?t('Par ','Pair ')+start+' → '+end:en?'#'+start+' → #'+end:start+'ª → '+end+'ª';
+    write(el('tune-order'),order);
+    write(el('tune-sequence'),T.sequence(targets,reverse,en));
+    for(const s of list){
+      const i=targets.indexOf(s),button=node('button','tune-string','');
+      button.dataset.index=String(i);button.type='button';
+      button.classList.toggle('unison',s.pair&&!s.side);
+      button.append(node('small','',stringLabel(s)),node('strong','',notesLabel(s.m,s)),node('span','',T.code(s.m,s.flat)));
+      button.setAttribute('aria-label',describe(s));
       button.addEventListener('click',()=>choose(i));
       strings.append(button);
     }
-    strings.style.setProperty('--strings',String(targets.length>7?Math.ceil(targets.length/2):targets.length));
+    strings.style.setProperty('--strings',String(targets.length));
     strings.classList.toggle('paired',pairs);
-    write(el('tune-tip'),pairs?t('Afine uma corda do par por vez. Se as duas tiverem a mesma nota, use o mesmo botão.',
-      'Tune each string of a pair separately. Use the same button for both when they share a pitch.'):
-      t('Toque no nome da corda para fixá-la.','Tap a string to lock it.'));
-    idle();
+    write(el('tune-tip'),stringTip());
+  }
+  function loadStrings(){
+    stopTone();pinned=null;lastChromatic=69;
+    targets=T.targets(instrument.value,preset);
+    active=targets.length?targets.indexOf(T.ordered(targets,reverse)[0]):0;
+    renderStrings();idle();
   }
   function loadInstrument(){
-    const items=T.library[instrument.value];
-    tuning.replaceChildren(...items.map((item,i)=>new Option(item[en?1:0],String(i))));
-    tuning.disabled=items.length===1;
+    preset=0;
     loadStrings();
   }
+  function showTunings(){
+    const choices=el('tune-options');
+    choices.replaceChildren();
+    const order=reverse?t('Da última à primeira','Last string first'):t('Da primeira à última','First string first');
+    write(el('tune-instrument'),instrument.selectedOptions[0].textContent+' · '+order);
+    for(const [i,item] of T.library[instrument.value].entries()){
+      const list=T.targets(instrument.value,i);
+      const button=node('button','tune-option','');
+      button.type='button';
+      button.setAttribute('aria-pressed',String(i===preset));
+      button.append(node('strong','',item[en?1:0]),node('span','',T.sequence(list,reverse,en)));
+      button.addEventListener('click',()=>{
+        menu.close();
+        if(i!==preset){preset=i;loadStrings()}
+      });
+      choices.append(button);
+    }
+    menu.showModal();
+    choices.children[preset].focus({preventScroll:true});
+    choices.children[preset].scrollIntoView({block:'nearest'});
+  }
   instrument.addEventListener('change',loadInstrument);
-  tuning.addEventListener('change',loadStrings);
+  tuning.addEventListener('click',showTunings);
+  el('tune-close').addEventListener('click',()=>menu.close());
+  menu.addEventListener('click',e=>{
+    if(e.target!==menu)return;
+    const box=menu.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)menu.close();
+  });
+  el('tune-reverse').addEventListener('click',()=>{
+    reverse=!reverse;
+    renderStrings();highlight();
+  });
   auto.addEventListener('click',()=>choose(null));
 
   function micLabel(){
@@ -229,9 +295,7 @@
   }
   function calibrate(){
     stopTone();adjust();idle();
-    targets.forEach((s,i)=>{
-      strings.children[i].setAttribute('aria-label',stringLabel(s)+' · '+notesLabel(s.m)+' · '+T.code(s.m)+' · '+freq(T.hz(s.m,a4())));
-    });
+    for(const button of strings.children)button.setAttribute('aria-label',describe(targets[Number(button.dataset.index)]));
   }
   settings.addEventListener('change',calibrate);
   volume.addEventListener('input',adjust);

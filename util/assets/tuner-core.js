@@ -3,13 +3,15 @@
 const MinutoTuning=(()=>{
   const letters=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
   const solfege=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
-  const label=(m,en=false)=>(en?letters:solfege)[m%12];
-  const code=m=>letters[m%12]+(Math.floor(m/12)-1);
+  const flatLetters=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  const flatNames=['Dó','Ré♭','Ré','Mi♭','Mi','Fá','Sol♭','Sol','Lá♭','Lá','Si♭','Si'];
+  const label=(m,en=false,flat=false)=>(flat?(en?flatLetters:flatNames):(en?letters:solfege))[m%12];
+  const code=(m,flat=false)=>label(m,true,flat)+(Math.floor(m/12)-1);
   const hz=(m,a4=440)=>a4*Math.pow(2,(m-69)/12);
   const midi=(frequency,a4=440)=>69+12*Math.log2(frequency/a4);
-  const standard=['6 cordas · Padrão','6 strings · Standard','E2 A2 D3 G3 B3 E4'];
+  const standard=['Padrão · 6 cordas','Standard · 6 strings','E2 A2 D3 G3 B3 E4'];
   const dropD=['Drop D','Drop D','D2 A2 D3 G3 B3 E4'];
-  const half=['Meio tom abaixo','Half step down','D#2 G#2 C#3 F#3 A#3 D#4'];
+  const half=['Meio tom abaixo','Half step down','Eb2 Ab2 Db3 Gb3 Bb3 Eb4'];
   const seven=['7 cordas · Si','7 strings · Low B','B1 E2 A2 D3 G3 B3 E4'];
   // In bridge order, from the highest string number towards string 1.
   // Slash means one course with two physical strings, including octave pairs.
@@ -17,35 +19,45 @@ const MinutoTuning=(()=>{
     violao:[standard,dropD,half,['DADGAD','DADGAD','D2 A2 D3 G3 A3 D4'],
       ['Sol aberto','Open G','D2 G2 D3 G3 B3 D4'],['Ré aberto','Open D','D2 A2 D3 F#3 A3 D4'],
       ['7 cordas · Dó','7 strings · Low C','C2 E2 A2 D3 G3 B3 E4'],seven,
-      ['12 cordas','12 strings','E2/E3 A2/A3 D3/D4 G3/G4 B3/B3 E4/E4']],
+      ['Padrão · 12 cordas','Standard · 12 strings','E2/E3 A2/A3 D3/D4 G3/G4 B3/B3 E4/E4']],
     guitarra:[standard,dropD,half,['Drop C','Drop C','C2 G2 C3 F3 A3 D4'],seven],
-    baixo:[['4 cordas','4 strings','E1 A1 D2 G2'],['5 cordas · Si','5 strings · Low B','B0 E1 A1 D2 G2'],
+    baixo:[['Padrão · 4 cordas','Standard · 4 strings','E1 A1 D2 G2'],['5 cordas · Si','5 strings · Low B','B0 E1 A1 D2 G2'],
       ['6 cordas','6 strings','B0 E1 A1 D2 G2 C3'],['Drop D','Drop D','D1 A1 D2 G2']],
-    ukulele:[['Sol agudo','High G','G4 C4 E4 A4'],['Sol grave','Low G','G3 C4 E4 A4'],
+    ukulele:[['Padrão · Sol agudo','Standard · High G','G4 C4 E4 A4'],['Sol grave','Low G','G3 C4 E4 A4'],
       ['Barítono','Baritone','D3 G3 B3 E4']],
-    cavaquinho:[['Brasileira · Ré','Brazilian · D','D4 G4 B4 D5'],['Alternativa · Mi','Alternative · E','D4 G4 B4 E5']],
+    cavaquinho:[['Padrão · Ré','Standard · D','D4 G4 B4 D5'],['Alternativa · Mi','Alternative · E','D4 G4 B4 E5']],
     viola:[['Cebolão em Ré','Cebolão in D','A2/A3 D3/D4 F#3/F#4 A3/A3 D4/D4'],
       ['Cebolão em Mi','Cebolão in E','B2/B3 E3/E4 G#3/G#4 B3/B3 E4/E4']],
-    bandolim:[['4 pares','4 pairs','G3/G3 D4/D4 A4/A4 E5/E5']],
+    bandolim:[['Padrão · 4 pares','Standard · 4 pairs','G3/G3 D4/D4 A4/A4 E5/E5']],
     violino:[['Padrão','Standard','G3 D4 A4 E5']],
     arco:[['Padrão','Standard','C3 G3 D4 A4']],
     cello:[['Padrão','Standard','C2 G2 D3 A3']],
     acustico:[['Padrão','Standard','E1 A1 D2 G2']],
-    banjo:[['5 cordas · Sol aberto','5 strings · Open G','G4 D3 G3 B3 D4']],
+    banjo:[['Padrão · Sol aberto','Standard · Open G','G4 D3 G3 B3 D4']],
     livre:[['Todas as notas','All notes','']]
   };
+  // Read the catalog in its conventional last-to-first order, but use the
+  // physical string number as the stable identity. Never split a double course.
   function targets(name,index){
     const source=library[name][index][2];
     if(!source)return [];
-    const courses=source.split(' ');
-    return courses.flatMap((pair,i)=>{
+    return source.split(' ').reverse().flatMap((pair,i)=>{
       const pitches=pair.split('/');
       return [...new Set(pitches)].map((s,j)=>{
-        const note=letters.indexOf(s.slice(0,-1).replace('#','♯'));
-        return {m:note+12*(Number(s.at(-1))+1),number:courses.length-i,
-          pair:pitches.length===2,side:pitches[0]===pitches[1]?0:(pitches.length===2?j+1:0)};
+        const flat=s.includes('b');
+        const note=(flat?flatLetters:letters).indexOf(s.slice(0,-1).replace('#','♯').replace('b','♭'));
+        if(note<0)throw Error('Invalid pitch '+s);
+        return {m:note+12*(Number(s.at(-1))+1),flat,number:i+1,
+          pair:pitches.length===2,side:pitches.length===2&&pitches[0]!==pitches[1]?j+1:0};
       });
     });
+  }
+  // Sort courses only. The main string always precedes its octave partner.
+  function ordered(strings,reverse){
+    return reverse?[...strings].sort((a,b)=>b.number-a.number):strings;
+  }
+  function sequence(strings,reverse=false,en=false){
+    return ordered(strings,reverse).filter(s=>s.side!==2).map(s=>label(s.m,en,s.flat)).join('–');
   }
   function match(frequency,strings,pinned,a4=440){
     const heard=midi(frequency,a4);
@@ -130,5 +142,5 @@ const MinutoTuning=(()=>{
     }
     return {frameSize,measure};
   }
-  return {library,targets,label,code,hz,midi,match,detector};
+  return {library,targets,ordered,sequence,label,code,hz,midi,match,detector};
 })();

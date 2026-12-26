@@ -38,8 +38,25 @@ def panel(t):
     sound = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>'
     body = f'''<div class="tune-pickers">
       <label>{t("Instrumento","Instrument")}<select id="instrument">{options}</select></label>
-      <label>{t("Afinação","Tuning")}<select id="tuning"></select></label>
+      <div class="tune-choice">
+        <span id="tune-field">{t("Afinação","Tuning")}</span>
+        <button type="button" id="tuning" aria-labelledby="tune-field tune-name" aria-haspopup="dialog" aria-controls="tune-list"><span id="tune-name"></span></button>
+      </div>
     </div>
+    <div class="tune-summary" id="tune-summary">
+      <span id="tune-order"></span><strong id="tune-sequence"></strong>
+      <button type="button" id="tune-reverse" aria-describedby="tune-order">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-4-4M20 17H4l4 4"/></svg>
+        {t("Inverter","Reverse")}
+      </button>
+    </div>
+    <dialog id="tune-list" aria-labelledby="tune-list-title" aria-describedby="tune-instrument">
+      <div class="tune-list-head">
+        <div><small id="tune-instrument"></small><h2 id="tune-list-title">{t("Escolha a afinação","Choose tuning")}</h2></div>
+        <button type="button" id="tune-close" aria-label="{t('Fechar','Close')}">×</button>
+      </div>
+      <div id="tune-options"></div>
+    </dialog>
     <div id="tune-screen" data-state="idle">
       <div class="tune-meter">
         {meter()}
@@ -77,8 +94,10 @@ def panel(t):
     </details>'''
     guide = (
         t('Como afinar o violão pelo celular','How to tune a guitar on your phone'),
-        t('Escolha Violão e mantenha 6 cordas · Padrão. Da corda mais grossa para a mais fina, as notas são Mi, Lá, Ré, Sol, Si e Mi (E2, A2, D3, G3, B3 e E4). A primeira e a última têm o mesmo nome, mas alturas diferentes.',
-          'Choose Acoustic guitar and keep 6 strings · Standard. From thickest to thinnest the open strings are E2, A2, D3, G3, B3 and E4. The two E strings are two octaves apart.'),
+        t('Escolha Violão e, em Afinação, toque em Padrão · 6 cordas. Da 1ª corda (a mais fina) à 6ª (a mais grossa), a sequência é Mi–Si–Sol–Ré–Lá–Mi. O primeiro Mi é agudo (E4) e o último é grave (E2).',
+          'Choose Acoustic guitar, then Standard · 6 strings. From the 1st string (thinnest) to the 6th (thickest), the notes are E–B–G–D–A–E. The first E is high (E4) and the last E is low (E2).'),
+        t('Prefere começar pela corda grossa? Toque em Inverter para ver Mi–Lá–Ré–Sol–Si–Mi. Só muda a ordem na tela. A afinação e os números das cordas continuam iguais.',
+          'Prefer to start on the thickest string? Tap Reverse to see E–A–D–G–B–E. Only the display order changes. The tuning and string numbers stay the same.'),
         t('Toque em Ativar microfone e permita o acesso. Em um lugar silencioso, toque uma corda solta por vez e abafe as outras. Espere o som estabilizar. No modo automático o afinador sugere a corda mais próxima.',
           'Tap Start microphone and allow access. In a quiet place, play one open string at a time and mute the others. Let the sound settle. Auto mode suggests the nearest string.'),
         t('Se a corda estiver bem desafinada, toque no nome dela para fixar o alvo. Confira a corda e a oitava antes de mexer na tarraxa. Faça ajustes pequenos, sem forçar, até o ponteiro chegar ao centro. Se a corda já estiver muito esticada, pare e confira a afinação escolhida.',
