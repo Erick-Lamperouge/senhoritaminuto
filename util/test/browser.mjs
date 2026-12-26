@@ -10,8 +10,8 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  const pdf=await PDFLib.PDFDocument.create();
  pdf.addPage().drawText('Serviço e viagem');pdf.addPage().drawText('Página dois');
  const buf=Buffer.from(await pdf.save()),sample={name:'teste.pdf',mimeType:'application/pdf',buffer:buf};
- const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','bingo/','converter-word-em-pdf/','juntar-pdf/','comprimir-pdf/','apoie/'];
- const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/bingo/','en/word-to-pdf/','en/merge-pdf/','en/compress-pdf/','en/support/'];
+ const pt=['','viagem/','converter/','precos/','energia/','conta/','calculadora-de-idade/','calculadora-de-datas/','gerador-de-qr-code/','calculadora-de-porcentagem/','contador-de-palavras/','relogio/','converter-video-e-audio/','calculadora/','redimensionar-imagem/','sorteador/','converter-unidades/','remover-fundo/','editar-pdf/','heic-para-jpg/','organizar-pdf/','editor-de-fotos/','imagem-para-texto/','bingo/','converter-word-em-pdf/','juntar-pdf/','comprimir-pdf/','converter-pdf-em-word/','jpg-em-pdf/','pdf-em-jpg/','comprimir-imagem/','apoie/'];
+ const en=['en/','en/trip/','en/convert/','en/prices/','en/energy/','en/split/','en/age-calculator/','en/date-calculator/','en/qr-code-generator/','en/percentage-calculator/','en/word-counter/','en/clock/','en/video-to-mp3/','en/calculator/','en/image-resizer/','en/random-number-generator/','en/unit-converter/','en/remove-background/','en/edit-pdf/','en/heic-to-jpg/','en/organize-pdf/','en/photo-editor/','en/image-to-text/','en/bingo/','en/word-to-pdf/','en/merge-pdf/','en/compress-pdf/','en/pdf-to-word/','en/jpg-to-pdf/','en/pdf-to-jpg/','en/compress-image/','en/support/'];
  const supportIndex=pt.length-1;
  const errors=[],third=[],blocked=[];
  const p=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
@@ -45,9 +45,9 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    assert.equal(await p.locator('#trena-mascot').getAttribute('data-motion-preference'),'reduce');
    await shot('portal');
    await p.click('[data-filter="pdf"]');
-   assert.equal(await p.locator('.tool-shelf a:visible').count(),7);
+   assert.equal(await p.locator('.tool-shelf a:visible').count(),10);
    await p.click('[data-filter="images"]');
-   assert.equal(await p.locator('.tool-shelf a:visible').count(),5);
+   assert.equal(await p.locator('.tool-shelf a:visible').count(),8);
    await p.click('[data-filter="time"]');
    assert.equal(await p.locator('.tool-shelf a:visible').count(),3);
    assert.ok(await p.isVisible('a[href="/util/relogio/"]'));
@@ -58,7 +58,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
      await p.fill('#tool-filter',query);assert.equal(await p.locator('.tool-shelf a:visible').getAttribute('href'),'/util/'+pt[i]);
    }
    await p.fill('#tool-filter','pdf');
-   for(const path of ['converter','converter-word-em-pdf','juntar-pdf','comprimir-pdf','editar-pdf','organizar-pdf','imagem-para-texto'])assert.ok(await p.isVisible('.tool-shelf a[href="/util/'+path+'/"]'));
+   for(const path of ['converter','converter-word-em-pdf','juntar-pdf','comprimir-pdf','converter-pdf-em-word','jpg-em-pdf','pdf-em-jpg','editar-pdf','organizar-pdf','imagem-para-texto'])assert.ok(await p.isVisible('.tool-shelf a[href="/util/'+path+'/"]'));
    await p.click('#languageTrigger');await p.click('[data-language="en"]');await p.waitForURL('**/util/en/');
    assert.equal(await p.getAttribute('.tool-shelf a:first-child','href'),'/util/en/trip/');
    await p.setViewportSize({width:320,height:660});
@@ -663,5 +663,5 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
  await checkPdfTasks(p,origin,docx,before);
  assert.deepEqual(errors,[]);assert.deepEqual(third,[]);assert.deepEqual(blocked,[]);
- await p.close();console.log('PASS Minuto Util | 56 pages | 3 widths | local downloads | no upload, ads or remote lookups');
+ await p.close();console.log('PASS Minuto Util | 64 pages | 3 widths | local downloads | no upload, ads or remote lookups');
 }

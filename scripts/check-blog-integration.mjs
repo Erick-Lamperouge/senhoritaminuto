@@ -244,7 +244,7 @@ check('direct PDF tasks in Portuguese and English have independent tools and rec
  const entries=JSON.parse(text('util/catalog.json'));
  const map=text('dist/util/sitemap.xml');
  const titles=new Set(),descriptions=new Set();
- for(const key of ['wordpdf','juntarpdf','comprimirpdf']){
+ for(const key of ['wordpdf','juntarpdf','comprimirpdf','pdfword','jpgpdf','pdfjpg','comprimirimagem']){
    const pt='/util/'+entries[key]['pt-BR'].slug+'/',en='/util/en/'+entries[key].en.slug+'/';
    for(const [route,lang,other,base] of [[pt,'pt-BR',en,'/util/converter/'],[en,'en',pt,'/util/en/convert/']]){
      const h=text('dist'+route+'index.html');
@@ -264,11 +264,11 @@ check('direct PDF tasks in Portuguese and English have independent tools and rec
      titles.add(ld.name);descriptions.add(ld.description);
    }
  }
- assert.equal(titles.size,6);assert.equal(descriptions.size,6);
+ assert.equal(titles.size,14);assert.equal(descriptions.size,14);
 });
-check('twenty-six utilities share a complete public index and local scripts',()=>{
+check('thirty utilities share a complete public index and local scripts',()=>{
  const tools=Object.entries(JSON.parse(text('util/catalog.json')));
- assert.equal(tools.length,26);
+ assert.equal(tools.length,30);
  const map=text('dist/util/sitemap.xml');
  for(const [lang,prefix] of [['pt-BR','/util/'],['en','/util/en/']]){
    const home=text('dist'+prefix+'index.html');
