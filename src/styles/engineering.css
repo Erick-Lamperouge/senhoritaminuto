@@ -54,6 +54,7 @@ h3 { font-size:clamp(1.42rem,1.86vw,2rem); line-height:1.18; letter-spacing:-.03
 .hero-image { position:absolute; inset:0; z-index:-1 }
 .hero-image img { width:100%; height:100%; object-fit:cover; object-position:69% 52% }
 .hero-image img:not([src]) { display:none }
+.hero-image .outgoing { position:absolute; inset:0; pointer-events:none }
 .hero-image:after {
  content:""; position:absolute; inset:0; pointer-events:none;
  background:linear-gradient(90deg,#031c4144 8%,#031c4196 36%,#031c4100 51%);
@@ -76,6 +77,8 @@ h3 { font-size:clamp(1.42rem,1.86vw,2rem); line-height:1.18; letter-spacing:-.03
 }
 .switch-scene button:hover { background:#ffffff21 }
 .switch-scene button[aria-pressed=true] { background:white; color:#113774 }
+.switch-scene .scene-playback { width:44px; padding:0; margin-left:2px }
+.scene-playback[data-paused=false] .play,.scene-playback[data-paused=true] .pause { display:none }
 .hero :focus-visible,.sheet :focus-visible { outline-color:#fff; box-shadow:0 0 0 3px #092348 }
 
 /* Folded paper, shared by the main actions, sample and downloads. */

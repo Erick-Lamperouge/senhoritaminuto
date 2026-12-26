@@ -15,6 +15,43 @@ try{
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:process.env.CHROMIUM_PATH?['--no-sandbox']:[]});mkdirSync('review-shots',{recursive:true});
  await checkVotes(browser,origin);
  await checkAudience(browser);
+ for(const [route,width] of [['/engenharia/',390],['/engenharia/en/',1440]]){
+  const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'no-preference'});
+  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  await page.clock.install({time:new Date('2026-12-26T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  await page.goto(origin+route);
+  const checkScene=async name=>{
+   assert.equal(await page.locator('[data-project][aria-pressed=true]').getAttribute('data-project'),name);
+   const src=await page.locator('#project-view').evaluate(async img=>{await img.decode();return img.currentSrc});
+   assert.ok(src.includes('/projeto-'+name),src);
+  };
+  await checkScene('casa');
+  for(const [delay,before,after] of [[5000,'casa','apartamento'],[5000,'apartamento','casa'],[15000,'casa','apartamento']]){
+   await page.clock.runFor(delay-1);
+   await checkScene(before);
+   await page.clock.runFor(1);
+   await checkScene(after);
+  }
+  await page.locator('[data-project="casa"]').click();
+  await page.clock.runFor(14999);
+  await checkScene('casa');
+  await page.locator('.scene-playback').click();
+  await page.clock.runFor(31000);
+  await checkScene('casa');
+  await page.locator('[data-project="apartamento"]').press('Enter');
+  await checkScene('apartamento');
+  await page.locator('.scene-playback').press('Space');
+  await page.clock.runFor(15000);
+  await checkScene('casa');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
+  await checkScene('apartamento');
+  await page.clock.runFor(31000);
+  await checkScene('apartamento');
+  await page.close();
+ }
+ console.log('PASS Engineering backgrounds | first cycle, repeat, manual choice, pause and reduced motion');
  // Exercise one page across all local periods. Each capture uses the production background.
  for(const [width,height] of [[1440,800],[390,844],[820,900],[320,800]]){
   const mobile=width<=720, suffix=mobile?'-celular':'';
@@ -147,7 +184,10 @@ try{
   assert.equal(await p.locator('[data-selector-detail="2"] a').count(),0);
   assert.equal(await p.locator('[data-selector-detail="3"] a').getAttribute('href'),'/engenharia/');
   await p.locator('#selector-prev').click();
-  assert.equal(await p.locator('[data-selector-index="0"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('[data-selector-index="0"]').getAttribute('data-slot'),'front');
+  assert.equal(await p.locator('#selector-stage a[href]').count(),3);
+  assert.equal(await p.locator('#selector-stage a[aria-pressed]').count(),0);
+  assert.equal(await p.locator('#selector-stage button[data-selector-index="2"]').count(),1);
   await p.locator('#selector-stage').focus();await p.keyboard.press('ArrowLeft');
   assert.equal(await p.locator('[data-selector-index="3"]').getAttribute('data-slot'),'front');
   await p.keyboard.press('Home');
@@ -168,9 +208,17 @@ try{
   await p.locator('#blog-search').fill('');
   await p.locator('#languageTrigger').click();await p.locator('[data-language="en"]').click();assert.equal(await p.locator('html').getAttribute('lang'),'en');
   assert.equal(await p.locator('h1').textContent(),'Blog Network');assert.equal(await p.locator('#selector-heading').textContent(),'Choose a universe');
+  for(const id of ['engenharia','futebolando','orif']){
+    assert.equal(await p.locator('#selector-stage a[href="/'+id+'/en/"]').count(),1);
+  }
   await p.locator('#languageTrigger').click();await p.locator('[data-language="pt"]').click();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catalog overflow');
   await p.screenshot({path:'review-shots/catalog-'+name+'.png',fullPage:true,animations:'disabled'});
+  for(const id of ['engenharia','futebolando','orif']){
+    await p.locator('#selector-stage a[href="/'+id+'/"] .selector-emblem').click();
+    await p.waitForURL(origin+'/'+id+'/');
+    await p.goBack();
+  }
   await p.locator('.catalog-card a[href="/futebolando/"]').click();await p.waitForURL('**/futebolando/');assert.equal(await p.locator('[data-article-id]:visible').count(),inventory.pages.filter(p=>p.kind==='article'&&p.locale==='pt-BR').length);
   assert.equal(await p.locator('#archive-character,#mascotButton').count(),0);
   await p.locator('.street-scene').evaluate(el=>el.decode());

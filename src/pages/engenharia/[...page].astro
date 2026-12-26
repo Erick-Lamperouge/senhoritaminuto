@@ -148,25 +148,93 @@ const example=examples[key];
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V3h14v18M9 7h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1m-4 6v-3h2v3"/></svg>
       {t('Apartamento','Apartment')}
      </button>
+     <button type="button" class="scene-playback"
+       data-pause={t('Pausar troca de fundos','Pause background rotation')}
+       data-play={t('Iniciar troca de fundos','Start background rotation')}>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+       <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+       <path class="play" d="M6 3v18l15-9z"/>
+      </svg>
+     </button>
     </div>
    </div>
    <script is:inline>
    (() => {
     const image = document.getElementById('project-view');
     const menu = document.querySelector('.switch-scene');
-    const choices = menu.querySelectorAll('button');
+    const choices = menu.querySelectorAll('[data-project]');
+    const playback = menu.querySelector('.scene-playback');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const key = 'engenharia.proximoFundo';
+    let current, timer, previous, lastLoaded;
+    let quickTurns = choices.length;
+    let paused = reduced.matches;
+    let inView = true;
+    function schedule() {
+     clearTimeout(timer);
+     if (paused || document.hidden || !inView || !image.complete || !image.naturalWidth) return;
+     timer = setTimeout(() => {
+      if (quickTurns > 0) quickTurns--;
+      show(current === 'casa' ? 'apartamento' : 'casa');
+     }, quickTurns > 0 ? 5000 : 15000);
+    }
     function show(project) {
+     clearTimeout(timer);
+     if (project === current) return schedule();
+     // Keep the last picture visible until the next responsive image loads.
+     if (!reduced.matches && image.complete && image.naturalWidth) {
+      previous?.remove();
+      previous = image.cloneNode(false);
+      previous.removeAttribute('id');
+      previous.className = 'outgoing';
+      image.after(previous);
+     }
+     current = project;
      const url = image.dataset[project];
      image.srcset = url+'-960.webp 960w, '+url+'.webp 1983w';
      image.src = url+'.webp';
      choices.forEach(el=>el.setAttribute('aria-pressed', String(el.dataset.project===project)));
      try { sessionStorage.setItem(key, project==='casa'?'apartamento':'casa'); } catch {}
     }
+    image.addEventListener('load', () => {
+     lastLoaded = current;
+     const old = previous;
+     previous = null;
+     if (old) {
+      if (reduced.matches || !old.animate) old.remove();
+      else old.animate([{opacity:1},{opacity:0}], {duration:480, easing:'ease-in-out',fill:'forwards'}).onfinish = () => old.remove();
+     }
+     schedule();
+    });
+    image.addEventListener('error', () => {
+     setPaused(true);
+     if (lastLoaded && current !== lastLoaded) show(lastLoaded);
+    });
+    function setPaused(value) {
+     paused = value;
+     playback.dataset.paused = String(paused);
+     playback.title = paused ? playback.dataset.play : playback.dataset.pause;
+     playback.setAttribute('aria-label', playback.title);
+     schedule();
+    }
     let first = 'casa';
     try { if (sessionStorage.getItem(key)==='apartamento') first='apartamento'; } catch {}
     show(first);
-    choices.forEach(el=>el.addEventListener('click',()=>show(el.dataset.project)));
+    choices.forEach(el=>el.addEventListener('click',()=>{
+     quickTurns = 0;
+     show(el.dataset.project);
+    }));
+    playback.addEventListener('click',()=>setPaused(!paused));
+    reduced.addEventListener('change',event=>{ if (event.matches) setPaused(true); });
+    document.addEventListener('visibilitychange',schedule);
+    if ('IntersectionObserver' in window) {
+     new IntersectionObserver(([entry])=>{
+      if (inView === entry.isIntersecting) return;
+      inView = entry.isIntersecting;
+      schedule();
+     }).observe(image.parentElement);
+    }
+    setPaused(paused);
     menu.hidden = false;
    })();
    </script>
