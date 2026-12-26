@@ -60,7 +60,7 @@ export function integrate(output='dist',endpoint=config.endpoint){
         'Voting sends your selection, page identifier and language. Vercel and Neon may retain technical access logs.')+'</p>');
     }
     // Preserve article-specific FB1 mail links and the original subject lines.
-    if(type==='article'){
+    if(type==='article'&&tone==='futebolando'){
       const old=html.match(/<section class="reader" data-feedback="[^"]+"[^>]*>[\s\S]*?<\/section>/)?.[0];
       assert.ok(old,route);
       if(active) html=html.replace(old,()=>slot+'<details class="sm-vote-mail"><summary>'+t('Escrever para a redação por assunto','Email the editors by topic')+'</summary>'+old+'</details>');

@@ -4,7 +4,7 @@ import {buildTargets} from '../feedback/targets.mjs';
 export async function checkVotes(browser,origin,shots=false) {
   const targets=buildTargets();
   const samples=['/','/projetos/fernando/','/util/','/util/converter/','/util/en/image-to-text/',
-    '/orif/','/orif/en/about/','/futebolando/','/futebolando/en/articles/ball-in-play/'];
+    '/engenharia/','/engenharia/en/compare-renovation-quotes/','/orif/','/orif/en/about/','/futebolando/','/futebolando/en/articles/ball-in-play/'];
   const p=await browser.newPage({reducedMotion:'reduce'});
   const votes=[],errors=[];
   let result=204;
@@ -49,7 +49,8 @@ export async function checkVotes(browser,origin,shots=false) {
     assert.equal(votes.length,start+2);
     for(const item of votes.slice(start))assert.deepEqual(item,{data:{page:expected.key,language:path.includes('/en/')?'en':'pt',choice},ref:undefined,cookie:undefined,method:'POST'});
     assert.equal(await panel.locator('button').count(),0);await fits();
-    if(expected.type==='article')assert.equal(await p.locator('a[data-response]').count(),4);
+    if(expected.type==='article'&&path.startsWith('/futebolando/'))assert.equal(await p.locator('a[data-response]').count(),4);
+    if(path.startsWith('/engenharia/'))assert.equal(await p.locator('a[download]').count(),1);
   }
   await p.close();
   assert.deepEqual(errors,[]);

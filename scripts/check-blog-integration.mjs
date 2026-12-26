@@ -1,3 +1,4 @@
+import {engineeringPages} from '../src/config/engineering.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import path from 'node:path';
@@ -29,6 +30,9 @@ check('portal source protection',()=>{
    'feedback/README.md','test/feedback.test.mjs','scripts/test-feedback.mjs'])allow.add(file);
  allow.add('src/config/portal-seo.mjs');
  allow.add('public/robots.txt');
+ for(const file of ['src/pages/engenharia/[...page].astro','src/config/engineering.mjs','src/config/engineering-guides.mjs',
+  'src/styles/engineering.css','public/engenharia/planta.svg','public/engenharia/ficha-de-reforma.pdf',
+  'public/engenharia/en/renovation-checklist.pdf','test/engineering.test.mjs'])allow.add(file);
  for(const file of ['util/pdf_tasks.py','util/assets/pdf-tasks.js','util/test/pdf-tasks.mjs'])allow.add(file);
  for(const file of ['util/tuner.py','util/assets/afinador.js','util/assets/tuner-core.js','util/assets/afinador.css','util/test/tuner.mjs','test/tuner.test.mjs'])allow.add(file);
  for(const file of ['feedback/audience.mjs','feedback/audience.sql','public/audiencia.js',
@@ -182,7 +186,7 @@ check('one local clock per portal page and distinct product identities',()=>{
    assert.equal((html.match(/<script\b[^>]*\bdata-sm-clock\b/g)||[]).length,1,file);
    assert.ok(html.includes('data-sm-space="'+(file==='dist/index.html'?'home':'portal')+'"'),file);
  }
- for(const file of ['dist/futebolando','dist/orif','dist/util'].flatMap(walk).filter(f=>f.endsWith('.html')&&!portalPages.includes(f))){
+ for(const file of ['dist/futebolando','dist/orif','dist/util','dist/engenharia'].flatMap(walk).filter(f=>f.endsWith('.html')&&!portalPages.includes(f))){
    const html=text(file);
    assert.doesNotMatch(html,/data-sm-(?:space|clock)|id="mascotButton"/,file);
    if(file.startsWith('dist/futebolando/')){
@@ -230,7 +234,7 @@ check('scoped feedback, email and minimal network permissions',()=>{
  }
 });
 check('share links and scoped instructions',()=>{
- for(const file of ['dist/index.html',...['dist/orif','dist/util','dist/futebolando'].flatMap(walk).filter(p=>p.endsWith('.html'))]){
+ for(const file of ['dist/index.html',...['dist/orif','dist/util','dist/futebolando','dist/engenharia'].flatMap(walk).filter(p=>p.endsWith('.html'))]){
    const html=text(file);
    assert.equal((html.match(/data-share-page\b/g)||[]).length,1,file);
    assert.equal((html.match(/src="\/compartilhar\.js"/g)||[]).length,1,file);
@@ -286,7 +290,22 @@ check('thirty-one utilities share a complete public index and local scripts',()=
  for(const item of ['mediabunny.mjs','mp3.mjs','media-licenses.txt','studio-licenses.txt','u2netp.onnx','ort-wasm-simd-threaded.wasm','heic-to.min.js','tesseract.min.js','eng.traineddata.gz','por.traineddata.gz'])assert.ok(existsSync('dist/util/lib/'+item));
 });
 check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html');assert.ok(h.includes('id="jack-character"')&&h.includes('id="mascotButton"')&&h.includes('data-mascot-species="alligator"'));assert.ok(!h.includes('id="archive-character"'));assert.ok(!h.includes('data-mascot-motion')&&!h.includes('project-scene-controls'));assert.ok(h.includes('jack-crutch')&&h.includes('jack-ball')&&h.includes('jack-cap')&&h.includes('project-speech'));});
-check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&!c.includes('href="/engenharia/"'));});
+check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&c.includes('href="/engenharia/"')&&c.includes('href="/engenharia/en/"'));});
+check('engineering guides, translations and free worksheets',()=>{
+ for(const {path:route,other,lang,key} of engineeringPages){
+   const h=text(path.join('dist',route,'index.html'));
+   assert.equal((h.match(/<h1\b/g)??[]).length,1);
+   assert.ok(h.includes('data-engineering="'+key+'"') && h.includes('href="'+other+'"'),route);
+   assert.ok(h.includes('rel="canonical" href="https://senhoritaminuto.com.br'+route+'"'),route);
+   assert.ok(h.includes('content="index,follow"')&&h.includes('hreflang="pt-BR"')&&h.includes('hreflang="en"'),route);
+   const pdf=lang==='en'?'/engenharia/en/renovation-checklist.pdf':'/engenharia/ficha-de-reforma.pdf';
+   assert.ok(h.includes('href="'+pdf+'"')&&read(path.join('dist',pdf)).subarray(0,5).toString()==='%PDF-',route);
+   if(key!=='home')assert.ok(h.includes('"@type":"BlogPosting"')&&h.includes('id="ask"'),route);
+   for(const match of h.matchAll(/(?:href|src)="(\/engenharia\/[^"#]*)"/g)){
+     const p=path.join('dist',match[1]);assert.ok(existsSync(p),p);
+   }
+ }
+});
 check('domain and original public assets',()=>{
  for(const f of walk('public')){
   const rel=path.relative('public',f);

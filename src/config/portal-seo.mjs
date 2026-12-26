@@ -1,3 +1,4 @@
+import {engineeringPages} from './engineering.mjs';
 import orif from '../../orif/resenhas.json' with {type:'json'};
 import {editions,prepare,home,pathFor,forLanguage} from '../../orif/editorial.mjs';
 
@@ -24,7 +25,7 @@ export function orifPaths(data=orif) {
 }
 
 export function portalSitemap() {
-  const entries = [...PORTAL_PATHS, ...orifPaths()].map(route => '  <url><loc>' + SITE_ORIGIN + route + '</loc></url>');
+  const entries = [...PORTAL_PATHS, ...orifPaths(), ...engineeringPages.map(page=>page.path)].map(route => '  <url><loc>' + SITE_ORIGIN + route + '</loc></url>');
   return ['<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries,
     '</urlset>', ''].join('\n');

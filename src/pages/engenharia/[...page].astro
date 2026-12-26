@@ -1,0 +1,123 @@
+---
+import {engineeringPages,engineeringPath,guides} from '../../config/engineering.mjs';
+import {copy} from '../../config/engineering-guides.mjs';
+import {SITE_ORIGIN} from '../../config/portal-seo.mjs';
+import profile from '../../../.blog-core-source/v2/config/futebolando-trust.json';
+import ads from '../../../config/advertising-readiness.json';
+import '../../styles/engineering.css';
+export function getStaticPaths(){
+  return engineeringPages.map(row=>({params:{page:row.path.slice('/engenharia/'.length,-1)||undefined},props:row}));
+}
+const {key,lang,path,other}=Astro.props;
+const en=lang==='en', code=en?'en':'pt-BR', isHome=key==='home';
+const t=<T,>(pt:T,english:T)=>en?english:pt;
+const brand=t('Engenharia','Engineering'), base=engineeringPath(guides[0],lang);
+const catalog=copy[lang], page=catalog[key], title=page.title+' | Senhorita Minuto';
+const canonical=SITE_ORIGIN+path, desc=isHome?page.desc:page.short;
+const articles=guides.slice(1).map((guide,i)=>({...catalog[guide.key],id:guide.key,url:engineeringPath(guide,lang),index:'0'+(i+1)}));
+const pdf=base+(en?'renovation-checklist.pdf':'ficha-de-reforma.pdf');
+const schema={'@context':'https://schema.org','@type':isHome?'CollectionPage':'BlogPosting',
+  headline:page.title,description:desc,inLanguage:code,url:canonical,mainEntityOfPage:canonical,
+  publisher:{'@type':'Organization',name:'Senhorita Minuto',url:SITE_ORIGIN+'/'},
+  ...(isHome?{hasPart:articles.map(row=>({'@type':'BlogPosting',url:SITE_ORIGIN+row.url,headline:row.title}))}:
+    {author:{'@type':'Organization',name:'Senhorita Minuto · '+brand,url:SITE_ORIGIN+base},datePublished:'2026-12-26'})};
+const anchors=t(['Guias','Ficha gratuita','Sobre'],['Guides','Free worksheet','About']);
+const fragment=isHome?'':base;
+---
+<!doctype html>
+<html lang={code}>
+<head>
+ <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <title>{title}</title>
+ <meta name="description" content={desc}/><meta name="robots" content="index,follow"/>
+ <meta name="google-adsense-account" content={'ca-'+ads.publisher}/>
+ <link rel="canonical" href={canonical}/>
+ <link rel="alternate" hreflang="pt-BR" href={SITE_ORIGIN+(en?other:path)}/>
+ <link rel="alternate" hreflang="en" href={SITE_ORIGIN+(en?path:other)}/>
+ <link rel="alternate" hreflang="x-default" href={SITE_ORIGIN+(en?other:path)}/>
+ <meta property="og:title" content={title}/><meta property="og:description" content={desc}/>
+ <meta property="og:url" content={canonical}/><meta property="og:type" content={isHome?'website':'article'}/>
+ <meta property="og:site_name" content="Senhorita Minuto"/>
+ <meta name="theme-color" content="#123c3b"/>
+ <meta name="referrer" content="strict-origin-when-cross-origin"/>
+ <link rel="stylesheet" href="/compartilhar.css"/>
+ <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
+ <script is:inline defer src="/compartilhar.js"></script>
+</head>
+<body data-engineering={key} data-publication-mode="published">
+ <a class="skip" href="#main">{t('Pular para o conteúdo','Skip to content')}</a>
+ <header class="wrap">
+   <div class="top"><a href="/projetos/blogs/">← {t('Rede de blogs','Blog network')}</a><a href="/">Senhorita Minuto</a></div>
+   <div class="mast">
+    <a class="wordmark" href={base}><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 32V12L18 3l16 9v20H2zm8 0V17h16v15M2 23h8"/><path d="M17 32v-9h9" stroke="#b44120"/></svg>{brand}</a>
+    <nav aria-label={t('Navegação','Navigation')}>
+      <a href={fragment+'#guias'}>{anchors[0]}</a><a href="#ficha">{anchors[1]}</a><a href="#sobre">{anchors[2]}</a>
+    </nav>
+    <a href={other} class="language" lang={en?'pt-BR':'en'} hreflang={en?'pt-BR':'en'} aria-label={en?'Ler em português':'Read in English'}>{en?'PT':'EN'} ↗︎</a>
+   </div>
+ </header>
+ <main id="main" class="wrap">
+ {isHome?<section class="hero">
+  <div class="headline">
+    <p class="label">{t('Caderno 01   /   Reforma','Field guide 01   /   Renovation')}</p>
+    <h1>{t('O que entra no preço da sua ','What goes into a ')}<em>{t('reforma?','renovation quote?')}</em></h1>
+    <p>{t('Duas equipes mediram a mesma sala. Uma incluiu a retirada do piso. A outra espera encontrar o chão pronto. Saiba o que perguntar antes de escolher.','Two teams measured the same room. One will remove the old floor. The other expects a prepared surface. Find out what to ask before choosing.')}</p>
+    <div class="actions"><a class="solid" href={articles[0].url}>{t('Comparar orçamentos','Compare quotes')} <span>→</span></a><a class="inline" href="#ficha">{t('Baixar a ficha','Get the worksheet')} ↓</a></div>
+  </div>
+  <figure><img alt={t('Planta ilustrativa de uma sala de 8 por 5 metros com área de 40 metros quadrados.','Illustration of a living room measuring 8 by 5 metres with a floor area of 40 square metres.')} src="/engenharia/planta.svg" width="620" height="460" fetchpriority="high"/>
+   <figcaption><span>{t('Sala de estar e jantar','Living and dining room')}</span><span>{t('Ilustração sem escala','Not to scale')}</span></figcaption></figure>
+ </section>:<article class="read">
+   <a class="inline" href={base+'#guias'}>← {t('Todos os guias','All guides')}</a>
+   <p class="label">{page.topic} &nbsp; / &nbsp; <time datetime="2026-12-26">{t('26 dez 2026','26 Dec 2026')}</time></p>
+   <h1>{page.title}</h1><p class="stand">{page.lead}</p>
+   {page.parts.map(([heading,...text])=><section><h2>{heading}</h2>{text.map(line=><p>{line}</p>)}</section>)}
+   <aside class="message"><h2>{t('Uma pergunta para enviar','A question to send')}</h2>
+    <p id="ask">{page.ask}</p><button hidden id="copy" type="button">{t('Copiar mensagem','Copy message')}</button>
+    <span id="copied" role="status"></span>
+   </aside>
+   <p class="byline">{t('Redação','Editorial team')} · Senhorita Minuto / {brand}</p>
+ </article>}
+ <section id="guias" aria-labelledby="guide-title" class="guides">
+   <div class="section-head"><h2 id="guide-title">{isHome?t('Guias de obra','Renovation guides'):t('Continue a leitura','Keep reading')}</h2><span class="rule"></span></div>
+   <div class:list={['columns',{'two':!isHome}]}>
+   {articles.filter(item=>item.id!==key).map(item=><a class="story" href={item.url}>
+     <p class="label">{item.index} &nbsp; / &nbsp; {item.topic}<span aria-hidden="true">↗︎</span></p><h3>{item.title}</h3><p>{item.short}</p>
+   </a>)}
+   </div>
+ </section>
+ <section id="ficha" class="sheet">
+   <div><p class="label">{t('Material gratuito  /  PDF preenchível','Free download  /  Fillable PDF')}</p>
+   <h2>{t('Leve esta ficha à visita.','Take this sheet to the site.')}</h2>
+   <p>{t('Anote as respostas de duas equipes, confira o que ficou sem preço e combine as próximas datas. Preencha no leitor de PDF ou imprima em duas folhas A4.','Record replies from two teams, spot missing prices and agree on the next dates. Fill it in with a PDF reader or print two A4 pages.')}</p></div>
+   <a download href={pdf}>{t('Baixar ficha gratuita','Download worksheet')} <span aria-hidden="true">↓</span></a>
+ </section>
+ <section id="sobre" class="about">
+   <div><h2>{t('Sobre o caderno','About these guides')}</h2>
+   <p>{t('Engenharia é uma publicação da Senhorita Minuto para quem está planejando ou acompanhando uma obra. Os exemplos usam valores fictícios. Decisões de projeto e segurança exigem a avaliação de um profissional habilitado.','Engineering is a Senhorita Minuto publication for people planning or managing a renovation. Prices are fictional and in Brazilian reais. Design and safety decisions require a qualified professional.')}</p></div>
+   <div data-share-page></div>
+ </section>
+ </main>
+ <footer><div class="wrap"><a href="/">Senhorita Minuto</a>
+  <a href={'mailto:'+profile.operator.contactEmail+'?subject=Engenharia'}>{t('Contato e correções','Contact and corrections')}</a>
+  <a href="/privacidade/#audiencia">{t('Privacidade e contagem de acessos','Privacy and page counts')}</a></div></footer>
+ <script>
+ const button=document.querySelector<HTMLButtonElement>('#copy');
+ const question=document.querySelector('#ask');
+ const notice=document.querySelector('#copied');
+ if(button && question && notice){
+   const en=document.documentElement.lang==='en';
+   button.hidden=false;
+   button.addEventListener('click',async()=>{
+     try{
+       await navigator.clipboard.writeText(question.textContent??'');
+       notice.textContent=en?'Copied.':'Mensagem copiada.';
+     }catch{
+       const range=document.createRange();range.selectNodeContents(question);
+       const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);
+       notice.textContent=en?'Use Copy on the selected text.':'Use Copiar no texto selecionado.';
+     }
+   });
+ }
+ </script>
+</body>
+</html>
