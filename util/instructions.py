@@ -8,8 +8,8 @@ PAGES = {
     **HELP,
     **pdf_tasks.HELP,
     'afinador': (
-        ('Escolha o instrumento e a afinação. Para um violão comum, mantenha 6 cordas e a afinação padrão. Ligue o microfone e toque uma corda solta por vez.',
-         'Choose an instrument and tuning. For a regular guitar, keep the standard 6-string setting. Turn on your microphone and play one open string at a time.'),
+        ('Escolha o instrumento e a afinação. Para o violão, escolha Padrão · 6 cordas. Da 1ª à 6ª, as notas são Mi–Si–Sol–Ré–Lá–Mi. Inverter muda apenas a ordem na tela. Ligue o microfone e toque uma corda solta por vez.',
+         'Choose an instrument and tuning. For guitar, choose Standard · 6 strings. From string 1 to 6, the notes are E–B–G–D–A–E. Reverse changes only the display order. Turn on your microphone and play one open string at a time.'),
         ('O ponteiro deve ficar no centro. Toque no nome de uma corda para fixá-la. Se preferir, use Ouvir para comparar sem microfone.',
          'Aim for the center of the dial. Select a string to lock it. Use Listen to compare pitches without a microphone.'),
         ('O afinador analisa o som neste aparelho e não grava nem envia o áudio. O microfone só liga com sua permissão. Desligue pelo botão ou saia da aba.',
