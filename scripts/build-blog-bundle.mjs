@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {portalSitemap} from '../src/config/portal-seo.mjs';
+import {withFootballBook} from './football-book.mjs';
 import {integrate} from '../feedback/install.mjs';
 import {crawlerRules} from './site-health.mjs';
 const root=process.cwd(), core=path.join(root,'.blog-core-source'), editorial=path.join(root,'.blog-editorial-source');
@@ -12,7 +13,7 @@ const git=(cwd,args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
 const npm=(cwd,args)=>execFileSync(process.platform==='win32'?'npm.cmd':'npm',args,{cwd,stdio:'inherit'});
 const blob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 assert.ok(['public-technical-preview','publication'].includes(lock.stage));
-assert.equal(lock.policy.monetization,false,'Advertising and sales are outside the voluntary-support release');
+assert.equal(lock.policy.monetization,false,'Keep third-party ads and on-site payments disabled');
 assert.equal(lock.stage==='publication',lock.policy.editorialPublished);
 assert.equal(git(core,['rev-parse','HEAD']),lock.core.commit);
 assert.equal(git(editorial,['rev-parse','HEAD']),lock.editorial.commit);
@@ -57,7 +58,9 @@ function copyTree(from,to){
   if(existsSync(to)){assert.deepEqual(readFileSync(from),readFileSync(to),'Collision: '+to);return;}
   mkdirSync(path.dirname(to),{recursive:true});
   if(from.endsWith('.html') && from.startsWith(path.join(source,'futebolando')+path.sep)){
-    writeFileSync(to,withPageShare(readFileSync(from,'utf8')));
+    const page=withPageShare(readFileSync(from,'utf8'));
+    const route=path.relative(source,from).split(path.sep).join('/');
+    writeFileSync(to,lock.policy.editorialPublished?withFootballBook(page,route):page);
   }else copyFileSync(from,to);
 }
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));

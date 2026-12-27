@@ -29,6 +29,8 @@ check('portal source protection',()=>{
    'feedback/service/api/voto.js','feedback/service/vote.js','feedback/service/package.json','feedback/service/package-lock.json','feedback/service/public/robots.txt','feedback/service/vercel.json',
    'feedback/README.md','test/feedback.test.mjs','scripts/test-feedback.mjs'])allow.add(file);
  allow.add('src/config/portal-seo.mjs');
+ for(const file of ['scripts/football-book.mjs','public/livros/futebolando.css',
+  'public/livros/futebolando-pt.jpg','public/livros/futebolando-en.jpg'])allow.add(file);
  allow.add('public/robots.txt');
  for(const file of ['src/pages/engenharia/[...page].astro','src/config/engineering.mjs','src/config/engineering-guides.mjs',
   'src/styles/engineering.css','public/engenharia/planta.svg','public/engenharia/marca.svg',
@@ -298,6 +300,31 @@ check('thirty-one utilities share a complete public index and local scripts',()=
 });
 check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html');assert.ok(h.includes('id="jack-character"')&&h.includes('id="mascotButton"')&&h.includes('data-mascot-species="alligator"'));assert.ok(!h.includes('id="archive-character"'));assert.ok(!h.includes('data-mascot-motion')&&!h.includes('project-scene-controls'));assert.ok(h.includes('jack-crutch')&&h.includes('jack-ball')&&h.includes('jack-cap')&&h.includes('project-speech'));});
 check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&c.includes('href="/engenharia/"')&&c.includes('href="/engenharia/en/"'));});
+check('localized book offers link only to the matching Hotmart listing',()=>{
+ const offers = new Map([
+   ['dist/engenharia/index.html',['D109208132T','R$ 29,90']],
+   ['dist/engenharia/en/index.html',['D109208132T','R$29.90']],
+   ...(live ? [['dist/futebolando/index.html',['G109218415F','R$ 19,90']],
+              ['dist/futebolando/en/index.html',['G109218415F','R$19.90']]] : [])
+ ]);
+ for(const file of [...walk('dist/engenharia'),...walk('dist/futebolando')].filter(f=>f.endsWith('.html'))){
+   const h=text(file);
+   const links=h.match(/<a\b[^>]*href="https:\/\/go\.hotmart\.com\/[^"]*"[^>]*>/g)??[];
+   assert.equal(links.length,offers.has(file)?1:0,file);
+   if(!offers.has(file))continue;
+   const [code,price]=offers.get(file);
+   assert.ok(links[0].includes('href="https://go.hotmart.com/'+code+'"'),file);
+   assert.ok(links[0].includes('rel="noopener noreferrer"')&&links[0].includes('target="_blank"'),file);
+   assert.ok(h.split(links[0])[1].split('</a>')[0].includes(price),file);
+   if(file.startsWith('dist/futebolando/')){
+     const cover='/livros/futebolando-'+(file.includes('/en/')?'en':'pt')+'.jpg';
+     assert.ok(h.includes('src="'+cover+'"')&&existsSync('dist'+cover),file);
+     assert.ok(h.indexOf('id="lances"')<h.indexOf('id="livro"')&&h.indexOf('id="livro"')<h.indexOf('id="agenda"'),file);
+   }else assert.doesNotMatch(h,/vendas ainda não começaram|Sales have not opened/i);
+   offers.delete(file);
+ }
+ assert.equal(offers.size,0);
+});
 check('engineering guides, translations and free worksheets',()=>{
  const sheets=walk('dist/engenharia').filter(file=>file.endsWith('.pdf')).sort();
  assert.deepEqual(sheets,['dist/engenharia/amostra-o-que-ficou-de-fora.pdf','dist/engenharia/en/renovation-checklist.pdf','dist/engenharia/ficha-de-reforma.pdf']);
