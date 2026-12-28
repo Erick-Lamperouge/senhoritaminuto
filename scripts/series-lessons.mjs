@@ -50,7 +50,7 @@ const exercises = {
   ],
   numbers: [
     ['Nove chutes contra dois. Quem criou mais?',
-     'Imagine nove finalizações do Azul, cada uma com 0,05 de xG, e duas do Verde, com 0,30 cada. Antes de somar, em qual time você apostaria que teve as melhores chances?',
+     'Imagine nove finalizações do Azul, cada uma com 0,05 de xG, e duas do Verde, com 0,30 cada. Qual dos times criou mais perigo? Arrisque uma resposta antes de somar.',
      'Faça a conta e confira a leitura',
      'O Azul somou 9 × 0,05 = 0,45 de xG. O Verde chegou a 2 × 0,30 = 0,60. Neste exemplo, o Verde criou mais perigo pela estimativa do modelo, mesmo chutando sete vezes a menos.',
      'Se o Azul venceu por 1 a 0, a conta continua igual. Cada valor descreve a chance antes do desfecho. Para descobrir por que o Verde chegou tão bem, reveja os passes imediatamente anteriores aos dois chutes.'],
