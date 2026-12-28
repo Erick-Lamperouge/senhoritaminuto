@@ -75,6 +75,12 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
         </div>
       </a>)}
     </nav>
+    <section class="try-files">
+      <h2>{t('Qual caminho seguir com o seu PDF?','Which path should your PDF take?')}</h2>
+      <p>{t('Tente selecionar uma palavra no arquivo. Se conseguir, teste a conversão para Word e confira a ordem das linhas. Se a página inteira se comportar como uma foto, experimente reconhecer o texto da imagem. Para enviar um documento que já está pronto, compare a nitidez das letras depois de reduzir o tamanho.','Try selecting a word in the file. If you can, try converting it to Word and check the line order. If the page behaves like one big photo, try recognising text in an image. To send a finished document, compare the small print after compression.')}</p>
+      <p>{t('Experimente com documentos fictícios','Try these sample files')}</p>
+      <ul>{(['pdfword','ocr','comprimirpdf'] as const).map(key=><li><a href={base+catalog[key][lang].slug+'/#exemplo-pratico'}>{catalog[key][lang].title}</a></li>)}</ul>
+    </section>
     <a id="senhorita-minuto" class="portal-invite" href="/" target="_blank" rel="noopener" data-portal-invite>
       <img src="/util/art/senhorita-minuto.svg" width="110" height="110" loading="lazy" alt=""/>
       <span class="portal-copy"><strong>Senhorita Minuto</strong>
@@ -110,6 +116,11 @@ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,de
   });
 </script>
 <style>
+.try-files {max-width:48rem;line-height:1.65;margin:2.5rem 0}
+.try-files h2 {font:400 clamp(1.6rem,3vw,2.1rem)/1.16 Georgia,serif}
+.try-files ul {display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;padding:0;list-style:none}
+.try-files a {color:inherit;text-decoration:underline;text-underline-offset:.2em;font-weight:650}
+
 #tool-categories{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.1rem 0 1.35rem}
 #tool-categories button{border:1px solid var(--line);border-radius:2rem;padding:.55rem 1rem;min-height:44px;background:#06201c72;font:600 .92rem/1.2 system-ui;color:var(--text);cursor:pointer}
 #tool-categories button:hover{border-color:var(--amber-soft)}

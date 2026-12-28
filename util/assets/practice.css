@@ -1,0 +1,26 @@
+#principal>.practice {
+ width:min(90%,47.5rem); margin:clamp(2rem,5vw,3.5rem) auto 1.9rem; color:var(--ink);
+ padding:0 0 1.4rem; border-bottom:1px solid #adcdc1; line-height:1.62; text-wrap:pretty;
+ overflow-wrap:anywhere; scroll-margin-top:1.6rem;
+}
+.practice .practice-kicker {
+ display:flex;align-items:center;gap:.7rem;font:700 .8rem/1.35 DM,Arial,sans-serif;
+ color:#266354;letter-spacing:.1em;text-transform:uppercase;
+}
+.practice .practice-kicker:before {content:"";width:2.25rem;height:.17rem;background:#d49025}
+.practice h2 {font:700 clamp(1.62rem,3vw,2.23rem)/1.13 Fraunces,Georgia,serif;letter-spacing:-.035em;color:#123f35;margin:.45rem 0 .96rem;text-wrap:balance}
+.practice .practice-files {margin-top:1.12rem;font-size:.94em;font-weight:bold}
+.practice a {color:#0d5d4b;font-weight:700;line-height:1.35;min-height:44px;display:inline-flex;align-items:center;gap:.42em;text-decoration:underline;text-underline-offset:.22em}
+.practice a:hover {color:#073730;text-decoration-thickness:2px}
+.practice-downloads,.practice-next {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1rem}
+.practice-downloads {margin-top:.55rem;gap:.55rem}
+.practice-downloads a {text-decoration:none;font-size:.94em;background:#fff;border:1px solid #588775;border-radius:.5rem;padding:.52rem .85rem}
+.practice-downloads a:hover {background:#e9f5ed}
+.practice ul {list-style:none;padding:.55rem clamp(.85rem,2.5vw,1.5rem);background:#e9f4ef;border-left:.24rem solid #19745d;margin:1.25rem 0 1.1rem;color:#144639;font-variant-numeric:tabular-nums}
+.practice li {font-weight:700;padding:.58rem 0;line-height:1.44;white-space:pre-wrap}
+.practice li+li {border-top:1px solid #bcdbcf}
+.practice .practice-method {margin:-.5rem 0 1.1rem;font-size:.89em;color:#435f57}
+.practice-next {justify-content:space-between;margin-top:.85rem}
+#work {scroll-margin-top:6rem}
+@media(max-width:490px){.practice-downloads a{width:100%;justify-content:space-between}.practice-next{gap:0 1rem}}
+@media print {.practice-next,.practice-downloads,.practice-files{display:none}}

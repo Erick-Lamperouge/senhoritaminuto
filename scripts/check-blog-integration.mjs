@@ -139,6 +139,24 @@ check('portal source protection',()=>{
   "src/components/ToolboxMascot.astro",
   "test/util.test.mjs"
 ]) allow.add(file);
+ for(const file of [
+  "public/match-study.css",
+  "scripts/series-lessons.mjs",
+  "util/assets/exemplos/en-a.pdf",
+  "util/assets/exemplos/en-b.pdf",
+  "util/assets/exemplos/en-cv-a.docx",
+  "util/assets/exemplos/en-cv-b.docx",
+  "util/assets/exemplos/en-foto.jpg",
+  "util/assets/exemplos/en-scan.pdf",
+  "util/assets/exemplos/pt-a.pdf",
+  "util/assets/exemplos/pt-b.pdf",
+  "util/assets/exemplos/pt-cv-a.docx",
+  "util/assets/exemplos/pt-cv-b.docx",
+  "util/assets/exemplos/pt-foto.jpg",
+  "util/assets/exemplos/pt-scan.pdf",
+  "util/assets/practice.css",
+  "util/practice.py"
+])allow.add(file);
  assert.ok(changes.every(p=>allow.has(p)),'Unexpected paths: '+changes.filter(p=>!allow.has(p)).join(', '));
 });
 check('Orif article data and date checks stay out of the browser bundle',()=>{
@@ -470,5 +488,48 @@ check('voluntary support and account verification are truthful',()=>{
  }
  for(const p of expectedPages.keys())assert.ok(text(p).includes('data-support-link'),p);
  const build=JSON.parse(text('dist/site-build.json'));assert.equal(build.coreCommit,lock.core.commit);assert.equal(build.editorialCommit,lock.editorial.commit);assert.equal(build.mode,live?'publication':'preview');
+});
+
+check('worked examples have unique titles, local sample files and a return to each tool',()=>{
+  const titles=new Set(),files=new Set();
+  const catalog=Object.values(JSON.parse(text('util/catalog.json')));
+  for(const [lang,prefix,short] of [['pt-BR','/util/','pt'],['en','/util/en/','en']]){
+    for(const row of catalog){
+      const url=prefix+row[lang].slug+'/';
+      const html=text('dist'+url+'index.html');
+      const example=html.match(/<section id="exemplo-pratico"[^>]*>([\s\S]+?)<\/section>/)?.[1];
+      assert.ok(example&&example.includes('href="#work"')&&html.includes('id="work"'),url);
+      const heading=example.match(/<h2 id="practice-heading">([^<]+)<\/h2>/)?.[1];
+      assert.ok(heading&&!titles.has(heading),url);
+      titles.add(heading);
+      for (const [,link] of example.matchAll(/<a download href="([^"]+)"/g)){
+        assert.ok(link.startsWith('/util/exemplos/'+short+'-'),link);
+        assert.ok(read('dist'+link).length>0,link);
+        files.add(link);
+      }
+    }
+  }
+  assert.equal(files.size,12);
+  assert.ok(text('dist/privacidade/index.html').includes('id="contato"'));
+  assert.ok(text('dist/index.html').includes('id="leituras"'));
+});
+check('football reading series keep the playable exercises and every listed episode opens',()=>{
+  const headings=new Set();
+  for(const prefix of ['','en/']){
+    for(const section of ['','clubs/','competitions/','tactics/','numbers/',prefix?'laws-of-the-game/':'regras-do-jogo/']){
+      const path='dist/futebolando/'+prefix+'series/'+section+'index.html';
+      const html=text(path);
+      const title=html.match(/<h2 id="lance">([^<]+)<\/h2>/)?.[1];
+      assert.ok(title&&!headings.has(title)&&html.includes('<details><summary>'),path);
+      headings.add(title);
+      if(!section)continue;
+      const list=html.match(/<ol class="series-episodes">([\s\S]+?)<\/ol>/)?.[1];
+      assert.ok(list&&list.includes('<li>'),path);
+      for(const [,item] of list.matchAll(/<li>([\s\S]*?)<\/li>/g)){
+        const link=item.match(/href="(\/futebolando\/[^"]+)"/)?.[1];
+        assert.ok(link&&existsSync('dist'+link+'index.html'),path);
+      }
+    }
+  }
 });
 console.log('Integration groups passed');

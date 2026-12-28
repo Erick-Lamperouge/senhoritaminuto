@@ -5,7 +5,7 @@ from html import escape as esc
 from roads import index_roads
 from instructions import dialogs
 from extras import extra_tools
-import studio, bingo, pdf_tasks, tuner
+import studio, bingo, pdf_tasks, tuner, practice
 from suite import make_tools, new_keys, copy_media
 new_keys.update(studio.MODULES)
 new_keys.update(('bingo','afinador'))
@@ -38,6 +38,7 @@ assert not policy['monetization']
 roads=os.environ.get('GITHUB_ACTIONS')=='true' and index_roads(out)
 origin='https://senhoritaminuto.com.br'
 catalog=json.loads((src/'catalog.json').read_text(encoding='utf-8'))
+assert set(practice.CASES)==set(catalog)
 paths={'home':['','en/']}
 for key,entry in catalog.items():
     slugs=[entry[lang]['slug'] for lang in ('pt-BR','en')]
@@ -85,6 +86,7 @@ def page(k,content,title,desc):
     media_permissions=" 'wasm-unsafe-eval'" if media or k in studio.WASM else ''
     local_media="media-src 'self' blob:;" if media else ''
     extra_css='<link rel="stylesheet" href="/util/suite.css">' if k in new_keys else ''
+    if k!='apoie': extra_css+='<link rel="stylesheet" href="/util/practice.css">'
     if k=='bingo': extra_css+='<link rel="stylesheet" href="/util/bingo.css">'
     if k=='afinador':
         extra_css+='<link rel="stylesheet" href="/util/afinador.css">'
@@ -256,7 +258,7 @@ def tool(k,form,guide):
            f'<form id="work" novalidate autocomplete="off" class="task">{top}{form}{actions}</form>{answer}')
     content=intro+f'''<noscript>{t("Ative o JavaScript para usar a ferramenta.","Enable JavaScript to use this tool.")}</noscript>
     <div class="workspace">{panel}</div>
-    </section>{links}{portal_invite()}{reason(k)}{tips}
+    </section>{practice.render(k,t,url,catalog)}{tips}{links}{reason(k)}{portal_invite()}
     <section id="thanks" class="byline"><div><b>{t('Uma ferramenta de','A tool by')} Erick Lamperouge</b><p>{t("O uso é gratuito. Se quiser ajudar a manter o projeto, o apoio é voluntário.","Free to use. You can help keep this project going with a voluntary contribution.")}</p></div>
     {linksupport(t('Apoiar o projeto','Support this project'))}</section>
     '''
@@ -393,6 +395,7 @@ if policy['indexing']:
     changed.update(dict.fromkeys(['home','relogio','foto',*studio.MODULES],'2026-12-21'))
     changed.update(dict.fromkeys(['home','bingo'],'2026-12-22'))
     changed.update(dict.fromkeys(['home','converter','afinador',*pdf_tasks.TASKS],'2026-12-26'))
+    changed.update(dict.fromkeys(catalog,'2026-12-27'))
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'
