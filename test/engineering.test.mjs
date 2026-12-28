@@ -23,12 +23,19 @@ test('Engineering has distinct Portuguese and English guides and real reciprocal
     }
   }
 });
-test('Only the free sample and public worksheets ship with Engineering',()=>{
+test('Only the free samples and public worksheets ship with Engineering',()=>{
   const files=readdirSync('public/engenharia',{recursive:true}).map(p=>p.replaceAll('\\','/'));
-  assert.deepEqual(files.filter(p=>p.endsWith('.pdf')).sort(),['amostra-o-que-ficou-de-fora.pdf','en/renovation-checklist.pdf','ficha-de-reforma.pdf']);
-  const sample=readFileSync('public/engenharia/amostra-o-que-ficou-de-fora.pdf').toString('latin1');
-  assert.equal((sample.match(/\/Type\s*\/Page\b/g)??[]).length,6);
-  assert.ok(sample.includes('/AcroForm')&&!sample.includes('/JavaScript'));
+  assert.deepEqual(files.filter(p=>p.endsWith('.pdf')).sort(),['amostra-o-que-ficou-de-fora.pdf','amostra-reforma-do-banheiro.pdf','en/renovation-checklist.pdf','ficha-de-reforma.pdf']);
+  for(const [file,pages] of [['amostra-o-que-ficou-de-fora.pdf',6],['amostra-reforma-do-banheiro.pdf',8]]){
+    const sample=readFileSync('public/engenharia/'+file).toString('latin1');
+    assert.ok(sample.startsWith('%PDF-'));
+    assert.equal((sample.match(/\/Type\s*\/Page\b/g)??[]).length,pages);
+    assert.ok(sample.includes('/AcroForm')&&!sample.includes('/JavaScript'));
+  }
+  for(const name of ['capa-livro','capa-guia','capa-banheiro','capa-guia-banheiro']){
+    const cover=readFileSync('public/engenharia/'+name+'.webp');
+    assert.equal(cover.subarray(8,12).toString(),'WEBP');
+  }
   for(const scene of ['casa','apartamento']){
     for(const size of ['', '-960']){
       const art=readFileSync('public/engenharia/projeto-'+scene+size+'.webp');
