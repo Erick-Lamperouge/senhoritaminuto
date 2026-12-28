@@ -50,13 +50,58 @@ const editions = [
    ['15',t('Entrega e manutenção','Handover and upkeep')]
   ]}
 ];
-const bookName='O que ficou de fora?';
-const books=editions.map((edition,i)=>({
- '@type':'Book',name:i===0?bookName:bookName+' — Guia de bolso',
+const bathroomEditions = [
+ {id:'indice-banheiro',name:t('Índice do livro','Book contents'),pages:t('96 páginas','96 pages'),
+  description:t('Do primeiro sinal de umidade à vistoria. O livro traz 48 ilustrações e esquemas, 21 tabelas e oito fichas preenchíveis.','From the first damp patch to the final inspection, with 48 illustrations and diagrams, 21 tables and eight fillable forms.'),
+  contents:[
+   ['05',t('A tinta do quarto estufou','The bedroom paint is bubbling')],
+   ['09',t('Quantas noites fora de casa?','How many nights away from home?')],
+   ['12',t('A planta, a parede hidráulica e a abertura da gaveta','Floor plan, plumbing wall and drawer clearance')],
+   ['20',t('Quanto piso vai no box?','How much tile does the shower need?')],
+   ['25',t('O que a proposta inclui?','What does the quote cover?')],
+   ['32',t('Tubos, chuveiro e ventilação','Pipes, shower and ventilation')],
+   ['40',t('Impermeabilização, ralo, cantos e nicho','Waterproofing, drain, corners and recess')],
+   ['49',t('Quanto tempo leva o teste?','How long does the test take?')],
+   ['52',t('Caimento, cortes e assentamento','Slope, cuts and tile installation')],
+   ['57',t('Rejuntes, prazos e contato com água','Grout, curing times and water exposure')],
+   ['65',t('Louças, metais, armário e vidro','Fixtures, fittings, cabinet and glass')],
+   ['71',t('A entrega e a primeira semana de uso','Handover and the first week of use')],
+   ['79',t('Custos e cronograma do exemplo','Worked costs and schedule')],
+   ['83',t('Oito fichas da obra','Eight project forms')],
+   ['91',t('Glossário e fontes técnicas','Glossary and technical references')]
+  ]},
+ {id:'indice-guia-banheiro',name:t('Índice do guia de bolso','Pocket guide contents'),pages:t('24 páginas','24 pages'),
+  description:t('Marque os 76 itens à medida que a reforma avança. Anote quem ficou de resolver cada pendência e quando.','Work through 76 checks and record who will resolve each outstanding item and when.'),
+  contents:[
+   ['03',t('Antes de chamar a equipe','Before calling the crew')],
+   ['05',t('Espaço para abrir, louças e compras','Clearances, fixtures and shopping')],
+   ['08',t('Proposta e retirada','Quote and removal')],
+   ['10',t('Antes de fechar os tubos','Before covering the pipework')],
+   ['12',t('Impermeabilização e teste','Waterproofing and testing')],
+   ['15',t('Piso e rejunte','Floor tile and grout')],
+   ['17',t('Antes de furar e fixar','Before drilling and fixing')],
+   ['18',t('Volta para casa e vistoria','Moving back in and inspection')],
+   ['21',t('Manutenção, compras e pendências','Maintenance, purchases and outstanding work')]
+  ]}
+];
+const volumes=[
+ {id:'orcamentos', no:'01',title:'O que ficou de fora?',editions,counts:[52,16],
+  covers:['livro','guia'],widths:[660,665],heights:[936,936],
+  price:t('R$ 29,90','R$29.90'),link:'https://go.hotmart.com/D109208132T',sample:'amostra-o-que-ficou-de-fora.pdf',
+  pitch:t('Como um orçamento de R$ 8.400 pode sair mais caro que um de R$ 9.900? Acompanhe a troca do piso de uma sala e descubra onde a conta vira. Na visita, leve o guia de bolso para anotar o que cada equipe incluiu.','How can a quote of R$8,400 cost more than one of R$9,900? Follow a flooring project and see where the price changes. Take the pocket guide along to record what each team includes.'),
+  note:t('Uma compra inclui o livro e o guia de bolso. A amostra tem 6 páginas.','One purchase includes the book and pocket guide. The free 6-page sample is also in Portuguese.')},
+ {id:'banheiro',no:'02',title:'Sexta já posso tomar banho?',editions:bathroomEditions,counts:[96,24],
+  covers:['banheiro','guia-banheiro'],widths:[660,550],heights:[937,776],
+  price:t('R$ 39,90','R$39.90'),link:'https://go.hotmart.com/C109233827I',sample:'amostra-reforma-do-banheiro.pdf',
+  pitch:t('A equipe terminou o rejunte na sexta, às quatro da tarde. Dá pra tomar banho à noite? Acompanhe a reforma do único banheiro da casa, da mancha no quarto ao primeiro banho. Veja o que conferir antes de cobrir os tubos, assentar o piso e receber o box.','The crew finished grouting at four on Friday. Can you take a shower that evening? Follow the renovation of the only bathroom in the house, from the first damp patch to the first shower. Learn what to check before the pipes are covered, tiles are laid and the shower enclosure is fitted.'),
+  note:t('Uma compra inclui o livro e o guia de bolso. A amostra tem 8 páginas.','One purchase includes the book and pocket guide. The free 8-page sample is also in Portuguese.')}
+];
+const books=volumes.flatMap(volume=>volume.editions.map((edition,i)=>({
+ '@type':'Book',name:volume.title+(i===0?'':' — Guia de bolso'),
  url:canonical+'#'+edition.id, inLanguage:'pt-BR',bookEdition:'1',
- author:{'@type':'Person',name:'Erick Santos'},numberOfPages:i===0?52:16,
- bookFormat:'https://schema.org/EBook',image:SITE_ORIGIN+'/engenharia/capa-'+(i===0?'livro':'guia')+'.webp'
-}));
+ author:{'@type':'Person',name:'Erick Santos'},numberOfPages:volume.counts[i],
+ bookFormat:'https://schema.org/EBook',image:SITE_ORIGIN+'/engenharia/capa-'+volume.covers[i]+'.webp'
+})));
 const schema={'@context':'https://schema.org','@type':isHome?'CollectionPage':'BlogPosting',
   headline:page.title,description:desc,inLanguage:code,url:canonical,mainEntityOfPage:canonical,
   publisher:{'@type':'Organization',name:'Senhorita Minuto',url:SITE_ORIGIN+'/'},
@@ -103,7 +148,7 @@ const example=examples[key];
    <a class="wordmark" href={base}><img src="/engenharia/marca.svg" width="33" height="33" alt=""/>{brand}</a>
    <nav aria-label={t('Navegação principal','Main navigation')}>
     <a href={fragment+'#guias'}>{anchors[0]}</a>
-    <a href={fragment+'#livros'}>{t('Livro e guia','Book & guide')}</a>
+    <a href={fragment+'#livros'}>{t('Livros','Books')}</a>
     <a href="#ficha">{anchors[1]}</a><a href="#sobre">{anchors[2]}</a>
    </nav>
    <div class="utilities">
@@ -299,22 +344,38 @@ const example=examples[key];
    </a>)}
   </div>
  </section>
- {isHome && <section class="collection" id="livros" aria-labelledby="books-title">
-  <div class="wrap library">
+ {isHome && <section class="collection" id="livros" aria-label={t('Livros de reforma residencial','Home renovation books')}>
+  <div class="wrap volume-nav">
+   <p class="label kicker">{t('Reforma residencial','Home renovation')}</p>
+   <nav aria-label={t('Escolha uma edição','Choose an edition')}>
+    <a href="#orcamentos">{t('01 · Orçamentos','01 · Quotes')}</a>
+    <a href="#banheiro">{t('02 · Banheiro','02 · Bathroom')}</a>
+    <a href="#combo">{t('Combo · R$ 54,90','Bundle · R$54.90')}</a>
+   </nav>
+  </div>
+  {volumes.map(volume=>
+  <article class="wrap library" id={volume.id} aria-labelledby={'titulo-'+volume.id}>
    <div class="pair">
-    <a href="#indice-livro" class="edition book" data-index="indice-livro" aria-label={t('Abrir o índice do livro','Show book contents')}>
-     <img loading="lazy" src="/engenharia/capa-livro.webp" alt={t('Capa do livro O que ficou de fora?, de Erick Santos','Cover of the book O que ficou de fora? by Erick Santos')} width="660" height="936"/>
-    </a>
-    <a href="#indice-guia" class="edition pocket" data-index="indice-guia" aria-label={t('Abrir o índice do guia de bolso','Show pocket guide contents')}>
-     <img loading="lazy" src="/engenharia/capa-guia.webp" alt={t('Capa do guia de bolso O que ficou de fora?, de Erick Santos','Cover of the pocket guide O que ficou de fora? by Erick Santos')} width="665" height="936"/>
-    </a>
+    {volume.editions.map((item,i)=>
+     <a href={'#'+item.id} class={'edition '+(i===0?'book':'pocket')} data-index={item.id} aria-label={item.name+' — '+volume.title}>
+      <img loading="lazy" src={'/engenharia/capa-'+volume.covers[i]+'.webp'} alt={(i===0?t('Capa do livro ','Book cover for '):t('Capa do guia de bolso ','Pocket guide cover for '))+volume.title} width={volume.widths[i]} height={volume.heights[i]}/>
+     </a>)}
    </div>
    <div class="collection-info">
-    <p class="label kicker">{t('Livro e guia de bolso','Book and pocket guide')}</p>
-    <h2 id="books-title" lang="pt-BR">O que ficou de fora?</h2>
+    <p class="label kicker">{volume.no} / {t('Livro e guia de bolso','Book and pocket guide')}</p>
+    <h2 id={'titulo-'+volume.id} lang="pt-BR">{volume.title}</h2>
     <p class="signature">{t('Por Erick Santos','By Erick Santos')} <span aria-hidden="true">·</span> {t('1ª edição','First edition')} <span aria-hidden="true">·</span> {t('Dois PDFs em português','Two PDFs in Portuguese')}</p>
-    <p class="pitch">{t('Como um orçamento de R$ 8.400 pode sair mais caro que um de R$ 9.900? Acompanhe a troca do piso de uma sala e descubra onde a conta vira. Na visita, leve o guia de bolso para anotar o que cada equipe incluiu.','How can a quote of R$8,400 cost more than one of R$9,900? Follow a flooring project and see where the price changes. Take the pocket guide along to record what each team includes.')}</p>
-    {editions.map(item=>
+    <p class="pitch">{volume.pitch}</p>
+    {volume.id==='banheiro' && <details class="excerpt">
+     <summary><span>{t('Por que duas cores custaram R$ 122 a mais?','Why did two colours cost R$122 more?')}</span>
+      <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 9h14"/><path d="M9 2v14"/></svg>
+     </summary>
+     <p>{t('O banheiro mede 2,40 m por 1,50 m. São 3,60 m², já contando o box. Se cada caixa de piso claro cobre 1,44 m², duas cobrem só 2,88 m². A loja vende a caixa fechada, então entram três na conta.','The bathroom measures 2.40 m by 1.50 m. That’s 3.60 m² including the shower. Each box of light tiles covers 1.44 m². Two boxes cover only 2.88 m², so you need three full boxes.')}</p>
+     <p>{t('Agora separe o box. São 1,35 m² de piso azul e 2,25 m² de piso claro fora dele. Duas caixas de piso claro resolvem a parte de fora. Como a caixa do azul cobre só 1 m², faltariam 0,35 m² se você levasse uma só. Lá vem a segunda caixa.','Now split the floor into 1.35 m² of blue tile in the shower and 2.25 m² of light tile outside. Two boxes of light tile cover the outer area. A box of blue tile covers just 1 m². That last 0.35 m² means buying a second box.')}</p>
+     <ul><li>{t('Um piso','One tile')} · 3 × R$ 108 = <strong>R$ 324</strong></li><li>{t('Dois pisos','Two tiles')} · 2 × R$ 108 + 2 × R$ 115 = <strong>R$ 446</strong></li></ul>
+     <p>{t('A área é a mesma. O que mudou foi quantas caixas de cada piso você precisou levar. Os preços são fictícios e a conta considera só a área. Confira a paginação, os recortes e a reserva com a equipe antes da compra.','The floor area stayed the same. The number of boxes changed. These sample prices cover area alone. Check the layout, cuts and spare tiles with your installer before buying.')}</p>
+    </details>}
+    {volume.editions.map(item=>
      <details id={item.id}>
       <summary><span>{item.name}</span><span class="pg">{item.pages}</span>
        <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 9h14"/><path d="M9 2v14"/></svg>
@@ -325,18 +386,35 @@ const example=examples[key];
       </ol>
      </details>)}
     <div class="offer">
-     <a class="solid" href="https://go.hotmart.com/D109208132T" target="_blank" rel="noopener noreferrer" hreflang="pt-BR">
+     <a class="solid" href={volume.link} target="_blank" rel="noopener noreferrer" hreflang="pt-BR" aria-label={t('Comprar na Hotmart','Buy on Hotmart')+' — '+volume.title+' · '+volume.price}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l3 12h10l2-9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
-      {t('Comprar na Hotmart','Buy on Hotmart')} <span>{t('R$ 29,90','R$29.90')}</span>
+      {t('Comprar na Hotmart','Buy on Hotmart')} <span>{volume.price}</span>
      </a>
-     <a class="solid light" href="/engenharia/amostra-o-que-ficou-de-fora.pdf" target="_blank" rel="noopener" type="application/pdf" hreflang="pt-BR">
+     <a class="solid light" href={'/engenharia/'+volume.sample} target="_blank" rel="noopener" type="application/pdf" hreflang="pt-BR" aria-label={t('Ler a amostra grátis','Read the free sample')+' — '+volume.title+' (PDF)'}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg>
       {t('Ler a amostra grátis','Read the free sample')}
      </a>
     </div>
-    <p class="launch">{t('Uma compra inclui o livro e o guia de bolso. A amostra tem 6 páginas.','One purchase includes the book and pocket guide. The free 6-page sample is also in Portuguese.')}</p>
+    <p class="launch">{volume.note}</p>
    </div>
-  </div>
+  </article>)}
+  <section class="wrap bundle" id="combo" aria-labelledby="combo-title">
+   <div>
+    <p class="label kicker">{t('Combo Reforma Residencial','Home renovation bundle')}</p>
+    <h2 id="combo-title">{t('Dois livros e dois guias de bolso','Two books and two pocket guides')}</h2>
+    <p>{t('São os mesmos quatro PDFs em português das edições acima. Já tem um dos livros? Vale mais a pena comprar só o que falta.','These are the same four PDFs in Portuguese as the two editions above. Already own one of the books? It costs less to buy just the one you need.')}</p>
+   </div>
+   <div>
+    <p class="saving">{t('Separados, R$ 69,80','R$69.80 separately')} <strong>{t('Economize R$ 14,90','Save R$14.90')}</strong></p>
+    <div class="offer">
+     <a class="solid" href="https://go.hotmart.com/H109233897N" target="_blank" rel="noopener noreferrer" hreflang="pt-BR">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l3 12h10l2-9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      {t('Comprar o combo','Buy the bundle')} <span>{t('R$ 54,90','R$54.90')}</span>
+     </a>
+    </div>
+    <p class="launch">{t('Compra única pela Hotmart · 188 páginas','One payment on Hotmart · 188 pages')}</p>
+   </div>
+  </section>
  </section>}
  <section id="ficha" class="sheet">
   <div class="wrap sheet-body">

@@ -49,8 +49,23 @@ try{
   await checkScene('apartamento');
   await page.clock.runFor(31000);
   await checkScene('apartamento');
+  for(const id of ['indice-livro','indice-guia','indice-banheiro','indice-guia-banheiro']){
+   await page.locator('[data-index="'+id+'"]').click();
+   assert.ok(await page.locator('#'+id).evaluate(el=>el.open),route+' '+id);
+  }
+  await page.locator('#banheiro .excerpt summary').click();
+  assert.ok(await page.locator('#banheiro .excerpt ul').isVisible());
+  for(const w of [...new Set([width,320,390,840,1440])]){
+   await page.setViewportSize({width:w,height:850});
+   const overflow=await page.locator('#livros').evaluate(el=>[...el.querySelectorAll('summary,.offer a,.volume-nav a')].filter(a=>{
+    const box=a.getBoundingClientRect();
+    return box.width===0||box.left<0||box.right>document.documentElement.clientWidth+1||a.scrollWidth>a.clientWidth+2;
+   }).map(a=>a.innerText));
+   assert.deepEqual(overflow,[],route+' width '+w+' '+overflow.join(', '));
+  }
   await page.close();
  }
+ console.log('PASS Engineering books | indexes, sample and responsive offers');
  console.log('PASS Engineering backgrounds | first cycle, repeat, manual choice, pause and reduced motion');
  // Exercise one page across all local periods. Each capture uses the production background.
  for(const [width,height] of [[1440,800],[390,844],[820,900],[320,800]]){

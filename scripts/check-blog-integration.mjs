@@ -39,7 +39,8 @@ check('portal source protection',()=>{
   'public/engenharia/projeto-casa.webp','public/engenharia/projeto-apartamento.webp',
   'public/engenharia/projeto-casa-960.webp','public/engenharia/projeto-apartamento-960.webp',
   'public/engenharia/capa-livro.webp','public/engenharia/capa-guia.webp',
-  'public/engenharia/amostra-o-que-ficou-de-fora.pdf',
+  'public/engenharia/amostra-o-que-ficou-de-fora.pdf','public/engenharia/amostra-reforma-do-banheiro.pdf',
+  'public/engenharia/capa-banheiro.webp','public/engenharia/capa-guia-banheiro.webp',
   'src/components/EngineeringFigure.astro','public/engenharia/ficha-de-reforma.pdf',
   'public/engenharia/en/renovation-checklist.pdf','test/engineering.test.mjs'])allow.add(file);
  for(const file of ['util/pdf_tasks.py','util/assets/pdf-tasks.js','util/test/pdf-tasks.mjs'])allow.add(file);
@@ -302,20 +303,23 @@ check('Jack mascot present',()=>{const h=text('dist/projetos/jack-up/index.html'
 check('catalog and project search',()=>{const h=text('dist/index.html'),c=text('dist/projetos/blogs/index.html');for(const token of ['id="project-search"','href="/projetos/blogs/"'])assert.ok(h.includes(token));for(const token of ['id="archive-character"','id="blog-search"','href="/orif/"','href="/orif/en/"','href="/futebolando/"','href="/futebolando/en/"'])assert.ok(c.includes(token));assert.ok(c.includes('id="mascotButton"'));assert.ok(c.includes('id="selector-stage"'));assert.ok(!c.includes('data-mascot-motion')&&!c.includes('project-scene-controls'));assert.ok(c.includes('data-character-role="minute-brother"')&&c.includes('archive-legs-seated')&&c.includes('archive-files')&&c.includes('project-speech'));assert.ok(!c.includes('href="/culinaria/"')&&c.includes('href="/engenharia/"')&&c.includes('href="/engenharia/en/"'));});
 check('localized book offers link only to the matching Hotmart listing',()=>{
  const offers = new Map([
-   ['dist/engenharia/index.html',['D109208132T','R$ 29,90']],
-   ['dist/engenharia/en/index.html',['D109208132T','R$29.90']],
-   ...(live ? [['dist/futebolando/index.html',['G109218415F','R$ 19,90']],
-              ['dist/futebolando/en/index.html',['G109218415F','R$19.90']]] : [])
+   ['dist/engenharia/index.html',[['D109208132T','R$ 29,90'],['C109233827I','R$ 39,90'],['H109233897N','R$ 54,90']]],
+   ['dist/engenharia/en/index.html',[['D109208132T','R$29.90'],['C109233827I','R$39.90'],['H109233897N','R$54.90']]],
+   ...(live ? [['dist/futebolando/index.html',[['G109218415F','R$ 19,90']]],
+              ['dist/futebolando/en/index.html',[['G109218415F','R$19.90']]]] : [])
  ]);
  for(const file of [...walk('dist/engenharia'),...walk('dist/futebolando')].filter(f=>f.endsWith('.html'))){
    const h=text(file);
    const links=h.match(/<a\b[^>]*href="https:\/\/go\.hotmart\.com\/[^"]*"[^>]*>/g)??[];
-   assert.equal(links.length,offers.has(file)?1:0,file);
+   const expected=offers.get(file)??[];
+   assert.equal(links.length,expected.length,file);
    if(!offers.has(file))continue;
-   const [code,price]=offers.get(file);
-   assert.ok(links[0].includes('href="https://go.hotmart.com/'+code+'"'),file);
-   assert.ok(links[0].includes('rel="noopener noreferrer"')&&links[0].includes('target="_blank"'),file);
-   assert.ok(h.split(links[0])[1].split('</a>')[0].includes(price),file);
+   for(const [code,price] of expected){
+     const link=links.find(a=>a.includes('href="https://go.hotmart.com/'+code+'"'));
+     assert.ok(link, file+' '+code);
+     assert.ok(link.includes('rel="noopener noreferrer"')&&link.includes('target="_blank"'),file);
+     assert.ok(h.split(link)[1].split('</a>')[0].includes(price),file+' '+price);
+   }
    if(file.startsWith('dist/futebolando/')){
      const cover='/livros/futebolando-'+(file.includes('/en/')?'en':'pt')+'.jpg';
      assert.ok(h.includes('src="'+cover+'"')&&existsSync('dist'+cover),file);
@@ -327,7 +331,7 @@ check('localized book offers link only to the matching Hotmart listing',()=>{
 });
 check('engineering guides, translations and free worksheets',()=>{
  const sheets=walk('dist/engenharia').filter(file=>file.endsWith('.pdf')).sort();
- assert.deepEqual(sheets,['dist/engenharia/amostra-o-que-ficou-de-fora.pdf','dist/engenharia/en/renovation-checklist.pdf','dist/engenharia/ficha-de-reforma.pdf']);
+ assert.deepEqual(sheets,['dist/engenharia/amostra-o-que-ficou-de-fora.pdf','dist/engenharia/amostra-reforma-do-banheiro.pdf','dist/engenharia/en/renovation-checklist.pdf','dist/engenharia/ficha-de-reforma.pdf']);
  for(const {path:route,other,lang,key} of engineeringPages){
    const h=text(path.join('dist',route,'index.html'));
    assert.equal((h.match(/<h1\b/g)??[]).length,1);
@@ -353,6 +357,12 @@ check('engineering guides, translations and free worksheets',()=>{
      }
      assert.ok(h.includes('id="livros"')&&h.includes('id="indice-livro"')&&h.includes('id="indice-guia"'),route);
      assert.ok(h.includes('href="/engenharia/amostra-o-que-ficou-de-fora.pdf"'),route);
+     assert.ok(h.includes('href="/engenharia/amostra-reforma-do-banheiro.pdf"'),route);
+     for(const id of ['orcamentos','banheiro','combo','indice-banheiro','indice-guia-banheiro']){
+       assert.equal(h.split('id="'+id+'"').length,2,route+' '+id);
+       assert.ok(h.includes('href="#'+id+'"'),route+' '+id);
+     }
+     assert.ok(h.includes(lang==='en'?'Save R$14.90':'Economize R$ 14,90'),route);
    }
    for(const match of h.matchAll(/(?:href|src)="(\/engenharia\/[^"#]*)"/g)){
      const p=path.join('dist',match[1]);assert.ok(existsSync(p),p);

@@ -130,6 +130,44 @@ h3 { font-size:clamp(1.42rem,1.86vw,2rem); line-height:1.18; letter-spacing:-.03
 
 /* A single bundle with two browsable tables of contents. */
 .collection { border-top:1px solid #cbd9eb; background:#f3f7fd }
+.volume-nav,.volume-nav nav { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.5rem }
+.volume-nav { justify-content:space-between; padding-block:clamp(1.5rem,3.8vw,3.8rem) 1.35rem; border-bottom:1px solid #bdcfe5 }
+.volume-nav nav { gap:.5rem 1.15rem; font-size:clamp(.87rem,1.15vw,1rem); font-weight:700; color:#164491 }
+.volume-nav a { padding:.6rem 0; text-decoration:underline; text-decoration-color:#92abd4; text-underline-offset:.33em }
+.volume-nav a:hover { text-decoration-color:currentColor }
+.library + .library { border-top:1px solid #bdcfe5 }
+.collection .excerpt summary { color:#164491; justify-content:space-between }
+.excerpt p { margin-bottom:.85rem }
+.excerpt ul { list-style:none; background:#e5eefb; padding:.75rem 1rem; font-variant-numeric:tabular-nums }
+.excerpt li+li { margin-top:.45rem }
+.bundle {
+ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1.6rem clamp(2rem,6vw,7rem);
+ align-items:center; padding:clamp(1.25rem,4vw,4rem); border:1px solid #adcaee;
+ border-left:.32rem solid #18499a; background:#e4effe;
+}
+.collection { padding-bottom:clamp(2.6rem,5vw,5.3rem) }
+.collection .bundle h2 { margin:.48em 0; font-size:clamp(1.65rem,2.65vw,2.7rem) }
+.bundle p:not(.label) { max-width:60ch; text-wrap:pretty }
+.bundle .saving { font-variant-numeric:tabular-nums; color:#384f6c }
+.saving strong { display:block; font-size:clamp(1.22rem,1.75vw,1.6rem); color:#103977; letter-spacing:-.025em }
+.bundle .offer { margin-top:.78rem }
+.bundle .launch { font-size:.85rem; margin-top:1rem }
+@media(max-width:800px){
+ .volume-nav { flex-direction:column; align-items:flex-start }
+ .bundle { grid-template-columns:minmax(0,1fr); gap:1.15rem }
+ .bundle .saving { padding-top:1rem; border-top:1px solid #a5bfdf }
+}
+@media(max-width:490px){
+ .volume-nav nav { column-gap:.92rem; row-gap:0 }
+ .volume-nav { padding-bottom:.9rem }
+ .bundle { padding:1.23rem 1rem }
+ .bundle .solid { font-size:.88rem }
+}
+@media(max-width:385px){
+ .bundle .solid svg { display:none }
+ .volume-nav nav { column-gap:.65rem; font-size:.81rem }
+}
+@media print { .volume-nav,.bundle { display:none } }
 .library { display:grid; grid-template-columns:.94fr 1.06fr; gap:clamp(2rem,5.6vw,6.7rem); align-items:start; padding-block:clamp(2.8rem,5vw,5.3rem) }
 .pair {
  display:flex; align-items:flex-end; justify-content:center; position:relative; padding:9.5% 5% 11%;
