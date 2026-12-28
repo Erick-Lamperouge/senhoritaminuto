@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {portalSitemap} from '../src/config/portal-seo.mjs';
 import {withFootballBook} from './football-book.mjs';
+import {withSeriesLesson} from './series-lessons.mjs';
 import {integrate} from '../feedback/install.mjs';
 import {crawlerRules} from './site-health.mjs';
 const root=process.cwd(), core=path.join(root,'.blog-core-source'), editorial=path.join(root,'.blog-editorial-source');
@@ -60,7 +61,7 @@ function copyTree(from,to){
   if(from.endsWith('.html') && from.startsWith(path.join(source,'futebolando')+path.sep)){
     const page=withPageShare(readFileSync(from,'utf8'));
     const route=path.relative(source,from).split(path.sep).join('/');
-    writeFileSync(to,lock.policy.editorialPublished?withFootballBook(page,route):page);
+    writeFileSync(to,lock.policy.editorialPublished?withSeriesLesson(withFootballBook(page,route),route):page);
   }else copyFileSync(from,to);
 }
 for(const name of ['futebolando','_astro','blog-font-licenses'])copyTree(path.join(source,name),path.join(target,name));

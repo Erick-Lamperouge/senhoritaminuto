@@ -70,6 +70,14 @@ import '../styles/blog-catalog.css';
       </p>
     </section>
 
+    <section class="reading-paths" aria-labelledby="leituras">
+      <h2 data-i18n="home.readNow" id="leituras">Por onde começar?</h2>
+        <div><a data-i18n="home.read.quote" href="/engenharia/como-comparar-orcamentos-de-reforma/" data-pt-route="/engenharia/como-comparar-orcamentos-de-reforma/" data-en-route="/engenharia/en/compare-renovation-quotes/">Por que um orçamento ficou tão mais barato?</a><p data-i18n="home.note.quote">Confira o que cada equipe incluiu antes de comparar os totais.</p></div>
+        <div><a data-i18n="home.read.shot" href="/futebolando/series/numbers/" data-pt-route="/futebolando/series/numbers/" data-en-route="/futebolando/en/series/numbers/">Quem chutou mais jogou melhor?</a><p data-i18n="home.note.shot">Compare nove chutes de um time com dois do outro e veja o que o xG explica.</p></div>
+        <div><a data-i18n="home.read.asgard" href="/orif/resenhas/e-se-loki-fosse-herdeiro-de-asgard/" data-pt-route="/orif/resenhas/e-se-loki-fosse-herdeiro-de-asgard/" data-en-route="/orif/en/reviews/what-if-odin-chose-loki-to-rule-asgard/">E se Odin escolhesse Loki?</a><p data-i18n="home.note.asgard">Uma troca na sucessão de Asgard muda o destino de dois irmãos.</p></div>
+        <div><a data-i18n="home.read.word" href="/util/converter-word-em-pdf/#exemplo-pratico" data-pt-route="/util/converter-word-em-pdf/#exemplo-pratico" data-en-route="/util/en/word-to-pdf/#exemplo-pratico">Cadê o telefone do currículo?</a><p data-i18n="home.note.word">Experimente converter dois documentos quase iguais e confira o que chega ao PDF.</p></div>
+    </section>
+
     <section class="about-section" id="sobre">
       <div class="about-index">02</div>
       <div>
@@ -85,6 +93,8 @@ import '../styles/blog-catalog.css';
           Este espaço também funciona como um arquivo em constante expansão. Novos projetos,
           experiências e ideias vão sendo adicionados à medida que ganham forma.
         </p>
+        <p data-i18n="about.editor">Sou Erick Lamperouge, responsável pela Senhorita Minuto. Se encontrar um erro numa conta, num texto ou numa ferramenta, me diga em qual página foi e o que aconteceu. Assim consigo repetir o teste e conferir o resultado.</p>
+        <a data-i18n="about.corrections" href="/privacidade/#contato" style="display:block;text-decoration:underline;margin-bottom:1rem">Sugerir uma correção</a>
         <a class="about-github github-cta" href="https://github.com/Erick-Lamperouge" target="_blank" rel="noreferrer">
           <span class="github-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .7a11.3 11.3 0 0 0-3.6 22c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.6.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C14 3.6 15 3.9 15 3.9c.6 1.5.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.8 5.5-5.5 5.8.4.4.8 1.1.8 2.2v4c0 .4.2.7.8.6A11.3 11.3 0 0 0 12 .7Z"/></svg>
@@ -104,5 +114,11 @@ import '../styles/blog-catalog.css';
 </script>
 
 <style>
+  .reading-paths {width:min(90%,72rem);margin:2rem auto 4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(25rem,100%),1fr));gap:1.6rem 3.5rem}
+  .reading-paths h2 {grid-column:1/-1;font:400 clamp(2rem,4vw,3.3rem)/1.15 Georgia,serif;letter-spacing:-.035em;margin:0}
+  .reading-paths div {border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:1.1rem}
+  .reading-paths a {color:inherit;font-size:1.15rem;line-height:1.4;font-weight:650;text-underline-offset:.18em;text-decoration:underline}
+  .reading-paths p {margin:.55rem 0 0;line-height:1.6;max-width:50ch}
+
   .pdf-links { display: flex; flex-wrap: wrap; gap: .75rem; }
 </style>

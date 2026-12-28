@@ -40,7 +40,15 @@ export async function checkPdfTasks(p,origin,docx,scan){
     await open('wordpdf');
     await p.setInputFiles('#files',a);
     assert.ok(await p.isVisible('#failure'));
-    assert.equal(await p.locator('a[download]').count(),0);
+    // Rejecting a file must never emit a result. Only the two bundled examples remain.
+    const sampleLanguage=lang==='en'?'en':'pt';
+    const expectedSamples=['a','b'].map(id=>'/util/exemplos/'+sampleLanguage+'-cv-'+id+'.docx');
+    assert.equal(await p.locator('#output a[download]').count(),0);
+    assert.deepEqual(await p.locator('a[download]').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedSamples);
+    for(const href of expectedSamples){
+      const [sample]=await Promise.all([p.waitForEvent('download'),p.click('.practice a[download][href="'+href+'"]')]);
+      assert.deepEqual(readFileSync(await sample.path()),readFileSync('util/assets/'+href.slice('/util/'.length)));
+    }
     await p.setInputFiles('#files',{name:'cv.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:docx});
     assert.ok((await run()).file.getPageCount()>=1);
     await p.click('#work button[type=reset]');

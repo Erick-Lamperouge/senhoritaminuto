@@ -4,10 +4,10 @@
   "provider": "google-adsense",
   "publisher": "pub-8963434395358915",
   "account": {
-    "siteStatus": "getting-ready",
+    "siteStatus": "needs-attention",
     "adsTxtStatus": "authorized",
-    "autoAdsDisabled": true,
-    "checkedAt": "2026-12-19"
+    "autoAdsDisabled": null,
+    "checkedAt": "2026-12-27"
   },
   "review": {
     "privacy": null,
