@@ -22,8 +22,19 @@ test('only follow unique local article links from the matching language feed',()
     assert.deepEqual(feedArticles(feed('pt-BR',paths),'pt-BR'),[]);
   }
 });
+test('unconfirmed placements on the current domain stay blocked when ads.txt is authorized',()=>{
+  const c=config();
+  c.account={siteStatus:'needs-attention',adsTxtStatus:'authorized',autoAdsDisabled:null,checkedAt:'2026-12-27'};
+  const result=readiness(c,context);
+  assert.equal(result.enabled,false);
+  assert.equal(result.checks.adsTxtAuthorized,true);
+  assert.equal(result.checks.manualPlacementConfirmed,false);
+  assert.ok(result.footballBlockers.includes('manualPlacementConfirmed'));
+  assert.ok(result.footballBlockers.includes('accountReady'));
+});
 test('verified manual units are configuration only and portal checks stay separate',()=>{
   const c=config();
+  c.account.autoAdsDisabled=true;
   const result=readiness(c,context);
   assert.equal(result.enabled,false);
   assert.equal(result.checks.manualPlacementConfirmed,true);
