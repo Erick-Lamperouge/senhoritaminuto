@@ -238,6 +238,53 @@ test('bingo columns cover the pool once and produce distinct, sorted cards',()=>
    }
  }
 });
+test('50 balls cover 1 through 50 for cards, invitations and calls in both layouts',()=>{
+ const numbers=Array.from({length:50},(_,i)=>i+1);
+ for(const first of [undefined,1]){
+   const c={...bingoConfig,max:50,first},cards=bingo.pack(c);
+   assert.equal(cards.length,100);
+   assert.deepEqual([...new Set(cards.flat())].sort((a,b)=>a-b),numbers);
+   assert.deepEqual(Array.from(bingo.pool(c)),numbers);
+   assert.deepEqual(bingo.pack(bingo.read(bingo.invite(c,100)).c),cards);
+   const calls=new Set();
+   for(const n of numbers){
+     const chosen=bingo.draw(c,calls,()=>0);
+     assert.equal(chosen,n);
+     calls.add(chosen);
+   }
+   assert.equal(bingo.draw(c,calls),null);
+   assert.ok(cards.every(card=>bingo.wins(card,calls,'full')));
+ }
+});
+test('the suggested fixes respect the distinct-card limit and the 100-card cap',()=>{
+ const c={...bingoConfig,first:1};
+ for(const [max,count,limit,fitCount,fitMax] of [
+   [50,100,100,null,null],[50,101,100,100,null],[50,0,100,1,null],
+   [26,100,6,6,28],[25,2,1,1,26],[24,100,0,null,28],[201,100,0,null,200]
+ ]){
+   const draft={...c,max,count},fix=bingo.suggestions(draft);
+   assert.deepEqual({...fix},{limit,fitCount,fitMax});
+   if(fitCount)assert.ok(bingo.valid({...draft,count:fitCount}));
+   if(fitMax)assert.ok(bingo.valid({...draft,max:fitMax}));
+ }
+});
+test('the print selection includes card 100 and preserves earlier cards when extended',()=>{
+ const print=runInNewContext(file('bingo-print.js')+'\nBingoPrint',{BingoModel:bingo});
+ const plan=(first,quantity)=>print.plan({paper:'A4',layout:'4',margin:10,gap:4,first,quantity},100);
+ assert.equal(plan(1,100).sheets,25);
+ assert.equal(plan(2,100).error,'range');
+ assert.equal(plan(2,99).last,100);
+ assert.equal(plan(100,1).sheets,1);
+ assert.equal(plan(0,1).error,'range');
+ assert.equal(plan(101,1).error,'range');
+ assert.equal(print.available(2,100),99);
+ assert.equal(print.available(6,6),1);
+ const c={...bingoConfig,first:1,max:50,count:10},game={c,cards:bingo.pack(c)};
+ const larger=print.prepare(game,plan(11,90));
+ assert.equal(larger.c.count,100);
+ assert.deepEqual(larger.cards.slice(0,10),game.cards);
+ assert.equal(print.prepare(larger,plan(2,99)),larger);
+});
 test('zero is a normal bingo call, including on a card with a free center',()=>{
  const c={...bingoConfig,first:0,max:24,free:true,count:1};
  const [card]=bingo.pack(c),called=new Set();

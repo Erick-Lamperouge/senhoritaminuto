@@ -154,13 +154,18 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await open(pt.indexOf('bingo/'),eng);
    assert.equal(await p.locator('#bg-grid .bg-letter').allTextContents().then(v=>v.join('')),'BINGO');
    assert.equal(await p.locator('#bg-grid .bg-row').allTextContents().then(v=>v.join('')),'ABCDE');
-   await p.click('[data-theme=ano]');
+   const printCards=async()=>{
+     await p.click('#bg-settings');await p.click('#bg-setup-print');
+     await p.locator('#bg-printing').waitFor({state:'visible'});
+   };
+   await p.click('#bg-settings');await p.click('#bg-appearance summary');
+   await p.click('[data-theme=ano]');await p.click('#bg-appearance summary');await p.click('#bg-create');
    await p.click('#bg-name');
    await p.fill('#bg-alias','Ana Maria Santos');await p.click('#bg-name-ok');
    assert.ok(await p.isVisible('#bg-naming'));
    await p.fill('#bg-alias','Ana Maria');await p.click('#bg-name-ok');
    assert.equal(await p.innerText('#bg-custom-name'),'Ana Maria');
-   await p.click('#bg-print');
+   await printCards();
    await p.click('[data-quantity="20"]');
    await p.fill('#bg-caption','Festa Azul');
    assert.equal(await p.innerText('#bg-index'),eng?'Sheet 1 / 5':'Folha 1 / 5');
@@ -217,6 +222,9 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.click('#bg-settings');await p.check('#bg-organize');
    await p.click('[data-max="50"]');
    const ranges=()=>p.locator('#bg-ranges .bg-band').allTextContents();
+   assert.equal(await p.inputValue('#bg-start'),'1');
+   assert.deepEqual(await ranges(),['1–10','11–20','21–30','31–40','41–50']);
+   await p.selectOption('#bg-start','0');
    assert.deepEqual(await ranges(),['0–9','10–19','20–29','30–39','40–49']);
    await p.click('[data-max="100"]');await p.selectOption('#bg-start','1');
    assert.deepEqual(await ranges(),['1–20','21–40','41–60','61–80','81–100']);
@@ -228,7 +236,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    assert.deepEqual(await p.locator('#bg-grid .bg-band').allTextContents(),bands);
    const ordered=await p.locator('#bg-grid .bg-cell').allTextContents();
    assert.equal(ordered[0],'0');assert.equal(ordered[12],'★');
-   await p.click('#bg-print');
+   await printCards();
    const proof=await p.locator('#bg-proof svg text').allTextContents();
    assert.deepEqual(proof.filter(s=>bands.includes(s)),bands);
    assert.deepEqual(proof.filter(s=>/^\d+$/.test(s)),ordered.filter(s=>s!=='★'));
@@ -258,7 +266,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.click('#bg-draw');
    const ball=await p.innerText('#bg-ball');
    const original=await p.locator('#bg-grid .bg-cell').allTextContents();
-   await p.click('#bg-print');await p.click('[data-quantity="20"]');
+   await printCards();await p.click('[data-quantity="20"]');
    assert.match(await p.innerText('#bg-print-total'),/20 .*5 .*A4/);
    await p.click('#bg-plus');assert.equal(await p.inputValue('#bg-quantity'),'21');
    await p.click('#bg-minus');await p.click('[data-quantity="extra"]');
@@ -271,7 +279,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.click('#bg-to-proof');await p.click('#bg-to-inputs');
    await p.keyboard.press('Escape');
    assert.equal(await p.locator('#bg-card option').count(),10);
-   await p.click('#bg-print');
+   await printCards();
    const [extra]=await Promise.all([p.waitForEvent('download'),p.click('#bg-download')]);
    assert.match(extra.suggestedFilename(),/-11-20\.pdf$/);
    assert.equal((await PDFLib.PDFDocument.load(readFileSync(await extra.path()))).getPageCount(),3);
@@ -281,7 +289,7 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    assert.deepEqual(await p.locator('#bg-grid .bg-cell').allTextContents(),original);
    assert.equal(await p.innerText('#bg-custom-name'),'Ana Maria');
    await p.selectOption('#bg-card','11');assert.equal(await p.innerText('#bg-custom-name'),'Clara');
-   await p.click('#bg-print');await p.click('[data-quantity="all"]');await p.fill('#bg-quantity','5');
+   await printCards();await p.click('[data-quantity="all"]');await p.fill('#bg-quantity','5');
    assert.equal((await PDFLib.PDFDocument.load(await p.pdf({preferCSSPageSize:true}))).getPageCount(),2);
    assert.equal(await p.locator('#bg-card option').count(),20);
    await p.fill('#bg-quantity','24');
@@ -291,9 +299,62 @@ export async function checkTools(browser,origin,{withPortal=true}={}){
    await p.fill('#bg-count','30');await p.click('#bg-create');
    assert.equal(await p.innerText('#bg-ball'),ball);
    assert.equal(await p.innerText('#bg-custom-name'),'Clara');
-   await p.click('#bg-print');assert.equal(await p.inputValue('#bg-quantity'),'30');
+   await printCards();assert.equal(await p.inputValue('#bg-quantity'),'30');
    await checkWidth();await p.keyboard.press('Escape');
-   await p.evaluate(()=>sessionStorage.removeItem('mu-bingo-v1-host'));
+   // 50 calls, 100 cards, 25 A4 sheets. Neither view may silently switch to a 0-based game.
+   const clearBingo=()=>p.evaluate(()=>{
+     sessionStorage.removeItem('mu-bingo-v1-host');
+     sessionStorage.removeItem('mu-bingo-paper');
+   });
+   await clearBingo();await p.reload();
+   await p.setViewportSize({width:320,height:720});
+   await p.click('#bg-settings');await p.click('[data-max="50"]');await p.check('#bg-organize');
+   await p.fill('#bg-count','101');
+   assert.ok(await p.isDisabled('#bg-create')&&await p.isDisabled('#bg-setup-print'));
+   assert.match(await p.innerText('#bg-invalid'),/100/);
+   await p.click('#bg-fit-count');assert.equal(await p.inputValue('#bg-count'),'100');
+   await p.fill('#bg-max','26');assert.equal(await p.getAttribute('#bg-count','max'),'6');
+   await p.click('#bg-fit-max');assert.equal(await p.inputValue('#bg-max'),'28');
+   await p.click('[data-max="50"]');
+   assert.equal(await p.inputValue('#bg-start'),'1');
+   assert.match(await p.innerText('#bg-pool'),/1 .*50/);
+   assert.ok(await p.isEnabled('#bg-create'));
+   const fits=selector=>p.locator(selector).evaluate(n=>n.scrollWidth<=n.clientWidth+1);
+   assert.ok(await fits('.bg-setting-body'),'Settings fit a narrow screen');
+   if(!eng)await shot('bingo-settings-mobile');
+   await p.click('#bg-setup-print');
+   assert.ok(await p.isVisible('#bg-setup[open] #bg-printing'));
+   assert.equal(await p.inputValue('#bg-quantity'),'100');
+   assert.match(await p.innerText('#bg-index'),/1 \/ 25/);
+   assert.ok(await p.isEnabled('#bg-print-now')&&await p.isEnabled('#bg-download'));
+   assert.ok(await fits('.bg-editor'),'Print preview fits a narrow screen');
+   const numbers=(await p.locator('#bg-proof svg text').allTextContents()).filter(s=>/^\d+$/.test(s));
+   assert.equal(numbers.length,100);
+   assert.ok(numbers.every(s=>+s>=1&&+s<=50));
+   assert.deepEqual(numbers.slice(0,25),await p.locator('#bg-grid .bg-cell').allTextContents());
+   await p.fill('#bg-first','2');assert.equal(await p.inputValue('#bg-quantity'),'99');
+   assert.match(await p.innerText('#bg-print-limit'),/99/);assert.ok(await p.isEnabled('#bg-download'));
+   await p.fill('#bg-first','100');assert.equal(await p.inputValue('#bg-quantity'),'1');
+   await p.fill('#bg-first','1');assert.equal(await p.inputValue('#bg-quantity'),'100');
+   await p.fill('#bg-first','2');await p.fill('#bg-quantity','100');
+   assert.ok(await p.isDisabled('#bg-download'));
+   await p.click('[data-quantity="all"]');
+   assert.equal(await p.inputValue('#bg-first'),'1');
+   assert.equal(await p.inputValue('#bg-quantity'),'100');
+   if(!eng){
+     await shot('bingo-print-mobile');
+     await p.setViewportSize({width:1280,height:900});
+     await shot('bingo-print');
+     assert.equal((await PDFLib.PDFDocument.load(await p.pdf({preferCSSPageSize:true}))).getPageCount(),25);
+   }
+   await p.click('#bg-back');assert.equal(await p.inputValue('#bg-count'),'100');
+   await p.click('#bg-create');assert.ok(await p.isHidden('#bg-setup'));
+   assert.equal(await p.locator('#bg-card option').count(),100);
+   assert.match(await p.innerText('#bg-overview'),/1–50/);
+   await p.evaluate(()=>{for(let i=0;i<50;i++)document.getElementById('bg-draw').click()});
+   assert.ok(await p.isDisabled('#bg-draw'));await p.click('#bg-panel');
+   assert.deepEqual(await p.locator('#bg-numbers .bg-hit').allTextContents(),Array.from({length:50},(_,i)=>String(i+1)));
+   await p.keyboard.press('Escape');await clearBingo();
  }
  await p.setViewportSize({width:320,height:850});
  await open(11);

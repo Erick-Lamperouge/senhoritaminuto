@@ -1,5 +1,6 @@
 """Public, static PT and EN pages. Render after the original portal and blogs."""
 from pathlib import Path
+from hashlib import sha256
 import json,re,shutil,sys,os
 from html import escape as esc
 from roads import index_roads
@@ -69,6 +70,13 @@ def linksupport(label=None):
     return f'<a class="support" href="{url("apoie")}">{icon("heart")}{label or t("Apoiar","Support")}</a>'
 def adspace():
     return f'<aside hidden aria-label="{t("Publicidade","Advertisements")}" data-util-ad="after-guide" class="advert"><span>{t("Publicidade","Advertisements")}</span><div class="ad-space"></div></aside>'
+def bingo_asset(module,ext):
+    # Keep the settings dialog and its cached scripts on the same version.
+    source=src/'assets'/(module+ext)
+    name=module+'-'+sha256(source.read_bytes()).hexdigest()[:12]
+    shutil.copyfile(source,out/(name+ext))
+    return name
+
 def page(k,content,title,desc):
     path=out/paths[k][en]/'index.html'
     path.parent.mkdir(exist_ok=True,parents=True)
@@ -87,7 +95,7 @@ def page(k,content,title,desc):
     local_media="media-src 'self' blob:;" if media else ''
     extra_css='<link rel="stylesheet" href="/util/suite.css">' if k in new_keys else ''
     if k!='apoie': extra_css+='<link rel="stylesheet" href="/util/practice.css">'
-    if k=='bingo': extra_css+='<link rel="stylesheet" href="/util/bingo.css">'
+    if k=='bingo': extra_css+='<link rel="stylesheet" href="/util/'+bingo_asset('bingo','.css')+'.css">'
     if k=='afinador':
         extra_css+='<link rel="stylesheet" href="/util/afinador.css">'
         data.update(featureList=t(['Violão de 6, 7 ou 12 cordas','Detecção de notas pelo microfone','Notas de referência','Afinador cromático'],
@@ -96,7 +104,8 @@ def page(k,content,title,desc):
     if k in studio.MODULES: extra_css+='<link rel="stylesheet" href="/util/studio.css">'
     scripts=['site']+([k] if k in new_keys else ['calc',k] if calculators else ['formats','word','sheets','documents','convert'] if k=='converter' else [] if k=='apoie' else (['lib/qrcode'] if k=='qr' else [])+['everyday'])
     if k=='afinador':scripts=['site','tuner-core','afinador']
-    if k=='bingo':scripts=['site','lib/qrcode','sorteio','bingo-engine','bingo-print','bingo-live','bingo']
+    if k=='bingo':
+        scripts=['site','lib/qrcode','sorteio']+[bingo_asset(module,'.js') for module in ('bingo-engine','bingo-print','bingo-live','bingo')]
     if k in studio.MODULES:scripts=['site','studio',studio.MODULES[k]]
     if pdf:
         scripts=['site']+(['formats'] if k not in ('juntarpdf','comprimirpdf') else [])+(['word'] if k=='wordpdf' else [])+['documents','pdf-tasks']
@@ -396,6 +405,7 @@ if policy['indexing']:
     changed.update(dict.fromkeys(['home','bingo'],'2026-12-22'))
     changed.update(dict.fromkeys(['home','converter','afinador',*pdf_tasks.TASKS],'2026-12-26'))
     changed.update(dict.fromkeys(catalog,'2026-12-27'))
+    changed['bingo']='2027-01-01'
     def entry(k,i):
         last=f'<lastmod>{changed[k]}</lastmod>' if k in changed else ''
         return f'<url><loc>{origin}{url(k,i)}</loc>{last}</url>\n'

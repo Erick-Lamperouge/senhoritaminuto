@@ -7,6 +7,8 @@ const BingoModel=(()=>{
  const size=c=>5*c.rows-(c.free?1:0);
  // max is the size of the pool. Older, mixed cards always start at 1.
  const start=c=>c.first??1;
+ const maxCards=100;
+ const pool=c=>Array.from({length:c.max},(_,i)=>i+start(c));
  const range=c=>start(c)+'–'+(start(c)+c.max-1);
  const contains=(c,n)=>Number.isInteger(n)&&n>=start(c)&&n<start(c)+c.max;
 
@@ -35,7 +37,20 @@ const BingoModel=(()=>{
  }
  function limit(c){
    const available=total(c);
-   return Number(available>100n?100n:available);
+   return available>BigInt(maxCards)?maxCards:Number(available);
+ }
+ // Give the host two concrete ways out without silently changing the game.
+ function suggestions(c){
+   const cap=limit(c);
+   const fitCount=!cap||integer(c.count,1,cap)?null:c.count>cap?cap:1;
+   let fitMax=null;
+   if(!cap||integer(c.count,1,maxCards)&&c.count>cap){
+     const want=integer(c.count,1,maxCards)?c.count:1;
+     let n=c.max>200?200:size(c);
+     while(n<200&&limit({...c,max:n})<want)n++;
+     fitMax=n;
+   }
+   return {limit:cap,fitCount,fitMax};
  }
  function valid(c){
    return !!c&&themes.includes(c.theme)&&rules.includes(c.rule)&&integer(c.rows,3,5)
@@ -140,7 +155,7 @@ const BingoModel=(()=>{
    return n===25&&([0,6,12,18,24].every(hit)||[4,8,12,16,20].every(hit));
  }
  function draw(c,called,random=pickIndex){
-   const bag=Array.from({length:c.max},(_,i)=>i+start(c)).filter(x=>!called.has(x));
+   const bag=pool(c).filter(x=>!called.has(x));
    return bag.length?bag[random(bag.length)]:null;
  }
  function invite(c,id=0){
@@ -157,5 +172,5 @@ const BingoModel=(()=>{
    if(!valid(c)||!integer(id,0,c.count)||invite(c,id)!==hash)return null;
    return {c,id};
  }
- return {themes,rules,size,start,range,contains,columns,combinations,total,limit,valid,seed,pack,wins,draw,invite,read};
+ return {themes,rules,maxCards,suggestions,size,start,pool,range,contains,columns,combinations,total,limit,valid,seed,pack,wins,draw,invite,read};
 })();

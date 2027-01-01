@@ -138,9 +138,6 @@ body.bg-presenting{overflow:hidden}
 #bg-ranges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.15rem;text-align:center;font-variant-numeric:tabular-nums}
 #bg-ranges .bg-letter{font-size:1.34rem}
 #bg-order-options>small{display:block;text-align:center;margin-top:.42rem;font-size:.84rem;line-height:1.35}
-.bg-math{background:#eff5f0;border-radius:.8rem;padding:.68rem .82rem;overflow-wrap:anywhere}
-.bg-math summary{font-size:.94rem;font-weight:700;list-style:revert;display:list-item;min-height:0;padding:.35rem 0 0}
-.bg-math details{border:0;padding:0}
 #bg-compare>div{display:grid;grid-template-columns:3.4rem 1fr;gap:.3rem;padding:.28rem 0;line-height:1.2}
 #work .bg-primary{color:white;background:var(--deep);box-shadow:none;font-size:1rem;min-height:48px}
 #bg-qr{display:block;width:min(74%,260px);margin:.52rem auto;image-rendering:pixelated}
@@ -149,22 +146,9 @@ body.bg-presenting{overflow:hidden}
 #bg-numbers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.25rem;font-variant-numeric:tabular-nums;text-align:center}
 #bg-numbers span{padding:.25rem .05rem;border-radius:.4rem;background:#f1f2ef}
 #bg-numbers .bg-hit{background:var(--deep);color:white;font-weight:bold}
-#bg-invalid:empty{display:none}
-#bg-setup .bg-math{background:color-mix(in srgb,var(--pale),white 55%)}
-#bg-setup .bg-math strong{display:block;color:var(--deep)}
 #bg-possible{margin-top:.55rem}
 #bg-setup [aria-invalid=true],#bg-printing [aria-invalid=true]{outline:2px solid #a33420;outline-offset:1px}
 #bg-fit-count,#bg-new-cards,#bg-print-fix,#bg-to-proof,#bg-to-inputs{color:var(--deep);text-decoration:underline;text-underline-offset:.17rem}
-#bg-new-cards{display:flex;margin:0 auto;font-size:.93rem}
-#bg-setup{scroll-padding-bottom:6rem}
-#bg-setup .bg-setup-actions{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;position:sticky;bottom:-1.5rem;
- padding:.8rem 0 1rem;margin:0 0 -.5rem;background:#fff;border-top:1px solid #19413224;z-index:1
-}
-#bg-setup .bg-setup-actions button{border-radius:.85rem;font-size:1rem;line-height:1.18;min-height:48px;padding:.55rem .45rem;margin:0}
-#bg-setup-print{background:var(--accent);color:white}
-#bg-setup-print .ico{flex-shrink:0}
-#bg-change-note:empty{display:none}
 @media(max-width:940px){
  .desk .tool-nav{margin-bottom:.18rem}
  .desk .pitch{max-width:90%}
@@ -251,13 +235,12 @@ body.bg-presenting{overflow:hidden}
 #bg-themes button{padding-inline:.56rem;gap:.22rem;font-size:.86rem}
 #bg-themes button:hover,.bg-presets button:hover{background:#fff}
 #bg-themes .fold{width:1.68rem;height:1.68rem}
-#bg-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.12rem 0 .35rem;align-items:stretch}
+#bg-toolbar{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:.8rem;margin:.12rem 0 .35rem;align-items:stretch}
 #bg-toolbar button{
  --shade:var(--deep);background:var(--shade);border-radius:1.15rem;padding:.8rem .55rem;
  color:white;line-height:1.14;font-size:1.27rem;text-align:left;
  box-shadow:inset 0 1px 0 #fff4,0 4px 0 color-mix(in srgb,var(--shade),#000 24%),0 7px 13px #19302a18
 }
-#bg-toolbar #bg-print{--shade:var(--accent)}
 #bg-toolbar #bg-invite{--shade:var(--ticket);color:var(--deep);border:1px solid #84653c48}
 #bg-toolbar button:hover{transform:translateY(-2px);filter:brightness(1.07)}
 #bg-toolbar button:active{transform:translateY(2px)}
@@ -292,8 +275,7 @@ body.bg-presenting{overflow:hidden}
 #bg-draw{font-size:1.4rem;min-height:60px}
 .bg-tools{flex-wrap:wrap;justify-content:space-around;font-size:.9rem}
 #bg-panel{text-decoration:underline;text-underline-offset:.22rem}
-#work #bg-printing{width:min(95vw,960px);max-height:94dvh;padding:0;background:#fffdf8;scroll-padding-block:5rem 6rem}
-#bg-printing .bg-heading,.bg-print-buttons{background:#fffdf8;position:sticky;z-index:2;padding:.8rem 1.3rem;top:0;margin:0;border-bottom:1px solid #233b291a}
+
 .bg-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:1.55rem;padding:1rem 1.5rem}
 #bg-fields-print{display:grid;grid-template-columns:minmax(0,1fr);gap:.72rem;min-width:0}
 #work #bg-fields-print label{font-size:.94rem}
@@ -334,7 +316,7 @@ body.bg-presenting{overflow:hidden}
 #bg-proof svg{width:100%;height:auto;max-height:clamp(130px,49dvh,480px);display:block;filter:drop-shadow(0 5px 8px #24393125);margin:.75rem auto}
 #bg-measure{font-weight:700;line-height:1.3}
 #work .bg-paper-view p{margin:.6rem auto 0}
-.bg-print-buttons{top:auto;bottom:0;border:0;border-top:1px solid #19382733;justify-content:flex-end}
+.bg-print-buttons{justify-content:flex-end}
 .bg-print-buttons>button{background:var(--deep);padding:.7rem 1.15rem;color:white;border-radius:.83rem;flex:none}
 .bg-print-buttons #bg-print-now{background:var(--accent)}
 .bg-tally{margin-right:auto;color:var(--deep);font-size:1.04rem;line-height:1.28}
@@ -348,11 +330,9 @@ body.bg-presenting{overflow:hidden}
  #work #bg-fields-print #bg-first{width:50%}
 }
 @media(max-width:740px){
- #bg-setup .bg-setup-actions{bottom:-1rem}
- #bg-setup .bg-setup-actions button{font-size:.93rem}
  #bg-toolbar{gap:.42rem;margin:.09rem 0 .18rem}
- #bg-toolbar button{flex-direction:column;text-align:center;gap:.2rem;font-size:clamp(.86rem,3.7vw,1.05rem);border-radius:.86rem;padding:.58rem .1rem;overflow-wrap:anywhere}
- #bg-toolbar small{display:none}
+ #bg-toolbar button{flex-direction:column;text-align:center;gap:.24rem;font-size:clamp(.86rem,3.7vw,1.05rem);border-radius:.86rem;padding:.58rem .1rem;overflow-wrap:anywhere}
+ #bg-toolbar small{display:block;font-size:.77rem;line-height:1.15;margin-top:.2rem}
  #bg-toolbar .ico{background:none;width:1.46rem;height:1.46rem;padding:0;border-radius:0}
  #bg-toolbar #bg-invite .ico{background:none}
  #bg-themes button{flex-direction:column;font-size:clamp(.7rem,2.95vw,.82rem);padding:.24rem .04rem;gap:.1rem;border-radius:.85rem}
@@ -363,8 +343,6 @@ body.bg-presenting{overflow:hidden}
  #bg-fields-print{width:100%}
  .bg-paper-view{position:static;width:100%;padding:.65rem}
  #bg-proof svg{max-height:52dvh}
- #work #bg-printing{width:min(98vw,490px);max-height:96dvh}
- #bg-printing .bg-heading{padding:.52rem .94rem}
  .bg-print-buttons{justify-content:center;gap:.4rem;padding:.57rem .5rem;flex-wrap:wrap}
  .bg-print-buttons>button{padding:.62rem;font-size:.94rem;flex:1}
  .bg-tally{flex-basis:100%;text-align:center;font-size:.96rem}
@@ -379,17 +357,114 @@ body.bg-presenting{overflow:hidden}
  #work #bg-fields-print #bg-first{width:50%}
  #bg-printing #bg-fields-print .bg-finish{grid-template-columns:1fr;gap:.1rem}
  #bg-printing #bg-fields-print .bg-finish .check{margin:0}
- #work #bg-printing .bg-heading h2{font-size:1.32rem}
  #bg-fields-print .bg-fields{align-items:end}
 }
 @media(max-width:359px){
- #bg-setup .bg-setup-actions .ico{display:none}
  #bg-printing #bg-fields-print .bg-main-inputs label{font-size:.84rem}
  #bg-printing #bg-amounts{gap:.22rem}
  #bg-printing #bg-amounts button{padding-inline:.2rem;font-size:.81rem}
  #bg-printing #bg-fields-print #bg-layout{font-size:.9rem}
  #bg-board:not(.bg-big) #bg-draw{font-size:.95rem}
  #bg-board:not(.bg-big) .bg-tools{font-size:.75rem}
+}
+/* One setup dialog. Only the middle scrolls, so both exits and the suggested fixes stay visible. */
+#work #bg-setup{padding:0;width:min(95vw,35rem);max-height:94dvh;background:#fffdf8;overflow:hidden;color:var(--deep)}
+#work #bg-setup[open]{display:flex;flex-direction:column}
+#work #bg-setup.bg-paper-mode{width:min(96vw,960px)}
+#bg-setup>.bg-heading{flex:none;padding:.72rem 1.15rem;border-bottom:1px solid #233b291a;margin:0}
+#bg-setup>.bg-heading h2{font-size:1.42rem}
+#bg-game-fields,#bg-printing{display:flex;flex-direction:column;min-height:0}
+.bg-setting-body,.bg-editor{overflow:auto;overscroll-behavior:contain;scroll-padding:1rem;min-height:0}
+.bg-setting-body{padding:1rem 1.2rem .52rem}
+#bg-setup .bg-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#bg-game-fields .bg-counts{align-items:start}
+#bg-game-fields .bg-counts label{font-size:1rem}
+#bg-setup .bg-counts input{color:var(--deep);font-size:1.26rem;font-weight:bold;padding:.38rem .75rem}
+#bg-game-fields small,#work #bg-rule-note{display:block;color:#475f59;font-size:.86rem;line-height:1.36;margin:.31rem 0 0}
+#bg-setup .bg-counts input[aria-invalid=true]{background:#fff3ed}
+#bg-game-fields .bg-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:.72rem 0 .6rem}
+#bg-game-fields .bg-presets button{font-size:.92rem;min-height:40px;padding:.25rem .08rem;color:var(--deep);font-variant-numeric:tabular-nums}
+#bg-game-fields .bg-presets [aria-pressed=true]{background:var(--deep);color:#fff}
+#bg-pool{padding:.62rem .72rem;background:color-mix(in srgb,var(--pale),white 45%);border-radius:.78rem;font-weight:700;text-align:center;line-height:1.3}
+#bg-pool:empty,#bg-change-note:empty{display:none}
+#bg-game-fields .bg-formats{margin-top:.8rem}
+#bg-game-fields .bg-checks{display:flex;column-gap:1.45rem;flex-wrap:wrap;align-items:center;margin:.24rem 0;font-size:.96rem}
+#bg-game-fields .check{min-height:42px;gap:.45rem}
+#bg-game-fields .check input{accent-color:var(--deep)}
+#bg-game-fields #bg-start{width:auto;max-width:72%;padding-right:2rem}
+#bg-order-options{margin-bottom:.54rem}
+#bg-game-fields #bg-ranges{margin-bottom:.35rem}
+#bg-setup .bg-option{padding:.1rem 0;border-top:1px solid #29504029;overflow-wrap:anywhere}
+#bg-game-fields summary{display:flex;gap:.5rem;align-items:center;font-weight:700;padding:.48rem .08rem;list-style:none;min-height:42px;line-height:1.25;font-size:.94rem}
+#bg-game-fields summary::after{content:'+';margin-left:auto;font-size:1.24rem}
+#bg-game-fields [open]>summary::after{content:'−'}
+#bg-current-theme{font-size:.89rem;font-weight:400}
+#bg-setup #bg-themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:.15rem 0 .65rem}
+#bg-setup #bg-themes button{flex-direction:column;padding:.3rem .08rem;min-height:62px;white-space:normal;border-radius:.8rem}
+#bg-setup .bg-math{background:none;border-radius:0;padding:0}
+#bg-setup .bg-math strong{display:block;color:var(--deep)}
+#bg-game-fields .bg-math summary{font-weight:400;font-size:.88rem}
+#bg-new-cards{display:flex;margin:0 auto;font-size:.9rem}
+#bg-setup .bg-setup-actions,.bg-print-buttons{flex:none;position:static;border:0;border-top:1px solid #19382728;background:#fffdf8;padding:.78rem 1.15rem}
+.bg-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.58rem}
+#bg-setup .bg-choices button{border-radius:.84rem;font-size:1rem;line-height:1.18;min-height:48px;padding:.56rem .4rem;margin:0}
+#bg-setup-print{background:var(--accent);color:white}
+#bg-setup-print .ico{flex-shrink:0}
+#bg-change-note,#bg-correction{font-size:.9rem;line-height:1.32;margin:0 0 .6rem;text-align:center}
+#bg-correction{background:#fff0e8;border-radius:.65rem;padding:.45rem .45rem 0}
+#bg-correction button{font-size:.92rem;min-height:40px;line-height:1.2;text-decoration:underline;text-underline-offset:.16rem;padding:.15rem .42rem}
+#bg-overview{display:flex;justify-content:center;align-items:center;gap:.38rem .75rem;flex-wrap:wrap;color:var(--deep);font-size:.94rem;line-height:1.28;font-variant-numeric:tabular-nums}
+#bg-overview span{border-left:1px solid #33505452;padding-left:.75rem}
+#bg-overview span:last-child{font-size:.86em;letter-spacing:.02em}
+#bg-draw-range{display:none}
+.bg-big #bg-draw-range{display:inline;font-weight:700}
+.bg-print-bar{display:flex;align-items:center;justify-content:space-between;gap:.54rem;padding:.1rem 1.25rem;background:color-mix(in srgb,var(--pale),white 52%);font-size:.93rem;text-align:right;line-height:1.2}
+#bg-back{gap:.17rem;flex:none;font-size:.97rem}
+#bg-back .ico{width:1.1em}
+#bg-print-limit{margin-top:-.3rem}
+#bg-printing #bg-finish{background:none;color:var(--deep);padding:.36rem;text-decoration:underline;text-underline-offset:.18rem;min-height:40px}
+#bg-printing .bg-paper-view{top:0}
+@media(max-width:740px){
+ #work #bg-setup,#work #bg-setup.bg-paper-mode{width:min(97vw,32rem);max-height:96dvh}
+ #bg-setup>.bg-heading{padding:.35rem .85rem}
+ #work #bg-setup>.bg-heading h2{font-size:1.25rem}
+ .bg-setting-body{padding:.72rem .85rem .45rem}
+ #bg-setup .bg-setup-actions{padding:.6rem .72rem}
+ #bg-setup .bg-choices button{font-size:.94rem}
+ #bg-setup #bg-game-fields .bg-counts label{font-size:.93rem}
+ #bg-game-fields .bg-presets{gap:.3rem}
+ #bg-game-fields .bg-presets button{font-size:clamp(.78rem,3.45vw,.93rem)}
+ #bg-game-fields .bg-checks{column-gap:.85rem;font-size:.89rem}
+ #bg-game-fields .check{min-height:40px}
+ #bg-setup .bg-formats select{font-size:.93rem}
+ #bg-setup .bg-choices .ico{display:none}
+ #bg-overview{gap:.35rem .5rem;font-size:clamp(.78rem,3.45vw,.96rem)}
+ #bg-overview span{padding-left:.5rem}
+ .bg-print-bar{font-size:.8rem;padding:0 .73rem}
+ #bg-back{font-size:.88rem;min-height:40px}
+ #bg-printing .bg-print-buttons{display:grid;grid-template-columns:auto 1fr 1fr;gap:.35rem;padding:.46rem .52rem}
+ #bg-printing .bg-tally{grid-column:1/-1;grid-row:1;margin:0;font-size:.9rem}
+ #bg-printing .bg-print-buttons>button{min-width:0;padding:.44rem .22rem;line-height:1.14;font-size:.88rem}
+ #bg-printing #bg-finish{font-size:.82rem}
+ .bg-editor>*{flex:none}
+ #bg-printing #bg-fields-print .bg-main-inputs label{font-size:.86rem}
+}
+@media(max-width:420px){
+ .bg-print-buttons .ico{display:none}
+ #bg-game-fields .bg-fields,.bg-editor .bg-fields{gap:.45rem}
+ #bg-setup #bg-themes button{font-size:.7rem}
+ #bg-game-fields #bg-ranges .bg-band{font-size:.68rem}
+ #bg-pool{font-size:.92rem}
+}
+@media(max-width:355px){
+ #bg-game-fields .bg-fields.bg-formats,html.large #bg-game-fields .bg-fields{grid-template-columns:1fr}
+ #bg-setup #bg-themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:490px){
+ #work #bg-setup{overflow:auto;max-height:98dvh}
+ #bg-game-fields,#bg-printing{flex:none}
+ .bg-setting-body,.bg-editor{overflow:visible}
+ #bg-setup .bg-setup-actions,.bg-print-buttons{padding:.35rem .65rem}
 }
 @page{size:A4 portrait;margin:0}
 @media print{
