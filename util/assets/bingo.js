@@ -7,7 +7,7 @@
  const key='mu-bingo-v1-'+(guest?invitation.c.seed:'host');
  const label=n=>t('Cartela ','Card ')+String(n).padStart(2,'0');
  const options=()=>cards.map((_,i)=>new Option(label(i+1),i+1));
- const themeName=()=>document.querySelector('[data-theme="'+c.theme+'"] span').textContent;
+ const themeName=(theme=c.theme)=>document.querySelector('[data-theme="'+theme+'"] span').textContent;
  const pattern=()=>Array.from($('rule').options).find(o=>o.value===c.rule).textContent;
  const note=message=>{$('error').textContent=message;$('error').hidden=false};
  const defaultTheme=()=>({0:'ano',3:'pascoa',5:'junina',11:'natal'}[new Date().getMonth()]||'classico');
@@ -94,7 +94,7 @@
    if(guest)$('card').prepend(new Option(t('Escolha a cartela','Choose your card'),'0'));
    $('card').value=String(active);
    $('board').classList.toggle('is-guest',guest);
-   for(const id of ['caller','toolbar','themes'])$(id).hidden=guest;
+   for(const id of ['caller','toolbar'])$(id).hidden=guest;
    for(const id of ['guest','host','clear'])$(id).hidden=!guest;
    $('welcome').textContent=t('Sua cartela de bingo','Your bingo card')+' · '+themeName();
    $('preview').hidden=guest;
@@ -123,11 +123,14 @@
    desk.dataset.party=theme;
    for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
    for(const graphic of document.querySelectorAll('.bg-decor use,#bg-preview use'))graphic.setAttribute('href','#fold-'+theme);
-   const quantity=c.count+t(c.count===1?' cartela':' cartelas',c.count===1?' card':' cards');
-   $('overview').textContent='5 × '+c.rows+' · '+M.range(c)+' · '+quantity;
-   $('summary').textContent=[themeName(),'5 × '+c.rows,M.range(c),quantity,pattern(),c.seed.slice(0,6).toUpperCase()].join(' · ');
+   const countLabel=quantity(c.count);
+   const batch=c.seed.slice(0,6).toUpperCase();
+   const range=M.range(c);
+   $('overview').replaceChildren(node('strong','',t('Bolas ','Balls ')+range),node('span','',countLabel),node('span','',t('Lote ','Set ')+batch));
+   $('print-game').textContent=countLabel+' · '+range+' · '+batch;
+   $('draw-range').textContent=range;
+   $('summary').textContent=[themeName(),'5 × '+c.rows,range,countLabel,pattern(),batch].join(' · ');
  }
- for(const b of $('themes').children)b.onclick=()=>{setTheme(b.dataset.theme);save()};
  function choose(id){
    active=id;
    $('card').value=String(id);
@@ -296,13 +299,12 @@
  };
  $('panel').onclick=$('all-calls').onclick=showPanel;
  function showPanel(){
-   $('numbers').replaceChildren(...Array.from({length:c.max},(_,i)=>{
-     const n=M.start(c)+i;
+   $('numbers').replaceChildren(...M.pool(c).map(n=>{
      const item=node('span',called.has(n)?'bg-hit':'',n);
      if(called.has(n))item.setAttribute('aria-label',t('Sorteado ','Called ')+n);
      return item;
    }));
-   $('total').textContent=$('progress').textContent+' · '+(c.max-called.size)+t(' restantes',' left');
+   $('total').textContent=M.range(c)+' · '+$('progress').textContent+' · '+(c.max-called.size)+t(' restantes',' left');
    $('order').textContent=t('Ordem do sorteio','Draw order')+' · '+([...called].join(', ')||'—');
    if(!$('history').open)$('history').showModal();
  };
@@ -312,7 +314,7 @@
    $('exit').hidden=!on;
    $('ticket').hidden=on;
    $('screen').hidden=on;
-   for(const e of document.querySelectorAll('body > header,body > footer,.pitch,.tool-nav,#bg-toolbar,#bg-themes,#bg-notes,main > :not(.desk)'))e.inert=on;
+   for(const e of document.querySelectorAll('body > header,body > footer,.pitch,.tool-nav,#bg-toolbar,#bg-overview,#bg-notes,main > :not(.desk)'))e.inert=on;
    (on?$('draw').disabled?$('exit'):$('draw'):$('screen')).focus();
  }
  $('screen').onclick=()=>bigScreen(true);
@@ -335,86 +337,128 @@
  $('clear').onclick=()=>confirmRound(
    t('Apagar as marcações desta cartela?','Clear the marks on this card?'),
    t('Limpar marcações','Clear marks'),()=>{marks[active-1].clear();stamp();save()});
+ let draftTheme;
  function pending(){
-   return {...c,rows:+$('rows').value,max:$('max').valueAsNumber,count:$('count').valueAsNumber,
+   return {...c,theme:draftTheme,rows:+$('rows').value,max:$('max').valueAsNumber,count:$('count').valueAsNumber,
      rule:$('rule').value,free:$('free').checked,first:$('organize').checked?+$('start').value:undefined};
  }
  const sameGame=(next,current=c)=>['rows','max','first','free','rule'].every(field=>next[field]===current[field]);
+ const quantity=n=>n+t(n===1?' cartela':' cartelas',n===1?' card':' cards');
  function calculate(){
-   $('free').disabled=$('rows').value!=='5';
+   $('free-field').hidden=$('free').disabled=$('rows').value!=='5';
    if($('free').disabled)$('free').checked=false;
    const next=pending(),k=M.size(next),possible=M.total(next),ordered=next.first!==undefined;
+   const {limit,fitCount,fitMax}=M.suggestions(next);
    $('order-options').hidden=!ordered;
-   $('max-label').textContent=ordered?t('Total de números','Total numbers'):t('Números de 1 até','Numbers from 1 to');
+   $('start').options[0].textContent=possible?'1–'+next.max+t(' (padrão)',' (default)'):t('Começar em 1','Start at 1');
+   $('start').options[1].textContent=possible?'0–'+(next.max-1)+t(' (com zero)',' (with zero)'):t('Começar em 0','Start at 0');
    $('ranges').replaceChildren(...(ordered&&possible?letters(next):[]));
+   $('pool').textContent=possible?t('Cartelas e sorteio de ','Cards and draw from ')+M.start(next)+t(' a ',' to ')+(M.start(next)+next.max-1)+
+     (next.first===0?t(' · inclui o zero',' · includes zero'):''):'';
    $('rule-note').textContent=next.rule==='full'?t('Marque todos os números.','Mark every number.'):
-     next.rule==='corners'?t('Marque os quatro cantos da cartela.','Mark the four corner squares.'):
-     next.rows===5?t('Vale uma linha na horizontal, vertical ou diagonal.','Complete a row, column or main diagonal.'):
-     t('Vale uma linha na horizontal ou vertical.','Complete a row or column.');
+     next.rule==='corners'?t('Marque os quatro cantos.','Mark all four corners.'):
+     next.rows===5?t('Vale uma linha horizontal, vertical ou diagonal.','Complete a row, column or main diagonal.'):
+     t('Vale uma linha horizontal ou vertical.','Complete a row or column.');
    $('max').min=k;
-   const max=M.limit(next);
-   $('count').max=max||100;
-   $('capacity').textContent=max===1?t('Só 1 cartela com estes números','Only 1 card with these numbers'):
-     max?t('Até ','Up to ')+max+t(' cartelas neste jogo',' cards in this game'):'';
+   $('count').max=limit||M.maxCards;
+   $('pool-hint').textContent=k+t(' a 200 bolas',' to 200 balls');
+   $('capacity').textContent=!limit?t('Até 100 cartelas','Up to 100 cards'):
+     limit===1?t('Só 1 combinação','Only 1 combination'):t('De 1 a ','From 1 to ')+quantity(limit);
    $('possible').textContent=possible?possible.toLocaleString(locale)+
      (possible===1n?t(' cartela possível',' possible card'):t(' cartelas possíveis',' possible cards')):'—';
    const presets=[...document.querySelectorAll('[data-max]')];
-   for(const b of presets){
-     b.setAttribute('aria-pressed',String(+b.dataset.max===next.max));
-     b.textContent=ordered?b.dataset.max:'1–'+b.dataset.max;
-   }
+   for(const b of presets)b.setAttribute('aria-pressed',String(next.first!==0&&+b.dataset.max===next.max));
    const totals=new Set(presets.map(b=>+b.dataset.max));
    if(possible)totals.add(next.max);
-   $('compare').replaceChildren(...[...totals].map(n=>{
+   $('compare').replaceChildren(...[...totals].sort((a,b)=>a-b).map(n=>{
      const sample={...next,max:n};
      const item=node('div','',M.total(sample).toLocaleString(locale));
      item.prepend(node('b','',M.range(sample)));
      return item;
    }));
-   $('invalid').textContent=!possible?t('Escolha um número inteiro de ','Enter a whole number from ')+k+t(' a 200.',' to 200.'):
-     !M.valid(next)?(max===1?t('Com essa faixa só cabe 1 cartela.','Only 1 card is possible for this range.'):
-     t('Escolha de 1 a ','Choose 1 to ')+max+t(' cartelas por rodada.',' cards per round.')):'';
    const valid=M.valid(next),keep=sameGame(next),changed=c.count!==next.count;
-   $('fit-count').hidden=!max||valid;
-   const suggested=next.count>max?max:1;
-   $('fit-count').textContent=t('Usar ','Use ')+suggested+t(suggested===1?' cartela':' cartelas',suggested===1?' card':' cards');
-   $('fit-count').onclick=()=>{$('count').value=suggested;calculate()};
-   $('count').setAttribute('aria-invalid',String(!!max&&!valid));
+   const restricted=limit<M.maxCards&&Number.isInteger(next.count)&&next.count>limit;
+   $('invalid').textContent=valid?'':!possible?
+     t('Para esta grade, use de ','For this grid use ')+k+t(' a 200 bolas, sem decimais.',' to 200 balls, whole numbers only.'):
+     restricted?t('Com ','With ')+next.max+t(' bolas e esta grade, ',' balls and this grid, ')+
+       (limit===1?t('só há 1 cartela possível.','only 1 card is possible.'):
+         t('o máximo é de ','the limit is ')+quantity(limit)+'.'):
+     t('Use um número inteiro de 1 a ','Enter a whole number from 1 to ')+quantity(limit)+'.';
+   $('correction').hidden=valid;
+   $('fit-count').hidden=!fitCount;
+   $('fit-count').textContent=fitCount?t('Usar ','Use ')+quantity(fitCount):'';
+   $('fit-count').onclick=()=>{$('count').value=fitCount;calculate();$('count').focus()};
+   $('fit-max').hidden=!fitMax;
+   $('fit-max').textContent=fitMax?t('Usar ','Use ')+fitMax+t(' bolas',' balls'):'';
+   $('fit-max').onclick=()=>{$('max').value=fitMax;calculate();$('max').focus()};
+   $('count').setAttribute('aria-invalid',String(!!limit&&!valid));
    $('max').setAttribute('aria-invalid',String(!possible));
    $('create').disabled=$('setup-print').disabled=!valid;
-   $('create').textContent=!keep?t('Gerar cartelas','Make cards'):changed?t('Aplicar','Apply'):t('Voltar ao jogo','Back to game');
-   $('setup-print').querySelector('span').textContent=!keep?t('Gerar e imprimir','Make and print'):changed?t('Aplicar e imprimir','Apply and print'):t('Imprimir','Print');
+   $('create').textContent=called.size&&keep?t('Continuar jogo','Resume game'):t('Jogar sem imprimir','Play without printing');
    $('new-cards').hidden=!valid||!keep||changed;
    $('change-note').textContent=!valid?'':!keep?
-     t('Novas cartelas vão substituir as atuais. O sorteio volta ao início e o convite muda.','New cards will replace the current ones. The draw will restart and the invitation will change.'):
-     !changed?t('Em Imprimir, você pode escolher outra quantidade.','You can choose a different quantity in Print.'):
-     next.count<c.count?t('O sorteio vai conferir até a cartela nº ','The draw will check up to card #')+next.count+t('. As cartelas mantêm os mesmos números.','. The cards keep their numbers.'):
-     t('As novas cartelas entram no fim. As atuais e o sorteio continuam iguais.','New cards go at the end. The current cards and draw stay the same.');
+     (issued||called.size||live.open()||heading||localNames.some(Boolean)?
+       t('Esta mudança cria outro lote e reinicia o sorteio.','This change creates a new set and restarts the draw.'):''):
+     !changed?'':next.count<c.count?t('O sorteio vai conferir até a cartela nº ','The draw will check up to card #')+next.count+'.':
+     t('As novas entram no fim. O sorteio e as cartelas atuais continuam iguais.','New cards go at the end. The draw and current cards stay the same.');
  }
- $('settings').onclick=()=>{
+ function selectTheme(theme){
+   draftTheme=theme;
+   for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
+   $('current-theme').textContent=themeName(theme);
+ }
+ for(const b of $('themes').children)b.onclick=()=>selectTheme(b.dataset.theme);
+ function edit(){
    for(const name of ['rows','rule','max','count'])$(name).value=c[name];
    $('free').checked=c.free;
    $('organize').checked=c.first!==undefined;
-   $('start').value=c.first??0;
-   calculate();$('setup').showModal();$('setup').scrollTop=0;
+   $('start').value=c.first??1;
+   selectTheme(c.theme);
+   $('printing').hidden=true;
+   $('setup').classList.remove('bg-paper-mode');
+   $('game-fields').hidden=false;
+   $('title-setup').textContent=t('Configurar bingo','Bingo settings');
+   calculate();
+   if(!$('setup').open)$('setup').showModal();
+   $('setup').querySelector('.bg-setting-body').scrollTop=0;
+   $('setup').querySelector('[data-close]').focus({preventScroll:true});
+ }
+ $('settings').onclick=$('back').onclick=edit;
+ $('game-fields').oninput=event=>{
+   if(event.target===$('organize'))$('start').value=1;
+   calculate();
  };
- $('setup').oninput=calculate;
- for(const b of document.querySelectorAll('[data-max]'))b.onclick=()=>{$('max').value=b.dataset.max;calculate()};
+ for(const b of document.querySelectorAll('[data-max]'))b.onclick=()=>{
+   $('max').value=b.dataset.max;
+   $('start').value=1;
+   calculate();
+ };
  function applySettings(print,fresh=false){
    const next=pending();
    if(!M.valid(next))return calculate();
    const keep=!fresh&&sameGame(next);
    function create(){
-     $('setup').close();
      if(!keep){
        if(live.open())live.stop();
        start({...next,seed:M.seed()});
-     }else if(c.count!==next.count){
-       resize(next.count);
-       paper.reset(true);
+     }else{
+       const resized=c.count!==next.count;
+       const recolor=c.theme!==next.theme;
+       if(recolor)setTheme(next.theme);
+       if(resized)resize(next.count);
+       if(resized)paper.reset(true);
+       if(recolor)save();
      }
-     if(print)$('print').click();
-     else $('settings').focus({preventScroll:true});
+     if(print){
+       $('game-fields').hidden=true;
+       $('printing').hidden=false;
+       $('setup').classList.add('bg-paper-mode');
+       $('title-setup').textContent=t('Imprimir ou PDF','Print or PDF');
+       paper.open();
+     }else{
+       $('setup').close();
+       $('settings').focus({preventScroll:true});
+     }
    }
    if(keep&&next.count<c.count&&(called.size||issued)){
      return confirmRound(t('Parar de conferir as cartelas acima da nº ','Stop checking cards above #')+next.count+

@@ -65,10 +65,10 @@ def game(t,room=None):
         <div id="bg-fields-print">
           <div class="bg-fields bg-main-inputs">
             <div>
-              <label for="bg-quantity">{t('Quantas cartelas?','How many cards?')}</label>
+              <label for="bg-quantity">{t('Quantas imprimir?','Cards to print')}</label>
               <div class="bg-stepper">
                 <button id="bg-minus" type="button" aria-label="{t('Uma cartela a menos','One fewer card')}">−</button>
-                <input id="bg-quantity" type="number" min="1" step="1" value="30" inputmode="numeric" aria-describedby="bg-stock">
+                <input id="bg-quantity" type="number" min="1" step="1" value="30" inputmode="numeric" aria-describedby="bg-print-limit bg-print-error">
                 <button id="bg-plus" type="button" aria-label="{t('Mais uma cartela','One more card')}">+</button>
               </div>
             </div>
@@ -79,6 +79,7 @@ def game(t,room=None):
               <option value="size">{t('Definir tamanho em cm','Set size in cm')}</option>
             </select></label>
           </div>
+          <small id="bg-print-limit"></small>
           <div class="bg-presets" id="bg-amounts" role="group" aria-label="{t('Quantidades rápidas','Quick quantities')}">
             {''.join(f'<button type="button" data-quantity="{n}">{n}</button>' for n in [10,20,30,50])}
             <button type="button" data-quantity="all">{t('Todas','All')}</button>
@@ -88,7 +89,7 @@ def game(t,room=None):
             <label>{t('Altura (cm)','Height (cm)')}<input id="bg-height" type="number" step="0.1" min="6" max="42" inputmode="decimal" value="10"></label>
           </div>
           <div class="bg-from">
-            <label>{t('Começar na nº','Start at card')}<input id="bg-first" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="bg-stock"></label>
+            <label>{t('Começar na nº','Start at card')}<input id="bg-first" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="bg-print-limit bg-print-error"></label>
             <button type="button" data-quantity="active"></button>
             <button type="button" data-quantity="extra"></button>
           </div>
@@ -136,6 +137,7 @@ def game(t,room=None):
         </section>
       </div>
       <div class="bg-print-buttons">
+        <button type="button" id="bg-finish" data-close>{t('Ir ao jogo','Go to game')}</button>
         <div class="bg-tally">
           <strong id="bg-print-total" role="status"></strong>
           <div role="alert" id="bg-print-error"></div>
@@ -146,33 +148,68 @@ def game(t,room=None):
       </div>'''
 
     settings=f'''
-        <div class="bg-fields">
-          <label>{t('Grade da cartela','Card grid')}<select id="bg-rows"><option value="5">5 × 5 · A–E</option><option value="4">5 × 4 · A–D</option><option value="3">5 × 3 · A–C</option></select></label>
-          <label>{t('Cartelas no jogo','Cards in play')}<input id="bg-count" min="1" max="100" step="1" type="number" inputmode="numeric" required></label>
-          <label><span id="bg-max-label">{t('Números de 1 até','Numbers from 1 to')}</span><input id="bg-max" type="number" inputmode="numeric" min="15" max="200" step="1" required></label>
-          <label>{t('Como ganhar','Win with')}<select id="bg-rule"><option value="line">{t('Uma linha','One line')}</option><option value="full">{t('Cartela cheia','Full card')}</option><option value="corners">{t('Quatro cantos','Four corners')}</option></select></label>
+      <div id="bg-game-fields">
+        <div class="bg-setting-body">
+          <div class="bg-fields bg-counts">
+            <div>
+              <label for="bg-max">{t('Bolas no sorteio','Bingo balls')}</label>
+              <input id="bg-max" type="number" inputmode="numeric" min="15" max="200" step="1" required aria-describedby="bg-pool-hint bg-invalid">
+              <small id="bg-pool-hint"></small>
+            </div>
+            <div>
+              <label for="bg-count">{t('Cartelas no jogo','Cards in play')}</label>
+              <input id="bg-count" min="1" max="100" step="1" type="number" inputmode="numeric" required aria-describedby="bg-capacity bg-invalid">
+              <small id="bg-capacity"></small>
+            </div>
+          </div>
+          <div class="bg-presets" role="group" aria-label="{t('Faixas de números','Number ranges')}">
+            {''.join(f'<button type="button" data-max="{n}">1–{n}</button>' for n in (50,75,90,99,100))}
+          </div>
+          <div id="bg-pool" role="status"></div>
+          <div class="bg-fields bg-formats">
+            <label>{t('Tamanho','Card grid')}<select id="bg-rows"><option value="5">5 × 5</option><option value="4">5 × 4</option><option value="3">5 × 3</option></select></label>
+            <label>{t('Como ganhar','Win with')}<select id="bg-rule"><option value="line">{t('Uma linha','One line')}</option><option value="full">{t('Cartela cheia','Full card')}</option><option value="corners">{t('Quatro cantos','Four corners')}</option></select></label>
+          </div>
+          <p id="bg-rule-note"></p>
+          <div class="bg-checks">
+            <label class="check"><input type="checkbox" id="bg-organize" aria-controls="bg-order-options">{t('Organizar por coluna','Sort by column')}</label>
+            <label class="check" id="bg-free-field"><input type="checkbox" id="bg-free">{t('Centro livre','Free center')}</label>
+          </div>
+          <div id="bg-order-options" hidden>
+            <div id="bg-ranges" aria-live="polite"></div>
+            <label>{t('Numeração','Number range')}<select id="bg-start"><option value="1" selected>1</option><option value="0">0</option></select></label>
+          </div>
+          <details id="bg-appearance" class="bg-option">
+            <summary>{t('Tema','Theme')} <strong id="bg-current-theme"></strong></summary>
+            <div id="bg-themes" role="group" aria-label="{t('Tema da festa','Party theme')}">{choices}</div>
+          </details>
+          <div class="bg-math">
+            <details class="bg-option"><summary>{t('Quantas cartelas diferentes posso criar?','How many different cards can I make?')}</summary>
+            <strong id="bg-possible"></strong><div id="bg-compare"></div>
+            <p>{t('Cada cartela precisa ter um conjunto diferente de números. Aumente o número de bolas para ter mais combinações. O jogo aceita até 100 cartelas por vez.','Each card needs a different set of numbers. Add more balls for more combinations. You can play with up to 100 cards at once.')}</p></details>
+          </div>
+          <button id="bg-new-cards" type="button">{t('Gerar outras cartelas','Make a fresh set')}</button>
         </div>
-        <div class="bg-presets">{''.join(f'<button type="button" data-max="{n}">1–{n}</button>' for n in (50,75,90,99,100))}</div>
-        <label class="check"><input type="checkbox" id="bg-organize" aria-controls="bg-order-options">{t('Organizar por coluna','Sort by column')}</label>
-        <div id="bg-order-options" hidden>
-          <label>{t('Começar em','Start at')}<select id="bg-start"><option value="0">0</option><option value="1">1</option></select></label>
-          <div id="bg-ranges" aria-live="polite"></div>
-          <small>{t('Cada letra tem uma faixa. Os números crescem de cima para baixo.','Each letter has its own range. Numbers increase from top to bottom.')}</small>
-        </div>
-        <label class="check"><input type="checkbox" id="bg-free">{t('Centro livre na cartela 5 × 5','Free center on 5 × 5 cards')}</label>
-        <p id="bg-rule-note"></p>
-        <div class="bg-math"><strong id="bg-capacity"></strong>
-          <details><summary>{t('Quantas combinações existem?','How many unique cards are possible?')}</summary><strong id="bg-possible" aria-live="polite"></strong><div id="bg-compare"></div>
-          <p>{t('Contamos os conjuntos de números. Mudar só a posição dos mesmos números continua valendo como uma cartela.','We count sets of numbers. Rearranging the same numbers still counts as one card.')}</p></details>
-        </div>
-        <p id="bg-invalid" role="alert"></p>
-        <button id="bg-fit-count" type="button" hidden></button>
-        <p id="bg-change-note"></p>
-        <button id="bg-new-cards" type="button">{t('Gerar outras cartelas','Make a fresh set')}</button>
         <div class="bg-setup-actions">
-          <button type="button" class="bg-primary" id="bg-create">{t('Aplicar','Apply')}</button>
-          {button('setup-print',t('Imprimir','Print'),'print')}
-        </div>'''
+          <div id="bg-correction" hidden>
+            <div id="bg-invalid" role="alert"></div>
+            <button id="bg-fit-count" type="button" hidden></button>
+            <button id="bg-fit-max" type="button" hidden></button>
+          </div>
+          <div id="bg-change-note"></div>
+          <div class="bg-choices">
+            <button type="button" class="bg-primary" id="bg-create"></button>
+            {button('setup-print',t('Imprimir ou PDF','Print or PDF'),'print')}
+          </div>
+        </div>
+      </div>
+      <div id="bg-printing" hidden>
+        <div class="bg-print-bar">
+          <button type="button" id="bg-back">{icon('back')}{t('Editar jogo','Edit game')}</button>
+          <span id="bg-print-game"></span>
+        </div>
+        {print_options}
+      </div>'''
 
     invitation=f'''
         <div id="bg-online" data-service="{room or ''}" hidden>
@@ -197,12 +234,11 @@ def game(t,room=None):
       <button type="button" class="bg-primary" id="bg-name-ok">{t('Salvar nome','Save name')}</button>'''
     content=f'''{symbols}
       <div class="bg-decor" aria-hidden="true">{fold}{fold}</div>
-      <div id="bg-themes" role="group" aria-label="{t('Tema da festa','Party theme')}">{choices}</div>
       <div id="bg-toolbar">
-        <button type="button" id="bg-settings">{icon('settings')}<span>{t('Configurar','Settings')}<small id="bg-overview"></small></span></button>
-        <button type="button" id="bg-print">{icon('print')}<span>{t('Imprimir','Print')}<small>{t('Quantidade, tamanho e PDF','Quantity, size and PDF')}</small></span></button>
+        <button type="button" id="bg-settings" aria-haspopup="dialog">{icon('settings')}<span>{t('Configurar bingo','Bingo settings')}<small>{t('Cartelas e impressão','Cards and printing')}</small></span></button>
         <button type="button" id="bg-invite">{icon('invite')}<span>{t('Convidar','Invite')}<small>{t('Sala ao vivo e QR Code','Live room and QR code') if room else t('Link e QR Code','Link and QR code')}</small></span></button>
       </div>
+      <div id="bg-overview"></div>
       <div id="bg-signal" hidden><span id="bg-status" role="status"></span> <button id="bg-retry" type="button" hidden>{t('Reconectar','Reconnect')}</button></div>
       <div id="bg-guest" hidden>
         <strong id="bg-welcome"></strong>
@@ -211,7 +247,7 @@ def game(t,room=None):
       </div>
       <div id="bg-board">
         <section id="bg-caller" aria-label="{t('Sorteio','Bingo caller')}">
-          <div class="bg-top"><span id="bg-progress"></span>
+          <div class="bg-top"><span id="bg-progress"></span><span id="bg-draw-range"></span>
             <button type="button" id="bg-sound" aria-pressed="false">{icon('sound')}<span>{t('Som','Sound')}</span></button>
             <button type="button" id="bg-exit" hidden>{icon('close')}{t('Sair','Exit')}</button>
           </div>
@@ -238,7 +274,6 @@ def game(t,room=None):
       </div>
       <p id="bg-error" role="alert" hidden></p>
       {popup('naming',t('Personalizar cartela','Personalize card'),naming)}
-      {popup('printing',t('Imprimir cartelas','Print cards'),print_options)}
       {popup('setup',t('Configurar o bingo','Bingo settings'),settings)}
       {popup('sharing',t('Cartelas no celular','Play on a phone'),invitation)}
       {popup('confirm',t('Nova rodada','New round'),confirm)}
@@ -246,14 +281,14 @@ def game(t,room=None):
       <div id="bg-pages" aria-hidden="true"></div>'''
     guide=t([
       'Como organizar um bingo em casa',
-      'Escolha o tema e abra Configurar. Os números vêm misturados. Se quiser uma faixa para cada letra de BINGO, marque Organizar por coluna. Com 50 números começando em 0, o B vai de 0 a 9, o I de 10 a 19 e assim por diante. Cada coluna fica em ordem crescente.',
-      'Abra Imprimir e escolha quantas cartelas quer no papel ou no PDF. Se o jogo tem 10 e você pedir 20, as 10 primeiras ficam iguais. Já imprimiu as 10? Escolha só as novas para começar na nº 11. Cada jogo pode ter até 100 cartelas diferentes. Para jogar no celular, abra Convidar e combine quem fica com cada cartela.',
+      'Em Configurar bingo, escolha quantas bolas e cartelas vai usar. Com 50 bolas, as cartelas e o sorteio vão de 1 a 50. Marque Organizar por coluna para separar as letras por faixa. O B vai de 1 a 10 e o O, de 41 a 50. Só inclua o zero se quiser jogar de 0 a 49.',
+      'Para começar agora, toque em Jogar sem imprimir. Se quiser as cartelas em papel, escolha Imprimir ou PDF. Antes do sorteio, confira se a faixa de números e o código do lote no rodapé das cartelas são os mesmos do painel. Se já imprimiu 10 e precisa de mais, escolha só as novas a partir da nº 11. As 10 primeiras continuam iguais. Para jogar no celular, abra Convidar e combine quem fica com cada cartela.',
       'Para ganhar com uma linha, complete uma horizontal ou vertical. Na cartela quadrada também valem as duas diagonais principais. Você ainda pode escolher os quatro cantos ou a cartela cheia. A estrela no centro, quando ativada, já vale como marcada.',
       'O anfitrião confere todas as cartelas pelo sorteio, inclusive as que ficaram sem jogador. Para repetir com as mesmas cartelas, toque em Reiniciar e peça que cada pessoa limpe as marcações. Para trocar o lote, gere novas cartelas e distribua o novo convite.'
     ],[
       'How to host a bingo party',
-      'Pick a theme and open Settings. Numbers are shuffled by default. Select Sort by column to give each letter its own range. With 50 numbers starting at 0, B runs from 0 to 9, I from 10 to 19 and so on. Numbers increase down each column.',
-      'Choose Print and enter how many cards you want on paper or in a PDF. If you have 10 and request 20, the first 10 stay the same. Already printed 10? Choose new cards only to start at #11. Each game can have up to 100 different cards. To play on phones, choose Invite and assign each player a card number.',
+      'Open Bingo settings to choose the number of balls and cards. With 50 balls, both the draw and the cards use 1 to 50. Select Sort by column for a separate range per letter. B runs from 1 to 10 and O from 41 to 50. Include zero only to play from 0 to 49.',
+      'Play without printing or choose Print or PDF. Check the number range and set code on your printed cards against the game before drawing. Already printed 10? Choose new cards only to start at #11. The first 10 stay the same. To play on phones, choose Invite and assign each player a card number.',
       'A line is a complete row or column. Both main diagonals count on square cards. You can also choose four corners or a full card. If enabled, the center star is already marked.',
       'The host checks all generated cards against the draw, including unassigned cards. To play another round with the same cards, use Restart and ask everyone to clear their marks. If you make a new set, send the new invitation.'
     ])

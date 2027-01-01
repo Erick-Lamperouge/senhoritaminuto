@@ -6,9 +6,13 @@ const BingoPrint=(()=>{
  const clean=v=>v.normalize('NFC').trim().replace(/\s+/gu,' ');
  const validName=v=>!v||([...v].length<=20&&/^[\p{L}\p{M}\p{N}.’'-]+(?: [\p{L}\p{M}\p{N}.’'-]+)?$/u.test(v));
  const whole=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+ // Moving the first card can shorten a print run. Never change the game to do it.
+ function available(first,limit){
+   return whole(first,1,limit)?limit-first+1:0;
+ }
  function plan(o,limit){
    const {paper,landscape,layout,first,quantity,margin,gap}=o;
-   if(!whole(first,1,limit)||!whole(quantity,1,limit-first+1))return {error:'range'};
+   if(!whole(quantity,1,available(first,limit)))return {error:'range'};
    if(!whole(margin,0,30)||!whole(gap,0,15))return {error:'margin'};
    if(!Object.hasOwn(papers,paper))return {error:'size'};
    const [w,h]=landscape?[...papers[paper]].reverse():papers[paper];
@@ -160,9 +164,9 @@ const BingoPrint=(()=>{
    return {...g,c,cards:BingoModel.pack(c)};
  }
  function mount(game,rename,onOutput){
-   const $=id=>el('bg-'+id),dialog=$('printing');
+   const $=id=>el('bg-'+id),dialog=$('setup'),panel=$('printing'),editorPane=panel.querySelector('.bg-editor');
    const ids=['first','quantity','paper','orient','layout','width','height','margin','gap','caption','style','mono','trim','credit'];
-   let options,geometry,index=0,seed='',busy=false,abort=false;
+   let options,geometry,index=0,seed='',busy=false,abort=false,requested;
    const number=id=>$(id).valueAsNumber;
    const input=id=>$(id).type==='checkbox'?$(id).checked:$(id).value;
    const pageRule=document.createElement('style');
@@ -219,7 +223,8 @@ const BingoPrint=(()=>{
      }else if(p.quantity<count){
        message=t('O jogo continua com ','Your game still has ')+amount(count)+'.';
      }else if(count===BingoModel.limit(g.c)){
-       message=t('Você atingiu o limite de ','This game is limited to ')+amount(count)+t(' neste jogo.','.');
+       message=count===1?t('Cartela selecionada.','Card selected.'):
+         t('Todas as ','All ')+amount(count)+t(' estão selecionadas.',' selected.');
      }else{
        message=t('Precisa de mais? Aqui você pode escolher até ','Need more? You can choose up to ')+amount(BingoModel.limit(g.c))+'.';
      }
@@ -235,7 +240,10 @@ const BingoPrint=(()=>{
      o.caption=clean(o.caption);
      const p=plan(o,limit),many=readNames(p),bad=names.findIndex(n=>!validName(n));
      o.names=names.slice();prefs.names=names.join('\n');
-     const fromOK=whole(o.first,1,limit),remaining=fromOK?limit-o.first+1:limit;
+     const room=available(o.first,limit),fromOK=room>0,remaining=room||limit;
+     $('print-limit').textContent=!fromOK?t('O jogo vai da cartela nº 1 à nº ','Card numbers run from 1 to ')+limit+'.':
+       t('A partir da ','Starting at ')+cardNo(o.first)+t(', cabem até ', ', print up to ')+amount(remaining)+
+       (room<requested&&o.quantity===room?t('. Quantidade ajustada.','. Quantity adjusted.') : '.');
      const problem=p.error||(many?'many':!validName(o.caption)||bad>=0?'name':null);
      const errors={
        name:(bad>=0?cardNo(bad+1)+' · ':'')+t('Use até duas palavras e 20 caracteres.','Use up to two words and 20 characters.'),
@@ -281,7 +289,7 @@ const BingoPrint=(()=>{
          const n=whole(o.quantity,1,remaining)?o.quantity:o.quantity>remaining?remaining:1;
          offer(t('Usar ','Use ')+amount(n)+t(' a partir da ',' from ')+cardNo(fromOK?o.first:1),()=>{
            if(!fromOK)$('first').value=1;
-           $('quantity').value=n;
+           requested=n;$('quantity').value=n;
          });
        }else if(problem==='name'||problem==='many'){
          offer(t('Corrigir nome','Edit name'),()=>{
@@ -312,7 +320,7 @@ const BingoPrint=(()=>{
    function reset(resized=false){
      const g=game();
      if(resized){
-       $('first').value=1;$('quantity').value=g.c.count;index=0;
+       $('first').value=1;requested=g.c.count;$('quantity').value=g.c.count;index=0;
        setNames(g.localNames);
        return;
      }
@@ -329,22 +337,30 @@ const BingoPrint=(()=>{
        if($(id).type==='checkbox')$(id).checked=!!value;
        else $(id).value=value;
      }
+     requested=number('quantity');
      setNames(typeof prefs?.names==='string'?prefs.names.split('\n'):[]);
      if(!geometry){
        resetSize();
        $('first').value=1;$('quantity').value=g.c.count;
-       $('caption').value='';
+       requested=g.c.count;$('caption').value='';
        setNames([]);
      }
    }
-   $('print').onclick=()=>{
-     reset();index=0;refresh();
-     dialog.showModal();dialog.scrollTop=0;
+   function open(){
+     reset();index=0;requested=number('quantity');refresh();
+     editorPane.scrollTop=0;$('back').focus({preventScroll:true});
+   }
+   $('fields-print').oninput=e=>{
+     if(e.target===$('quantity'))requested=number('quantity');
+     if(e.target===$('first')){
+       const room=available(number('first'),BingoModel.limit(game().c));
+       if(room&&Number.isInteger(requested)&&requested>0)$('quantity').value=Math.min(requested,room);
+     }
+     index=0;refresh();
    };
-   $('fields-print').oninput=()=>{index=0;refresh()};
    function select(n,first){
      if(first!==undefined)$('first').value=first;
-     $('quantity').value=n;index=0;refresh();
+     requested=n;$('quantity').value=n;index=0;refresh();
    }
    for(const b of $('amounts').children)b.onclick=()=>{
      if(b===allButton)select(game().c.count,1);
@@ -355,7 +371,7 @@ const BingoPrint=(()=>{
    $('minus').onclick=()=>select(Math.max(1,(number('quantity')||1)-1));
    $('plus').onclick=()=>select(Math.min(+$('quantity').max,(number('quantity')||0)+1));
    $('to-proof').onclick=()=>{preview.focus({preventScroll:true});preview.scrollIntoView({block:'start'})};
-   $('to-inputs').onclick=()=>{dialog.scrollTop=0;$('quantity').focus({preventScroll:true})};
+   $('to-inputs').onclick=()=>{editorPane.scrollTop=0;$('quantity').focus({preventScroll:true})};
    $('next-sheet').onclick=()=>{index++;refresh()};
    $('prev-sheet').onclick=()=>{index--;refresh()};
    function include(g){
@@ -369,7 +385,7 @@ const BingoPrint=(()=>{
      const label=$('download').querySelector('span'),text=label.textContent;
      const plan=geometry,g=prepare(game(),plan);
      abort=false;busy=true;
-     $('fields-print').inert=true;
+     $('back').disabled=true;$('fields-print').inert=true;
      $('download').disabled=$('print-now').disabled=true;
      try{
        await download(g,options,plan,i=>{label.textContent=i+' / '+plan.sheets},()=>abort);
@@ -377,16 +393,18 @@ const BingoPrint=(()=>{
      }catch{
        $('print-error').textContent=t('Falha ao gerar o PDF. Use Imprimir e escolha Salvar em PDF.','PDF creation failed. Use Print and choose Save as PDF.');
      }finally{
-       busy=false;label.textContent=text;$('fields-print').inert=false;
+       busy=false;label.textContent=text;$('back').disabled=false;$('fields-print').inert=false;
        $('download').disabled=$('print-now').disabled=!geometry;
      }
    };
+   // The two views share one dialog. An invalid print draft must never block play.
+   function discardInvalid(){
+     if($('print-error').textContent){seed='';reset()}
+   }
+   $('back').addEventListener('click',discardInvalid);
    dialog.addEventListener('close',()=>{
      abort=true;
-     if($('print-error').textContent){
-       seed='';
-       reset();
-     }
+     discardInvalid();
    });
    window.addEventListener('beforeprint',()=>{
      let g=game(),o=options,p=geometry;
@@ -410,7 +428,7 @@ const BingoPrint=(()=>{
      }
    });
    window.addEventListener('afterprint',()=>$('pages').replaceChildren());
-   return {reset,setNames};
+   return {reset,setNames,open};
  }
- return {mount,plan,prepare,clean,validName};
+ return {mount,plan,available,prepare,clean,validName};
 })();
